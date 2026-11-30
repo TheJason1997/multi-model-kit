@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "multi-model-kit: one orchestrator, three vendors",
+    "title": "multi-model-kit: one config, Paseo-first channels",
     "output": "docs/architecture/overview.html",
     "quality_profile": "showcase",
     "visual_preset": "signal-flow",
@@ -22,41 +22,63 @@
       "sublabel": "one request"
     },
     {
-      "id": "rules",
+      "id": "config",
       "type": "database",
-      "label": "Rules + skills",
-      "sublabel": "CLAUDE.md, AGENTS.md, GEMINI.md",
-      "tag": "install.sh"
+      "label": "config.json",
+      "sublabel": "enabled, roles, quota 85/98, takeover off",
+      "tag": "model-route"
+    },
+    {
+      "id": "global",
+      "type": "database",
+      "label": "npx wizard / install.sh",
+      "sublabel": "5-step wizard, Agent --plan/--apply",
+      "tag": "installer"
+    },
+    {
+      "id": "plugins",
+      "type": "database",
+      "label": "Native plugins & skills",
+      "sublabel": "Claude & Codex hooks, skills add",
+      "tag": "plugin"
     },
     {
       "id": "orchestrator",
       "type": "frontend",
-      "label": "Orchestrator",
-      "sublabel": "Claude: routes, verifies, commits"
+      "label": "Lead (any vendor)",
+      "sublabel": "Paseo preferred; T3 & CLI kept"
+    },
+    {
+      "id": "paseo",
+      "type": "cloud",
+      "label": "Paseo (preferred)",
+      "sublabel": "workspace + agent, usage plugin",
+      "tag": "channel",
+      "href": "quota.html"
     },
     {
       "id": "claude",
       "type": "backend",
-      "label": "Claude Opus",
-      "sublabel": "UI, architecture, codebase"
+      "label": "Claude",
+      "sublabel": "UI, architecture, locate (Sonnet 5.5)"
     },
     {
       "id": "gpt",
       "type": "backend",
-      "label": "GPT",
-      "sublabel": "backend, hard bugs, research"
+      "label": "Codex / GPT",
+      "sublabel": "backend, bugs, research, batch (Terra)"
     },
     {
       "id": "gemini",
       "type": "backend",
       "label": "Gemini",
-      "sublabel": "docs, copy, ideas"
+      "sublabel": "long docs (Carbon), copy (Neon), translate"
     },
     {
       "id": "review",
       "type": "security",
-      "label": "Cross-vendor review",
-      "sublabel": "never the author's vendor",
+      "label": "Independent review",
+      "sublabel": "cross-vendor: no author (+ byok)",
       "tag": "max 2 rounds",
       "href": "dispatch.html"
     },
@@ -64,28 +86,21 @@
       "id": "board",
       "type": "database",
       "label": ".handoff.md",
-      "sublabel": "board + handoff notes",
+      "sublabel": "board + checkpoint + mmk.* tags",
       "href": "handoff.html"
     },
     {
-      "id": "launcher",
+      "id": "quota",
       "type": "cloud",
-      "label": "claude-org",
-      "sublabel": "switches org at 95% quota",
-      "href": "quota.html"
-    },
-    {
-      "id": "codex",
-      "type": "external",
-      "label": "Codex takeover",
-      "sublabel": "when every org is limited",
+      "label": "Takeover chain",
+      "sublabel": "org1->org2->Codex->agy; off by default",
       "href": "quota.html"
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "Executors, each in its own git worktree",
+      "label": "Enabled executors (1, 2, or 3 vendors; isolated workspaces/worktrees)",
       "wraps": [
         "claude",
         "gpt",
@@ -102,10 +117,31 @@
       "variant": "emphasis"
     },
     {
-      "id": "load-rules",
-      "from": "rules",
+      "id": "route-cfg",
+      "from": "config",
       "to": "orchestrator",
-      "label": "global rules",
+      "label": "model-route",
+      "variant": "emphasis"
+    },
+    {
+      "id": "load-global",
+      "from": "global",
+      "to": "orchestrator",
+      "label": "wizard + commands",
+      "variant": "dashed"
+    },
+    {
+      "id": "load-plugins",
+      "from": "plugins",
+      "to": "orchestrator",
+      "label": "hook + skills",
+      "variant": "dashed"
+    },
+    {
+      "id": "via-paseo",
+      "from": "orchestrator",
+      "to": "paseo",
+      "label": "workspace + agent",
       "variant": "dashed"
     },
     {
@@ -158,48 +194,46 @@
       "id": "record",
       "from": "orchestrator",
       "to": "board",
-      "label": "commit + update"
+      "label": "commit + checkpoint"
     },
     {
       "id": "limit",
       "from": "orchestrator",
-      "to": "launcher",
-      "label": "rate limit",
+      "to": "quota",
+      "label": "85% / 98% limit",
       "variant": "dashed"
     },
     {
-      "id": "all-limited",
-      "from": "launcher",
-      "to": "codex",
-      "label": "all orgs limited",
+      "id": "paseo-watch",
+      "from": "paseo",
+      "to": "quota",
+      "label": "ZeroSub / watcher",
       "variant": "dashed"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Route by strength",
+      "title": "One-line install & Paseo first",
       "items": [
-        "Start with the lightest path that works",
-        "Default tier first, escalate only when it fails"
+        "5-step npx wizard (or install.sh) and Agent --plan / --apply",
+        "Paseo is the primary channel; T3 Code and terminal remain supported"
       ]
     },
     {
       "dot": "rose",
-      "title": "Review across vendors",
+      "title": "Specialized tiers & review",
       "items": [
-        "GPT reviews Claude and Gemini work",
-        "Claude reviews GPT work",
-        "Two rounds, then the human decides"
+        "Small tier uses Terra, Sonnet 5.5, and Hydrogen; Carbon writes long docs",
+        "Cross-vendor review excludes every unit author; else a same-vendor second read"
       ]
     },
     {
       "dot": "amber",
-      "title": "Survive rate limits",
+      "title": "85%/98% & unified takeover",
       "items": [
-        "Second org resumes the same session",
-        "Codex continues when every org is limited",
-        ".handoff.md carries state across machines"
+        "Chain order: Claude org1 -> org2 -> Codex -> agy Gemini; each host has its own trigger; off by default",
+        "Paseo: ZeroSub auto-fork on/unknown = watcher only notifies; otherwise the other-vendor watcher (Claude auto / Codex auto-review) spawns a lead only when every gate passes"
       ]
     }
   ]

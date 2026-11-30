@@ -2,7 +2,7 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "把任务交给云端，再拿回来",
+    "title": "交接与恢复：检查点、Paseo 与 T3 接棒、云端往返",
     "output": "docs/architecture/handoff.zh.html",
     "quality_profile": "showcase",
     "visual_preset": "signal-flow",
@@ -15,74 +15,90 @@
   "lanes": [
     {
       "id": "local",
-      "label": "你的电脑"
+      "label": "主控、Paseo 交接与工作区"
     },
     {
       "id": "git",
-      "label": "任务分支"
+      "label": ".handoff.md 与 git"
     },
     {
-      "id": "cloud",
-      "label": "云端会话（或手机）"
+      "id": "remote",
+      "label": "T3 子任务接手 / 云端"
     }
   ],
   "mainPath": [
-    "unit",
+    "checkpoint",
     "board",
-    "takeover",
-    "work",
+    "cloud",
     "signal",
-    "stop",
     "resume"
   ],
   "nodes": [
     {
-      "id": "unit",
+      "id": "checkpoint",
       "lane": "local",
       "col": 0,
       "type": "frontend",
-      "label": "做完一个单元",
-      "sublabel": "主控提交"
+      "label": "事件更新检查点",
+      "sublabel": "原话、currentLead、任务 ID"
     },
     {
       "id": "board",
       "lane": "git",
-      "col": 0,
+      "col": 1,
       "type": "database",
       "label": ".handoff.md",
-      "sublabel": "看板加九条交接说明"
+      "sublabel": "先落盘（可选 claude-mem）",
+      "tag": "同提交"
+    },
+    {
+      "id": "compact",
+      "lane": "local",
+      "col": 1,
+      "type": "frontend",
+      "label": "压缩后读回",
+      "sublabel": "核对 HEAD、currentLead、子任务",
+      "tag": "压缩提醒"
+    },
+    {
+      "id": "paseo-takeover",
+      "lane": "local",
+      "col": 2,
+      "type": "security",
+      "label": "Paseo 两轮交接",
+      "sublabel": "停稳旧主控 -> 提示词 -> 继续"
     },
     {
       "id": "takeover",
-      "lane": "cloud",
-      "col": 1,
-      "type": "cloud",
-      "label": "接手",
-      "sublabel": "记下起点提交"
+      "lane": "remote",
+      "col": 2,
+      "type": "security",
+      "label": "T3 子任务接手",
+      "sublabel": "取消失败者，半成品留子分支"
     },
     {
-      "id": "work",
-      "lane": "cloud",
-      "col": 2,
+      "id": "fresh",
+      "lane": "local",
+      "col": 3,
       "type": "backend",
-      "label": "继续做",
-      "sublabel": "每个单元推一次"
+      "label": "异家审与本地提交",
+      "sublabel": "先异家审再本地提交，不推送"
+    },
+    {
+      "id": "cloud",
+      "lane": "remote",
+      "col": 3,
+      "type": "cloud",
+      "label": "云端或手机续跑",
+      "sublabel": "每单元推送，检查信号分支"
     },
     {
       "id": "signal",
       "lane": "git",
-      "col": 3,
+      "col": 4,
       "type": "messagebus",
       "label": "回本机信号",
       "sublabel": "<分支>-handback"
-    },
-    {
-      "id": "stop",
-      "lane": "cloud",
-      "col": 4,
-      "type": "security",
-      "label": "停机记录",
-      "sublabel": "带同一个起点提交"
     },
     {
       "id": "resume",
@@ -90,74 +106,105 @@
       "col": 5,
       "type": "frontend",
       "label": "回本机继续",
-      "sublabel": "补审云端做的"
+      "sublabel": "对上停机记录并补审"
     }
   ],
   "edges": [
     {
-      "id": "push-unit",
-      "from": "unit",
+      "id": "write-cp",
+      "from": "checkpoint",
       "to": "board",
-      "label": "同一个提交",
+      "label": "落盘并提交",
       "variant": "emphasis"
     },
     {
-      "id": "pull",
+      "id": "read-cp",
       "from": "board",
-      "to": "takeover",
-      "label": "读",
+      "to": "compact",
+      "label": "读回核对",
       "variant": "emphasis"
     },
     {
-      "id": "continue",
-      "from": "takeover",
-      "to": "work"
-    },
-    {
-      "id": "see-signal",
-      "from": "work",
-      "to": "signal",
-      "label": "检查",
-      "variant": "dashed"
-    },
-    {
-      "id": "obey",
-      "from": "signal",
-      "to": "stop",
-      "label": "停",
+      "id": "to-paseo",
+      "from": "board",
+      "to": "paseo-takeover",
+      "label": "撞限且已授权",
       "variant": "security"
     },
     {
-      "id": "back",
-      "from": "stop",
+      "id": "paseo-to-fresh",
+      "from": "paseo-takeover",
+      "to": "fresh",
+      "label": "唯一写者",
+      "variant": "emphasis"
+    },
+    {
+      "id": "to-takeover",
+      "from": "board",
+      "to": "takeover",
+      "label": "T3 子任务撞限",
+      "variant": "security"
+    },
+    {
+      "id": "to-fresh",
+      "from": "takeover",
+      "to": "fresh",
+      "label": "子分支 SHA",
+      "variant": "emphasis"
+    },
+    {
+      "id": "accepted",
+      "from": "fresh",
+      "to": "board",
+      "label": "审过提交",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "to-cloud",
+      "from": "board",
+      "to": "cloud",
+      "label": "转云端",
+      "variant": "dashed"
+    },
+    {
+      "id": "check-sig",
+      "from": "cloud",
+      "to": "signal",
+      "label": "每单元查",
+      "variant": "dashed"
+    },
+    {
+      "id": "back-local",
+      "from": "signal",
       "to": "resume",
-      "label": "拉取",
+      "label": "停机并拉取",
       "variant": "emphasis"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "状态都在 git 里",
+      "title": "看板是唯一事实来源",
       "items": [
-        "代码和 .handoff.md 放进同一个提交",
-        "任何会话只凭分支就能接着做"
+        "持续记录用户原话、currentLead、单元作者与 Paseo mmk.* 标签",
+        "接棒提示词内联全部规则，新主控宿主没装本套也能接上"
       ]
     },
     {
       "dot": "amber",
-      "title": "叫它回来",
+      "title": "唯一写者与审后本地提交",
       "items": [
-        "在哪都能推信号分支",
-        "云端做完当前单元就停"
+        "先记意图并停稳旧写者，发“继续”前准备轮只读",
+        "接棒主控异家审过才本地提交，不推送；找不到审查者改动留工作树"
       ]
     },
     {
       "dot": "rose",
-      "title": "不会悄悄撞车",
+      "title": "云端与手机交接",
       "items": [
-        "对上停机记录本机才继续",
-        "30 分钟没信号就问人"
+        "常规单元代码与 .handoff.md 同提交推送",
+        "推 <分支>-handback 让云端在单元边界停机"
       ]
     }
   ]

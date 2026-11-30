@@ -1,0 +1,45 @@
+{
+  "enabled": ["claude", "codex", "gemini"],
+  "roles": {
+    "fetch":      {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["gemini", "claude"]},
+    "search":     {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["gemini", "claude"]},
+    "locate":     {"provider": "claude", "tier": "small",  "effort": "low", "fallback": ["codex"]},
+    "triage":     {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["claude", "gemini"]},
+    "format":     {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["claude", "gemini"]},
+    "receipt":    {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["claude", "gemini"]},
+    "test":       {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["claude", "gemini"]},
+    "translate":  {"provider": "gemini", "tier": "small",  "effort": "low", "fallback": ["claude"]},
+    "mechanical": {"provider": "claude", "tier": "small",  "effort": "medium", "fallback": ["codex"]},
+    "visual":     {"provider": "codex",  "tier": "small",  "effort": "low", "fallback": ["claude"]},
+    "watcher":    {"provider": "claude", "tier": "small",  "effort": "low", "fallback": ["codex"]},
+    "research":   {"provider": "codex",  "tier": "medium", "effort": "medium"},
+    "write":      {"provider": "gemini", "tier": "medium", "effort": "medium"},
+    "write-long": {"provider": "gemini", "tier": "medium", "effort": "medium"},
+    "implement":  {"provider": "claude", "tier": "medium", "effort": "medium"},
+    "backend":    {"provider": "codex",  "tier": "medium", "effort": "medium"},
+    "design":     {"provider": "claude", "tier": "medium", "effort": "medium"},
+    "debug":      {"provider": "codex",  "tier": "medium", "effort": "medium"},
+    "review":     {"provider": "codex",  "tier": "medium", "effort": "medium"},
+    "lead":       {"provider": "claude", "tier": "large",  "effort": "high"}
+  },
+  "models": {
+    "claude": {"small": "claude-sonnet-5-5", "medium": "claude-opus-5-5", "large": "claude-fable-5-2"},
+    "codex": {"small": "gpt-6.1-terra", "medium": "gpt-6.2-sol", "large": "gpt-6.2-astra"},
+    "gemini": {"small": "gemini-4-hydrogen", "medium": "gemini-4-neon"}
+  },
+  "roleModels": {
+    "write-long": {"gemini": "gemini-4-carbon"}
+  },
+  "fallback": ["claude", "codex", "gemini"],
+  "quota": {"softPct": 85, "switchPct": 98},
+  "takeover": "off",
+  "connections": {},
+  "autoload": true,
+  "workflow": {
+    "brainstorm": "ce-brainstorm",
+    "plan": "ce-plan",
+    "doc-review": "ce-doc-review",
+    "work": "ce-work"
+  },
+  "terminalDispatch": "ce"
+}

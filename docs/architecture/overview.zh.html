@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>multi-model-kit：一个主控，三家模型</title>
+  <title>multi-model-kit：一份配置，Paseo 首选通道</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6168,7 +6168,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>multi-model-kit：一个主控，三家模型</h1>
+        <h1>multi-model-kit：一份配置，Paseo 首选通道</h1>
       </div>
     </div>
 
@@ -6179,8 +6179,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1057 610" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">multi-model-kit：一个主控，三家模型</title>
+      <svg viewBox="0 0 1675 664" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">multi-model-kit：一份配置，Paseo 首选通道</title>
         <desc id="archify-diagram-description">由 Archify 生成的架构图。</desc>
         <!-- Definitions -->
         <defs>
@@ -6226,144 +6226,200 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="执行者，各在自己的 git 工作树里" x="48" y="316" width="593" height="110" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="已启用的执行者（1、2 或 3 家；隔离工作区/工作树）" x="301.5" y="316" width="852.5" height="110" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 344.5 114 L 344.5 188" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="user" data-edge-to="orchestrator" data-edge-label="需求" data-edge-key="0" data-edge-id="ask" data-composition-points="344.5,114;344.5,188" data-composition-crossover="halo" data-composition-independent="true" d="M 344.5 114 L 344.5 188" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 715.5 114 L 715.5 188" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="user" data-edge-to="orchestrator" data-edge-label="需求" data-edge-key="0" data-edge-id="ask" data-composition-points="715.5,114;715.5,188" data-composition-crossover="halo" data-composition-independent="true" d="M 715.5 114 L 715.5 188" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 468.5 104 L 416.5 104 Q 408.5 104 408.5 112 L 408.5 188" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rules" data-edge-to="orchestrator" data-edge-label="全局规则" data-edge-key="1" data-edge-id="load-rules" data-composition-points="468.5,104;408.5,104;408.5,188" data-composition-crossover="halo" data-composition-independent="true" d="M 468.5 104 L 416.5 104 Q 408.5 104 408.5 112 L 408.5 188" class="a-dashed" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 853.5 104 L 807.5 104 Q 799.5 104 799.5 112 L 799.5 188" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="config" data-edge-to="orchestrator" data-edge-label="model-route" data-edge-key="1" data-edge-id="route-cfg" data-composition-points="853.5,104;799.5,104;799.5,188" data-composition-crossover="halo" data-composition-independent="true" d="M 853.5 104 L 807.5 104 Q 799.5 104 799.5 112 L 799.5 188" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 264.5 218 L 159.5 218 Q 151.5 218 151.5 226 L 151.5 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orchestrator" data-edge-to="claude" data-edge-label="派活单" data-edge-key="2" data-edge-id="brief-claude" data-composition-points="264.5,218;151.5,218;151.5,346" data-composition-crossover="halo" data-composition-independent="true" d="M 264.5 218 L 159.5 218 Q 151.5 218 151.5 226 L 151.5 346" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1187.5 48 L 1187.5 40 Q 1187.5 32 1179.5 32 L 667.5 32 Q 659.5 32 659.5 40 L 659.5 188" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="global" data-edge-to="orchestrator" data-edge-label="向导与命令" data-edge-key="2" data-edge-id="load-global" data-composition-points="1187.5,48;1187.5,32;659.5,32;659.5,188" data-composition-crossover="halo" data-composition-independent="true" d="M 1187.5 48 L 1187.5 40 Q 1187.5 32 1179.5 32 L 667.5 32 Q 659.5 32 659.5 40 L 659.5 188" class="a-dashed" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 352.55 248 L 352.55 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orchestrator" data-edge-to="gpt" data-edge-label="派活单" data-edge-key="3" data-edge-id="brief-gpt" data-composition-points="352.55,248;352.55,346" data-composition-crossover="halo" data-composition-independent="true" d="M 352.55 248 L 352.55 346" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1427 204 L 815.5 204" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="plugins" data-edge-to="orchestrator" data-edge-label="钩子与 skill" data-edge-key="3" data-edge-id="load-plugins" data-composition-points="1427,204;815.5,204" data-composition-crossover="halo" data-composition-independent="true" d="M 1427 204 L 815.5 204" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 408.5 248 L 408.5 289 Q 408.5 297 416.5 297 L 499 297 Q 507 297 507 305 L 507 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orchestrator" data-edge-to="gemini" data-edge-label="派活单" data-edge-key="4" data-edge-id="brief-gemini" data-composition-points="408.5,248;408.5,297;507,297;507,346" data-composition-crossover="halo" data-composition-independent="true" d="M 408.5 248 L 408.5 289 Q 408.5 297 416.5 297 L 499 297 Q 507 297 507 305 L 507 346" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 643.5 214 L 242.5 214 Q 234.5 214 234.5 222 L 234.5 350" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="paseo" data-edge-label="工作区+agent" data-edge-key="4" data-edge-id="via-paseo" data-composition-points="643.5,214;234.5,214;234.5,350" data-composition-crossover="halo" data-composition-independent="true" d="M 643.5 214 L 242.5 214 Q 234.5 214 234.5 222 L 234.5 350" class="a-dashed" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 151.5 406 L 151.5 474 Q 151.5 482 159.5 482 L 256.5 482" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="claude" data-edge-to="review" data-edge-label="改动" data-edge-key="5" data-edge-id="diff-claude" data-composition-points="151.5,406;151.5,482;256.5,482" data-composition-crossover="halo" data-composition-independent="true" d="M 151.5 406 L 151.5 474 Q 151.5 482 159.5 482 L 256.5 482" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 676.3 248 L 676.3 289 Q 676.3 297 668.3 297 L 439.5 297 Q 431.5 297 431.5 305 L 431.5 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="claude" data-edge-label="派活单" data-edge-key="5" data-edge-id="brief-claude" data-composition-points="676.3,248;676.3,297;431.5,297;431.5,346" data-composition-crossover="halo" data-composition-independent="true" d="M 676.3 248 L 676.3 289 Q 676.3 297 668.3 297 L 439.5 297 Q 431.5 297 431.5 305 L 431.5 346" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 358 406 L 358 446" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="gpt" data-edge-to="review" data-edge-label="改动" data-edge-key="6" data-edge-id="diff-gpt" data-composition-points="358,406;358,446" data-composition-crossover="halo" data-composition-independent="true" d="M 358 406 L 358 446" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 736.5 248 L 736.5 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="gpt" data-edge-label="派活单" data-edge-key="6" data-edge-id="brief-gpt" data-composition-points="736.5,248;736.5,346" data-composition-crossover="halo" data-composition-independent="true" d="M 736.5 248 L 736.5 346" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 551 406 L 551 474 Q 551 482 543 482 L 376.5 482" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="gemini" data-edge-to="review" data-edge-label="改动" data-edge-key="7" data-edge-id="diff-gemini" data-composition-points="551,406;551,482;376.5,482" data-composition-crossover="halo" data-composition-independent="true" d="M 551 406 L 551 474 Q 551 482 543 482 L 376.5 482" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 799.5 248 L 799.5 256 Q 799.5 264 807.5 264 L 876 264 Q 884 264 884 272 L 884 346" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="gemini" data-edge-label="派活单" data-edge-key="7" data-edge-id="brief-gemini" data-composition-points="799.5,248;799.5,264;884,264;884,346" data-composition-crossover="halo" data-composition-independent="true" d="M 799.5 248 L 799.5 256 Q 799.5 264 807.5 264 L 876 264 Q 884 264 884 272 L 884 346" class="a-emphasis" data-animate="edge" style="--step:7" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 280.5 446 L 280.5 248" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="review" data-edge-to="orchestrator" data-edge-label="挡住或通过" data-edge-key="8" data-edge-id="verdict" data-composition-points="280.5,446;280.5,248" data-composition-crossover="halo" data-composition-independent="true" d="M 280.5 446 L 280.5 248" class="a-security" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 515.5 406 L 515.5 454 Q 515.5 462 523.5 462 L 636 462" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="claude" data-edge-to="review" data-edge-label="改动" data-edge-key="8" data-edge-id="diff-claude" data-composition-points="515.5,406;515.5,462;636,462" data-composition-crossover="halo" data-composition-independent="true" d="M 515.5 406 L 515.5 454 Q 515.5 462 523.5 462 L 636 462" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 424.5 232 L 761 232 Q 769 232 769 240 L 769 350" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orchestrator" data-edge-to="board" data-edge-label="提交并更新" data-edge-key="9" data-edge-id="record" data-composition-points="424.5,232;769,232;769,350" data-composition-crossover="halo" data-composition-independent="true" d="M 424.5 232 L 761 232 Q 769 232 769 240 L 769 350" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 698 406 L 698 446" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="gpt" data-edge-to="review" data-edge-label="改动" data-edge-key="9" data-edge-id="diff-gpt" data-composition-points="698,406;698,446" data-composition-crossover="halo" data-composition-independent="true" d="M 698 406 L 698 446" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 424.5 213.33333333333334 L 949 213.33333333333334 Q 957 213.33333333333334 957 221.33333333333334 L 957 296" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="orchestrator" data-edge-to="launcher" data-edge-label="撞限额" data-edge-key="10" data-edge-id="limit" data-composition-points="424.5,213.33333333333334;957,213.33333333333334;957,296" data-composition-crossover="halo" data-composition-independent="true" d="M 424.5 213.33333333333334 L 949 213.33333333333334 Q 957 213.33333333333334 957 221.33333333333334 L 957 296" class="a-dashed" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 884 406 L 884 454 Q 884 462 876 462 L 823 462" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="gemini" data-edge-to="review" data-edge-label="改动" data-edge-key="10" data-edge-id="diff-gemini" data-composition-points="884,406;884,462;823,462" data-composition-crossover="halo" data-composition-independent="true" d="M 884 406 L 884 454 Q 884 462 876 462 L 823 462" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 957 368 L 957 470" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="launcher" data-edge-to="codex" data-edge-label="全部受限" data-edge-key="11" data-edge-id="all-limited" data-composition-points="957,368;957,470" data-composition-crossover="halo" data-composition-independent="true" d="M 957 368 L 957 470" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 807 446 L 807 272 Q 807 264 799 264 L 762.5 264 Q 754.5 264 754.5 256 L 754.5 248" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="review" data-edge-to="orchestrator" data-edge-label="挡住或通过" data-edge-key="11" data-edge-id="verdict" data-composition-points="807,446;807,264;754.5,264;754.5,248" data-composition-crossover="halo" data-composition-independent="true" d="M 807 446 L 807 272 Q 807 264 799 264 L 762.5 264 Q 754.5 264 754.5 256 L 754.5 248" class="a-security" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 815.5 222 L 1216 222 Q 1224 222 1224 230 L 1224 350" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="board" data-edge-label="提交与检查点" data-edge-key="12" data-edge-id="record" data-composition-points="815.5,222;1224,222;1224,350" data-composition-crossover="halo" data-composition-independent="true" d="M 815.5 222 L 1216 222 Q 1224 222 1224 230 L 1224 350" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 643.5 232 L 321.5 232 Q 313.5 232 313.5 240 L 313.5 538 Q 313.5 546 321.5 546 L 334 546" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="orchestrator" data-edge-to="quota" data-edge-label="85% / 98% 限额" data-edge-key="13" data-edge-id="limit" data-composition-points="643.5,232;313.5,232;313.5,546;334,546" data-composition-crossover="halo" data-composition-independent="true" d="M 643.5 232 L 321.5 232 Q 313.5 232 313.5 240 L 313.5 538 Q 313.5 546 321.5 546 L 334 546" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:14">
+          <path data-graph-role="automatic-crossover-underlay" d="M 234.5 422 L 234.5 556 Q 234.5 564 242.5 564 L 334 564" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="paseo" data-edge-to="quota" data-edge-label="ZeroSub / 守望" data-edge-key="14" data-edge-id="paseo-watch" data-composition-points="234.5,422;234.5,564;334,564" data-composition-crossover="halo" data-composition-independent="true" d="M 234.5 422 L 234.5 556 Q 234.5 564 242.5 564 L 334 564" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
         <g id="node-user" data-node-id="user" data-node-label="你" tabindex="0" role="button" aria-label="聚焦你，说一次需求, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="说一次需求" data-node-context="架构组件">
           <title>你 · 说一次需求 · 架构组件</title>
-          <rect x="284.5" y="54" width="120" height="60" rx="8" class="c-mask"/>
-          <rect x="284.5" y="54" width="120" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(290.5 60) scale(0.6875)">
+          <rect x="665.5" y="54" width="128" height="60" rx="8" class="c-mask"/>
+          <rect x="665.5" y="54" width="128" height="60" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(671.5 60) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="344.5" y="82" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">你</text>
-        <text data-detail="context" x="344.5" y="98" class="t-muted" font-size="10.5" text-anchor="middle">说一次需求</text>
+          <text data-node-label="" data-detail-anchor="" x="729.5" y="82" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">你</text>
+        <text data-detail="context" x="729.5" y="98" class="t-muted" font-size="10.5" text-anchor="middle">说一次需求</text>
         </g>
 
-        <g id="node-rules" data-node-id="rules" data-node-label="规则和 skill" tabindex="0" role="button" aria-label="聚焦规则和 skill，CLAUDE.md, AGENTS.md, GEMINI.md, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="CLAUDE.md, AGENTS.md, GEMINI.md" data-node-tag="install.sh" data-node-context="架构组件">
-          <title>规则和 skill · CLAUDE.md, AGENTS.md, GEMINI.md · 架构组件 · install.sh</title>
-          <rect x="468.5" y="48" width="204" height="72" rx="8" class="c-mask"/>
-          <rect x="468.5" y="48" width="204" height="72" rx="8" class="c-database" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(474.5 54) scale(0.6875)">
+        <g id="node-config" data-node-id="config" data-node-label="config.json" tabindex="0" role="button" aria-label="聚焦config.json，启用的家、角色、阈值(85/98)、接棒默认关, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="启用的家、角色、阈值(85/98)、接棒默认关" data-node-tag="model-route" data-node-context="架构组件">
+          <title>config.json · 启用的家、角色、阈值(85/98)、接棒默认关 · 架构组件 · model-route</title>
+          <rect x="853.5" y="48" width="254" height="72" rx="8" class="c-mask"/>
+          <rect x="853.5" y="48" width="254" height="72" rx="8" class="c-database" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(859.5 54) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="570.5" y="82" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">规则和 skill</text>
-        <text data-detail="context" x="570.5" y="98" class="t-muted" font-size="10.5" text-anchor="middle">CLAUDE.md, AGENTS.md, GEMINI.md</text>
-        <text data-detail="fine" x="570.5" y="112" class="t-database" font-size="7" text-anchor="middle">install.sh</text>
+          <text data-node-label="" data-detail-anchor="" x="980.5" y="82" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">config.json</text>
+        <text data-detail="context" x="980.5" y="98" class="t-muted" font-size="10.5" text-anchor="middle">启用的家、角色、阈值(85/98)、接棒默认关</text>
+        <text data-detail="fine" x="980.5" y="112" class="t-database" font-size="7" text-anchor="middle">model-route</text>
         </g>
 
-        <g id="node-orchestrator" data-node-id="orchestrator" data-node-label="主控" tabindex="0" role="button" aria-label="聚焦主控，Claude：分派、验收、提交, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Claude：分派、验收、提交" data-node-context="架构组件">
-          <title>主控 · Claude：分派、验收、提交 · 架构组件</title>
-          <rect x="264.5" y="188" width="160" height="60" rx="8" class="c-mask"/>
-          <rect x="264.5" y="188" width="160" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(270.5 194) scale(0.6875)">
+        <g id="node-global" data-node-id="global" data-node-label="npx 向导 / install.sh" tabindex="0" role="button" aria-label="聚焦npx 向导 / install.sh，五步向导、Agent 代装, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="五步向导、Agent 代装" data-node-tag="installer" data-node-context="架构组件">
+          <title>npx 向导 / install.sh · 五步向导、Agent 代装 · 架构组件 · installer</title>
+          <rect x="1171.5" y="48" width="200" height="72" rx="8" class="c-mask"/>
+          <rect x="1171.5" y="48" width="200" height="72" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1177.5 54) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1271.5" y="82" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">npx 向导 / install.sh</text>
+        <text data-detail="context" x="1271.5" y="98" class="t-muted" font-size="10.5" text-anchor="middle">五步向导、Agent 代装</text>
+        <text data-detail="fine" x="1271.5" y="112" class="t-database" font-size="7" text-anchor="middle">installer</text>
+        </g>
+
+        <g id="node-plugins" data-node-id="plugins" data-node-label="原生插件与 skills" tabindex="0" role="button" aria-label="聚焦原生插件与 skills，Claude/Codex 钩子、skills add, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="Claude/Codex 钩子、skills add" data-node-tag="plugin" data-node-context="架构组件">
+          <title>原生插件与 skills · Claude/Codex 钩子、skills add · 架构组件 · plugin</title>
+          <rect x="1427" y="182" width="208" height="72" rx="8" class="c-mask"/>
+          <rect x="1427" y="182" width="208" height="72" rx="8" class="c-database" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1433 188) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1531" y="216" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">原生插件与 skills</text>
+        <text data-detail="context" x="1531" y="232" class="t-muted" font-size="10.5" text-anchor="middle">Claude/Codex 钩子、skills add</text>
+        <text data-detail="fine" x="1531" y="246" class="t-database" font-size="7" text-anchor="middle">plugin</text>
+        </g>
+
+        <g id="node-orchestrator" data-node-id="orchestrator" data-node-label="主控（任一启用家）" tabindex="0" role="button" aria-label="聚焦主控（任一启用家），Paseo 首选；保留 T3 与终端, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Paseo 首选；保留 T3 与终端" data-node-context="架构组件">
+          <title>主控（任一启用家） · Paseo 首选；保留 T3 与终端 · 架构组件</title>
+          <rect x="643.5" y="188" width="172" height="60" rx="8" class="c-mask"/>
+          <rect x="643.5" y="188" width="172" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(649.5 194) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="344.5" y="216" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">主控</text>
-        <text data-detail="context" x="344.5" y="232" class="t-muted" font-size="10.5" text-anchor="middle">Claude：分派、验收、提交</text>
+          <text data-node-label="" data-detail-anchor="" x="729.5" y="216" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">主控（任一启用家）</text>
+        <text data-detail="context" x="729.5" y="232" class="t-muted" font-size="10.5" text-anchor="middle">Paseo 首选；保留 T3 与终端</text>
         </g>
 
-        <g id="node-claude" data-node-id="claude" data-node-label="Claude Opus" tabindex="0" role="button" aria-label="聚焦Claude Opus，界面、架构、读懂代码库, 执行者，各在自己的 git 工作树里" aria-pressed="false" data-node-kind="backend" data-node-sublabel="界面、架构、读懂代码库" data-node-context="执行者，各在自己的 git 工作树里">
-          <title>Claude Opus · 界面、架构、读懂代码库 · 执行者，各在自己的 git 工作树里</title>
-          <rect x="78" y="346" width="147" height="60" rx="8" class="c-mask"/>
-          <rect x="78" y="346" width="147" height="60" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(84 352) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="quota.zh.html" aria-label="Paseo（首选通道）">
+                <g id="node-paseo" data-node-id="paseo" data-node-label="Paseo（首选通道）" tabindex="0" role="button" aria-label="聚焦Paseo（首选通道），先建工作区再建 agent、额度插件, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="先建工作区再建 agent、额度插件" data-node-tag="通道" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;quota.zh.html&quot;,&quot;label&quot;:&quot;Paseo（首选通道）&quot;}]">
+          <title>Paseo（首选通道） · 先建工作区再建 agent、额度插件 · 架构组件 · 通道</title>
+          <rect x="42.5" y="350" width="208" height="72" rx="8" class="c-mask"/>
+          <rect x="42.5" y="350" width="208" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(48.5 356) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="146.5" y="384" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Paseo（首选通道）</text>
+        <text data-detail="context" x="146.5" y="400" class="t-muted" font-size="10.5" text-anchor="middle">先建工作区再建 agent、额度插件</text>
+        <text data-detail="fine" x="146.5" y="414" class="t-cloud" font-size="7" text-anchor="middle">通道</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(239.5 411)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
+        </g>
+        </a>
+
+        <g id="node-claude" data-node-id="claude" data-node-label="Claude" tabindex="0" role="button" aria-label="聚焦Claude，界面、架构、定位(Sonnet 5.5), 已启用的执行者（1、2 或 3 家；隔离工作区/工作树）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="界面、架构、定位(Sonnet 5.5)" data-node-context="已启用的执行者（1、2 或 3 家；隔离工作区/工作树）">
+          <title>Claude · 界面、架构、定位(Sonnet 5.5) · 已启用的执行者（1、2 或 3 家；隔离工作区/工作树）</title>
+          <rect x="331.5" y="346" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="331.5" y="346" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(337.5 352) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="151.5" y="374" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Claude Opus</text>
-        <text data-detail="context" x="151.5" y="390" class="t-muted" font-size="10.5" text-anchor="middle">界面、架构、读懂代码库</text>
+          <text data-node-label="" data-detail-anchor="" x="431.5" y="374" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Claude</text>
+        <text data-detail="context" x="431.5" y="390" class="t-muted" font-size="10.5" text-anchor="middle">界面、架构、定位(Sonnet 5.5)</text>
         </g>
 
-        <g id="node-gpt" data-node-id="gpt" data-node-label="GPT" tabindex="0" role="button" aria-label="聚焦GPT，后端、难 Bug、调研, 执行者，各在自己的 git 工作树里" aria-pressed="false" data-node-kind="backend" data-node-sublabel="后端、难 Bug、调研" data-node-context="执行者，各在自己的 git 工作树里">
-          <title>GPT · 后端、难 Bug、调研 · 执行者，各在自己的 git 工作树里</title>
-          <rect x="297" y="346" width="122" height="60" rx="8" class="c-mask"/>
-          <rect x="297" y="346" width="122" height="60" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(303 352) scale(0.6875)">
+        <g id="node-gpt" data-node-id="gpt" data-node-label="Codex / GPT" tabindex="0" role="button" aria-label="聚焦Codex / GPT，后端、难 Bug、调研、小活(Terra), 已启用的执行者（1、2 或 3 家；隔离工作区/工作树）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="后端、难 Bug、调研、小活(Terra)" data-node-context="已启用的执行者（1、2 或 3 家；隔离工作区/工作树）">
+          <title>Codex / GPT · 后端、难 Bug、调研、小活(Terra) · 已启用的执行者（1、2 或 3 家；隔离工作区/工作树）</title>
+          <rect x="596" y="346" width="204" height="60" rx="8" class="c-mask"/>
+          <rect x="596" y="346" width="204" height="60" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(602 352) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="358" y="374" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">GPT</text>
-        <text data-detail="context" x="358" y="390" class="t-muted" font-size="10.5" text-anchor="middle">后端、难 Bug、调研</text>
+          <text data-node-label="" data-detail-anchor="" x="698" y="374" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Codex / GPT</text>
+        <text data-detail="context" x="698" y="390" class="t-muted" font-size="10.5" text-anchor="middle">后端、难 Bug、调研、小活(Terra)</text>
         </g>
 
-        <g id="node-gemini" data-node-id="gemini" data-node-label="Gemini" tabindex="0" role="button" aria-label="聚焦Gemini，文档、文案、点子, 执行者，各在自己的 git 工作树里" aria-pressed="false" data-node-kind="backend" data-node-sublabel="文档、文案、点子" data-node-context="执行者，各在自己的 git 工作树里">
-          <title>Gemini · 文档、文案、点子 · 执行者，各在自己的 git 工作树里</title>
-          <rect x="491" y="346" width="120" height="60" rx="8" class="c-mask"/>
-          <rect x="491" y="346" width="120" height="60" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(497 352) scale(0.6875)">
+        <g id="node-gemini" data-node-id="gemini" data-node-label="Gemini" tabindex="0" role="button" aria-label="聚焦Gemini，长文(Carbon)、文案(Neon)、译(Hydrogen), 已启用的执行者（1、2 或 3 家；隔离工作区/工作树）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="长文(Carbon)、文案(Neon)、译(Hydrogen)" data-node-context="已启用的执行者（1、2 或 3 家；隔离工作区/工作树）">
+          <title>Gemini · 长文(Carbon)、文案(Neon)、译(Hydrogen) · 已启用的执行者（1、2 或 3 家；隔离工作区/工作树）</title>
+          <rect x="868" y="346" width="256" height="60" rx="8" class="c-mask"/>
+          <rect x="868" y="346" width="256" height="60" rx="8" class="c-backend" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(874 352) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="551" y="374" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Gemini</text>
-        <text data-detail="context" x="551" y="390" class="t-muted" font-size="10.5" text-anchor="middle">文档、文案、点子</text>
+          <text data-node-label="" data-detail-anchor="" x="996" y="374" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">Gemini</text>
+        <text data-detail="context" x="996" y="390" class="t-muted" font-size="10.5" text-anchor="middle">长文(Carbon)、文案(Neon)、译(Hydrogen)</text>
         </g>
 
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="dispatch.zh.html" aria-label="换一家来审">
-                <g id="node-review" data-node-id="review" data-node-label="换一家来审" tabindex="0" role="button" aria-label="聚焦换一家来审，不让作者那家审, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="不让作者那家审" data-node-tag="最多两轮" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;dispatch.zh.html&quot;,&quot;label&quot;:&quot;换一家来审&quot;}]">
-          <title>换一家来审 · 不让作者那家审 · 架构组件 · 最多两轮</title>
-          <rect x="256.5" y="446" width="120" height="72" rx="8" class="c-mask"/>
-          <rect x="256.5" y="446" width="120" height="72" rx="8" class="c-security" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(262.5 452) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="dispatch.zh.html" aria-label="独立复核">
+                <g id="node-review" data-node-id="review" data-node-label="独立复核" tabindex="0" role="button" aria-label="聚焦独立复核，异家路线排除全部作者（可选 byok）, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="异家路线排除全部作者（可选 byok）" data-node-tag="最多两轮" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;dispatch.zh.html&quot;,&quot;label&quot;:&quot;独立复核&quot;}]">
+          <title>独立复核 · 异家路线排除全部作者（可选 byok） · 架构组件 · 最多两轮</title>
+          <rect x="636" y="446" width="187" height="72" rx="8" class="c-mask"/>
+          <rect x="636" y="446" width="187" height="72" rx="8" class="c-security" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(642 452) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="316.5" y="480" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">换一家来审</text>
-        <text data-detail="context" x="316.5" y="496" class="t-muted" font-size="10.5" text-anchor="middle">不让作者那家审</text>
-        <text data-detail="fine" x="316.5" y="510" class="t-security" font-size="7" text-anchor="middle">最多两轮</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(365.5 507)" aria-hidden="true">
+          <text data-node-label="" data-detail-anchor="" x="729.5" y="480" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">独立复核</text>
+        <text data-detail="context" x="729.5" y="496" class="t-muted" font-size="9" text-anchor="middle">异家路线排除全部作者（可选 byok）</text>
+        <text data-detail="fine" x="729.5" y="510" class="t-security" font-size="7" text-anchor="middle">最多两轮</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(812 507)" aria-hidden="true">
           <circle r="6" class="archify-drilldown-mark-disc"/>
           <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
@@ -6371,52 +6427,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </a>
 
 <a class="archify-drilldown-link" data-archify-drilldown="1" href="handoff.zh.html" aria-label=".handoff.md">
-                <g id="node-board" data-node-id="board" data-node-label=".handoff.md" tabindex="0" role="button" aria-label="聚焦.handoff.md，看板和交接说明, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="看板和交接说明" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;handoff.zh.html&quot;,&quot;label&quot;:&quot;.handoff.md&quot;}]">
-          <title>.handoff.md · 看板和交接说明 · 架构组件</title>
-          <rect x="705" y="350" width="128" height="72" rx="8" class="c-mask"/>
-          <rect x="705" y="350" width="128" height="72" rx="8" class="c-database" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(711 356) scale(0.6875)">
+                <g id="node-board" data-node-id="board" data-node-label=".handoff.md" tabindex="0" role="button" aria-label="聚焦.handoff.md，看板 + 检查点 + mmk.* 标签, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="看板 + 检查点 + mmk.* 标签" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;handoff.zh.html&quot;,&quot;label&quot;:&quot;.handoff.md&quot;}]">
+          <title>.handoff.md · 看板 + 检查点 + mmk.* 标签 · 架构组件</title>
+          <rect x="1208" y="350" width="184" height="72" rx="8" class="c-mask"/>
+          <rect x="1208" y="350" width="184" height="72" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1214 356) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="769" y="384" class="t-primary" font-size="12.1" font-weight="600" text-anchor="middle">.handoff.md</text>
-        <text data-detail="context" x="769" y="400" class="t-muted" font-size="10.5" text-anchor="middle">看板和交接说明</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(822 411)" aria-hidden="true">
+          <text data-node-label="" data-detail-anchor="" x="1300" y="384" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">.handoff.md</text>
+        <text data-detail="context" x="1300" y="400" class="t-muted" font-size="10.5" text-anchor="middle">看板 + 检查点 + mmk.* 标签</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(1381 411)" aria-hidden="true">
           <circle r="6" class="archify-drilldown-mark-disc"/>
           <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
         </g>
         </a>
 
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="quota.zh.html" aria-label="claude-org">
-                <g id="node-launcher" data-node-id="launcher" data-node-label="claude-org" tabindex="0" role="button" aria-label="聚焦claude-org，额度到 95% 换 org, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="额度到 95% 换 org" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;quota.zh.html&quot;,&quot;label&quot;:&quot;claude-org&quot;}]">
-          <title>claude-org · 额度到 95% 换 org · 架构组件</title>
-          <rect x="897" y="296" width="120" height="72" rx="8" class="c-mask"/>
-          <rect x="897" y="296" width="120" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(903 302) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="quota.zh.html" aria-label="守望与接棒链">
+                <g id="node-quota" data-node-id="quota" data-node-label="守望与接棒链" tabindex="0" role="button" aria-label="聚焦守望与接棒链，org1-&gt;org2-&gt;Codex-&gt;agy；默认关, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="org1-&gt;org2-&gt;Codex-&gt;agy；默认关" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;quota.zh.html&quot;,&quot;label&quot;:&quot;守望与接棒链&quot;}]">
+          <title>守望与接棒链 · org1-&gt;org2-&gt;Codex-&gt;agy；默认关 · 架构组件</title>
+          <rect x="334" y="524" width="208" height="72" rx="8" class="c-mask"/>
+          <rect x="334" y="524" width="208" height="72" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(340 530) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="957" y="330" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">claude-org</text>
-        <text data-detail="context" x="957" y="346" class="t-muted" font-size="10.5" text-anchor="middle">额度到 95% 换 org</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(1006 357)" aria-hidden="true">
-          <circle r="6" class="archify-drilldown-mark-disc"/>
-          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
-        </g>
-        </g>
-        </a>
-
-<a class="archify-drilldown-link" data-archify-drilldown="1" href="quota.zh.html" aria-label="Codex 接手">
-                <g id="node-codex" data-node-id="codex" data-node-label="Codex 接手" tabindex="0" role="button" aria-label="聚焦Codex 接手，所有 org 都受限时, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel="所有 org 都受限时" data-node-context="架构组件" data-node-drilldowns="[{&quot;href&quot;:&quot;quota.zh.html&quot;,&quot;label&quot;:&quot;Codex 接手&quot;}]">
-          <title>Codex 接手 · 所有 org 都受限时 · 架构组件</title>
-          <rect x="897" y="470" width="120" height="72" rx="8" class="c-mask"/>
-          <rect x="897" y="470" width="120" height="72" rx="8" class="c-external" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(903 476) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="957" y="504" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Codex 接手</text>
-        <text data-detail="context" x="957" y="520" class="t-muted" font-size="10.5" text-anchor="middle">所有 org 都受限时</text>
-          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(1006 531)" aria-hidden="true">
+          <text data-node-label="" data-detail-anchor="" x="438" y="558" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">守望与接棒链</text>
+        <text data-detail="context" x="438" y="574" class="t-muted" font-size="10.5" text-anchor="middle">org1-&gt;org2-&gt;Codex-&gt;agy；默认关</text>
+          <g class="archify-drilldown-mark" data-detail="fine" transform="translate(531 585)" aria-hidden="true">
           <circle r="6" class="archify-drilldown-mark-disc"/>
           <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
@@ -6425,58 +6463,70 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="user" data-edge-to="orchestrator" data-edge-label="需求" data-edge-key="0" data-edge-id="ask">
-          <rect x="308.5" y="144" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="323.5" y="154" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">需求</text>
+          <rect x="679.5" y="144" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="694.5" y="154" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">需求</text>
         </g>
-        <g data-detail="context" data-edge-from="rules" data-edge-to="orchestrator" data-edge-label="全局规则" data-edge-key="1" data-edge-id="load-rules">
-          <rect x="409.28113207547045" y="111.52336448598135" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="433.48113207547044" y="121.52336448598135" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">全局规则</text>
+        <g data-detail="context" data-edge-from="config" data-edge-to="orchestrator" data-edge-label="model-route" data-edge-key="1" data-edge-id="route-cfg">
+          <rect x="735.4559322033898" y="116" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="766.8559322033898" y="126" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="58.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">model-route</text>
         </g>
-        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="claude" data-edge-label="派活单" data-edge-key="2" data-edge-id="brief-claude">
-          <rect x="132.1" y="203" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="151.5" y="213" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">派活单</text>
+        <g data-detail="context" data-edge-from="global" data-edge-to="orchestrator" data-edge-label="向导与命令" data-edge-key="2" data-edge-id="load-global">
+          <rect x="894.5" y="12" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="923.5" y="22" class="t-edge-dashed" font-size="9.8" font-weight="500" text-anchor="middle">向导与命令</text>
         </g>
-        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="gpt" data-edge-label="派活单" data-edge-key="3" data-edge-id="brief-gpt">
-          <rect x="307.75000000000006" y="290" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="327.15000000000003" y="300" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">派活单</text>
+        <g data-detail="context" data-edge-from="plugins" data-edge-to="orchestrator" data-edge-label="钩子与 skill" data-edge-key="3" data-edge-id="load-plugins">
+          <rect x="1087.45" y="184" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="1121.25" y="194" class="t-edge-dashed" font-size="9.2" font-weight="500" text-anchor="middle">钩子与 skill</text>
         </g>
-        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="gemini" data-edge-label="派活单" data-edge-key="4" data-edge-id="brief-gemini">
-          <rect x="438.35" y="277" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="457.75" y="287" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">派活单</text>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="paseo" data-edge-label="工作区+agent" data-edge-key="4" data-edge-id="via-paseo">
+          <rect x="405.2" y="194" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="439" y="204" class="t-edge-dashed" font-size="9.2" font-weight="500" text-anchor="middle">工作区+agent</text>
         </g>
-        <g data-detail="context" data-edge-from="claude" data-edge-to="review" data-edge-label="改动" data-edge-key="5" data-edge-id="diff-claude">
-          <rect x="189" y="462" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="204" y="472" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改动</text>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="claude" data-edge-label="派活单" data-edge-key="5" data-edge-id="brief-claude">
+          <rect x="534.5" y="277" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="553.9" y="287" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">派活单</text>
         </g>
-        <g data-detail="context" data-edge-from="gpt" data-edge-to="review" data-edge-label="改动" data-edge-key="6" data-edge-id="diff-gpt">
-          <rect x="326" y="410" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="341" y="420" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改动</text>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="gpt" data-edge-label="派活单" data-edge-key="6" data-edge-id="brief-gpt">
+          <rect x="691.7" y="290" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="711.1" y="300" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">派活单</text>
         </g>
-        <g data-detail="context" data-edge-from="gemini" data-edge-to="review" data-edge-label="改动" data-edge-key="7" data-edge-id="diff-gemini">
-          <rect x="448.75" y="462" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="463.75" y="472" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改动</text>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="gemini" data-edge-label="派活单" data-edge-key="7" data-edge-id="brief-gemini">
+          <rect x="822.35" y="244" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="841.75" y="254" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">派活单</text>
         </g>
-        <g data-detail="context" data-edge-from="review" data-edge-to="orchestrator" data-edge-label="挡住或通过" data-edge-key="8" data-edge-id="verdict">
-          <rect x="216.5" y="290.5" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="245.5" y="300.5" class="t-edge-security" font-size="9.8" font-weight="500" text-anchor="middle">挡住或通过</text>
+        <g data-detail="context" data-edge-from="claude" data-edge-to="review" data-edge-label="改动" data-edge-key="8" data-edge-id="diff-claude">
+          <rect x="560.75" y="442" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="575.75" y="452" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改动</text>
         </g>
-        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="board" data-edge-label="提交并更新" data-edge-key="9" data-edge-id="record">
-          <rect x="626.75" y="233" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="655.75" y="243" class="t-edge-default" font-size="9.8" font-weight="500" text-anchor="middle">提交并更新</text>
+        <g data-detail="context" data-edge-from="gpt" data-edge-to="review" data-edge-label="改动" data-edge-key="9" data-edge-id="diff-gpt">
+          <rect x="666" y="410" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="681" y="420" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改动</text>
         </g>
-        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="launcher" data-edge-label="撞限额" data-edge-key="10" data-edge-id="limit">
-          <rect x="712.6833333333333" y="198.33333333333334" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="732.0833333333333" y="208.33333333333334" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">撞限额</text>
+        <g data-detail="context" data-edge-from="gemini" data-edge-to="review" data-edge-label="改动" data-edge-key="10" data-edge-id="diff-gemini">
+          <rect x="838.5" y="442" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="853.5" y="452" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">改动</text>
         </g>
-        <g data-detail="context" data-edge-from="launcher" data-edge-to="codex" data-edge-label="全部受限" data-edge-key="11" data-edge-id="all-limited">
-          <rect x="902.5999999999999" y="412" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="926.8" y="422" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">全部受限</text>
+        <g data-detail="context" data-edge-from="review" data-edge-to="orchestrator" data-edge-label="挡住或通过" data-edge-key="11" data-edge-id="verdict">
+          <rect x="809.3720930232537" y="320.1627906976741" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="838.3720930232537" y="330.1627906976741" class="t-edge-security" font-size="9.8" font-weight="500" text-anchor="middle">挡住或通过</text>
+        </g>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="board" data-edge-label="提交与检查点" data-edge-key="12" data-edge-id="record">
+          <rect x="985.95" y="232" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="1019.75" y="242" class="t-edge-default" font-size="9.6" font-weight="500" text-anchor="middle">提交与检查点</text>
+        </g>
+        <g data-detail="context" data-edge-from="orchestrator" data-edge-to="quota" data-edge-label="85% / 98% 限额" data-edge-key="13" data-edge-id="limit">
+          <rect x="439.9" y="242" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="478.5" y="252" class="t-edge-dashed" font-size="8.9" font-weight="500" text-anchor="middle">85% / 98% 限额</text>
+        </g>
+        <g data-detail="context" data-edge-from="paseo" data-edge-to="quota" data-edge-label="ZeroSub / 守望" data-edge-key="14" data-edge-id="paseo-watch">
+          <rect x="151.3" y="486" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="189.9" y="496" class="t-edge-dashed" font-size="8.9" font-weight="500" text-anchor="middle">ZeroSub / 守望</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="执行者，各在自己的 git 工作树里">
-          <rect data-graph-role="structural-frame-label-mask" x="52" y="326" width="177.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="56" y="339" class="t-cloud" font-size="9" font-weight="600">执行者，各在自己的 git 工作树里</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="已启用的执行者（1、2 或 3 家；隔离工作区/工作树）">
+          <rect data-graph-role="structural-frame-label-mask" x="305.5" y="324" width="327.70970681935484" height="18" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="309.5" y="338.80645261290323" class="t-cloud" font-size="10.806452612903225" font-weight="600">已启用的执行者（1、2 或 3 家；隔离工作区/工作树）</text>
         </g>
 
         <!-- Legend -->
@@ -6683,35 +6733,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>按专长分派</h3>
+          <h3>一行向导与 Paseo 首选</h3>
         </div>
         <ul>
-          <li>从最轻的路走起</li>
-          <li>先用默认档，没做对才升档</li>
+          <li>支持五步 npx 向导（或 install.sh）与 Agent --plan / --apply 代装</li>
+          <li>Paseo 为首选通道，同时保留 T3 Code 与普通终端</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>跨家审查</h3>
+          <h3>特性分档与独立复核</h3>
         </div>
         <ul>
-          <li>Claude 和 Gemini 写的由 GPT 审</li>
-          <li>GPT 写的由 Claude 审</li>
-          <li>两轮不过交给人定</li>
+          <li>小档按特性分给 Terra、Sonnet 5.5、Hydrogen；长文用 Carbon</li>
+          <li>异家审查排除本单元全部作者；无独立候选时同家换型号复读</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>撞限额也不停</h3>
+          <h3>85%/98% 与统一接棒链</h3>
         </div>
         <ul>
-          <li>第二个 org 续上同一段对话</li>
-          <li>所有 org 都受限时 Codex 接着做</li>
-          <li>.handoff.md 把状态带到别的机器</li>
+          <li>链的顺序：Claude org1 -&gt; org2 -&gt; Codex -&gt; agy Gemini；各宿主触发门槛不同，默认关</li>
+          <li>Paseo：ZeroSub 自动 fork 开启或未知时守望只通知；否则异家守望（Claude auto / Codex auto-review）在全部条件满足时才新建主控</li>
         </ul>
       </div>
     </div>

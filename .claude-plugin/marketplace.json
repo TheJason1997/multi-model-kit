@@ -1,0 +1,8 @@
+{
+  "name": "multi-model-kit",
+  "owner": { "name": "TheJason1997" },
+  "plugins": [
+    { "name": "multi-model-kit", "source": "./" },
+    { "name": "org-switch", "source": "./mods/org-switch" }
+  ]
+}

@@ -1,7 +1,7 @@
 import { test, expect, mock } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { CODEX_READY_SH, RECORD_ONLY_SWITCH, codexText, decide, lowerEffort, unexplainedBlock } from './register.ts'
+import { CODEX_READY_SH, RECORD_ONLY_SWITCH, decide, lowerEffort, takeoverText, unexplainedBlock } from './register.ts'
 import type { OrgState, Situation } from './register.ts'
 
 const T0 = 1_700_000_000_000
@@ -27,12 +27,12 @@ const situation = (s: Partial<Situation>): Situation => ({
 
 // ---- the strategy, no engine ----
 
-test('5h window at 95% here, other org idle: move there with the session', () => {
-  const states = { a: { ledger: { seenAt: T0, windows: { five_hour: { percentUsed: 95, resetsAt: iso(T0 + HOUR) } } } }, b: free }
+test('5h window at 98% here, other org idle: move there with the session', () => {
+  const states = { a: { ledger: { seenAt: T0, windows: { five_hour: { percentUsed: 98, resetsAt: iso(T0 + HOUR) } } } }, b: free }
   expect(decide(situation({ states }))).toEqual({ kind: 'move', org: 'b', go: false })
 })
 
-test('95% here, other org\'s 7d window full and not reset: stay put', () => {
+test('98% here, other org\'s 7d window full and not reset: stay put', () => {
   const states = { a: spent('five_hour', T0 + HOUR), b: spent('seven_day', T0 + 2 * 24 * HOUR) }
   expect(decide(situation({ states }))).toEqual({ kind: 'stay' })
 })
@@ -154,7 +154,7 @@ const org = ($: Engine, args: string) =>
 const rateLimited = ($: Engine) =>
   $.classic.StopFailure({ session_id: SID, transcript_path: '/tmp/t.jsonl', cwd: '/tmp', error: 'rate_limit' })
 
-test('window at 95%: records the reading, writes target org and session id to the handoff file, exits', async ($, on) => {
+test('window at 98%: records the reading, writes target org and session id to the handoff file, exits', async ($, on) => {
   mock.env(on, launcherEnv)
   // a store the test can read back
   const sets: Record<string, unknown> = {}
@@ -170,13 +170,13 @@ test('window at 95%: records the reading, writes target org and session id to th
   const clock = mock.clock(on, { now: T0 })
   const w = world(on)
   await start($)
-  await measure($, 95)
+  await measure($, 98)
   await clock.advance(1)
-  expect(w.writes).toEqual([{ path: HANDOFF, text: `next=b\nsession=${SID}\nreason=a: 5h window at 95%\n` }])
+  expect(w.writes).toEqual([{ path: HANDOFF, text: `next=b\nsession=${SID}\nreason=a: 5h window at 98%\n` }])
   expect(w.commands).toEqual(['exit'])
   expect(sets['ledger:a']).toEqual({
     seenAt: T0,
-    windows: { five_hour: { percentUsed: 95, resetsAt: iso(T0 + HOUR) }, seven_day: { percentUsed: 50, resetsAt: iso(T0 + 3 * 24 * HOUR) } },
+    windows: { five_hour: { percentUsed: 98, resetsAt: iso(T0 + HOUR) }, seven_day: { percentUsed: 50, resetsAt: iso(T0 + 3 * 24 * HOUR) } },
   })
 })
 
@@ -186,7 +186,7 @@ test('context past half: compacts before the switch', async ($, on) => {
   const clock = mock.clock(on, { now: T0 })
   const w = world(on)
   await start($)
-  await measure($, 96, 60)
+  await measure($, 98, 60)
   await clock.advance(1)
   expect(w.commands).toEqual(['compact', 'exit'])
 })
@@ -250,28 +250,28 @@ test('waiting for the other org, whose reset moved later meanwhile: no handoff t
   expect(w.toasts[w.toasts.length - 1]).toBe('org-switch: every org is limited. a frees in 50 min; retrying in 30 min for a reset.')
 })
 
-test('95% inside the switch cooldown: the move after it keeps "no 继续" and the current model', async ($, on) => {
+test('98% inside the switch cooldown: the move after it keeps "no 继续" and the current model', async ($, on) => {
   mock.env(on, launcherEnv)
   const store = memStore(on, { lastSwitchAt: T0 - 30_000 })
   const clock = mock.clock(on, { now: T0 })
   const w = world(on, { model: 'claude-fable-5-2' })
   await start($)
-  await measure($, 95)
+  await measure($, 98)
   await clock.advance(1)
   expect(w.writes).toEqual([])
   await clock.advance(90_000 + 5_000)
-  expect(w.writes).toEqual([{ path: HANDOFF, text: `next=b\nsession=${SID}\nreason=a: 5h window at 95%\n` }])
+  expect(w.writes).toEqual([{ path: HANDOFF, text: `next=b\nsession=${SID}\nreason=a: 5h window at 98%\n` }])
   expect(store[`resume:${SID}`]).toEqual({ go: false, model: 'claude-fable-5-2' })
   expect(w.prompts).toEqual([])
 })
 
-test('95% in the cooldown, then a real limit before it ends: the switch it was waiting for continues the turn', async ($, on) => {
+test('98% in the cooldown, then a real limit before it ends: the switch it was waiting for continues the turn', async ($, on) => {
   mock.env(on, launcherEnv)
   const store = memStore(on, { lastSwitchAt: T0 - 30_000 })
   const clock = mock.clock(on, { now: T0 })
   const w = world(on)
   await start($)
-  await measure($, 95)
+  await measure($, 98)
   await clock.advance(1)
   await measure($, 100)
   await rateLimited($)
@@ -313,7 +313,7 @@ test('the exit is held (the engine\'s limit dialog): after the grace the process
   const clock = mock.clock(on, { now: T0 })
   const w = world(on)
   await start($)
-  await measure($, 95)
+  await measure($, 98)
   await clock.advance(1)
   expect(w.commands).toEqual(['exit'])
   expect(w.runs).toEqual([])
@@ -362,7 +362,7 @@ test('/org shows this org and the last reading of the others', async ($, on) => 
   await measure($, 42)
   expect((await org($, '')).text).toBe(
     [
-      'on: a   orgs: a, b   switch at 95%   context: 3% (compacts on switch from 50%)',
+      'on: a   orgs: a, b   switch at 98%   context: 3% (compacts on switch from 50%)',
       'a now: 5h 42% (resets in 1.0 h), 7d 50% (resets in 3 d)',
       'b (last seen 10 min ago): 5h 12% (resets in 50 min)',
     ].join('\n'),
@@ -391,21 +391,66 @@ test('one level less effort, never below medium', () => {
   expect(['max', 'xhigh', 'high', 'medium', 'low'].map(e => lowerEffort(e as 'max'))).toEqual(['xhigh', 'high', 'medium', 'medium', 'low'])
 })
 
-test('window from 79% to 81%: one level less effort, saving mark set; medium stays medium', async ($, on) => {
+test('window from 84% to 85%: one level less effort, saving mark set; medium stays medium', async ($, on) => {
   mock.env(on, launcherEnv)
   const store = memStore(on)
   mock.clock(on, { now: T0 })
   const w = world(on)
   await start($)
-  await measure($, 79)
+  await measure($, 84)
   await step($, 'high')
   expect(store['saving:a']).toBeUndefined()
-  await measure($, 81)
+  await measure($, 85)
   await step($, 'high')
   await step($, 'medium')
   expect(w.efforts).toEqual(['high', 'medium', 'medium'])
-  expect(store['saving:a']).toEqual({ since: T0, softAt: 80 })
-  expect(w.status).toBe('a · 5h 81% · 7d 50% · 省额度')
+  expect(store['saving:a']).toEqual({ since: T0, softAt: 85 })
+  expect(w.status).toBe('a · 5h 85% · 7d 50% · 省额度')
+})
+
+test('reads repository defaults and overlays the XDG user quota section', async ($, on) => {
+  const configHome = '/tmp/config home'
+  const defaultsPath = decodeURIComponent(new URL('../../../config/defaults.json', (import.meta as { url: string }).url).pathname)
+  mock.env(on, { ...launcherEnv, HOME: '/tmp/fake home', XDG_CONFIG_HOME: configHome })
+  on('fs.read', (_$, e) => {
+    const files: Record<string, string> = {
+      [defaultsPath]: '{"quota":{"softPct":70,"switchPct":92}}',
+      [configHome + '/multi-model-kit/config.json']: '{"quota":{"switchPct":90}}',
+    }
+    const value = files[e.path]
+    if (value === undefined) throw new Error('no config at ' + e.path)
+    return { value }
+  })
+  const store = memStore(on)
+  const clock = mock.clock(on, { now: T0 })
+  const w = world(on)
+  await start($)
+  expect((await org($, '')).text).toContain('switch at 90%')
+  await measure($, 70)
+  expect(store['saving:a']).toEqual({ since: T0, softAt: 70 })
+  await measure($, 90)
+  await clock.advance(1)
+  expect(w.writes[0]?.text).toContain('next=b')
+})
+
+test('missing repository config uses 85/98 even with an invalid environment override', async ($, on) => {
+  mock.env(on, { ...launcherEnv, CLAUDE_ORG_SOFT_PCT: '99' })
+  on('fs.read', () => { throw new Error('no repository config') })
+  const store = memStore(on)
+  const clock = mock.clock(on, { now: T0 })
+  const w = world(on)
+  await start($)
+  expect((await org($, '')).text).toContain('switch at 98%')
+  await measure($, 84)
+  expect(store['saving:a']).toBeUndefined()
+  await measure($, 85)
+  expect(store['saving:a']).toEqual({ since: T0, softAt: 85 })
+  await measure($, 97)
+  await clock.advance(1)
+  expect(w.writes).toEqual([])
+  await measure($, 98)
+  await clock.advance(1)
+  expect(w.writes[0]?.text).toContain('next=b')
 })
 
 test('soft threshold comes from CLAUDE_ORG_SOFT_PCT', async ($, on) => {
@@ -526,10 +571,21 @@ test('resumed after Codex (non-zero exit): restores the model and says what Code
   await start($)
   await clock.advance(1001)
   expect(w.model).toBe('claude-fable-5-2')
-  expect(w.prompts).toEqual([codexText('3')])
+  expect(w.prompts).toEqual([takeoverText('3')])
   expect(w.prompts[0]).toContain('退出码 3')
-  for (const part of ['没有提交', 'git status', 'git diff', '.codex-takeover-notes.md']) expect(w.prompts[0]).toContain(part)
+  for (const part of ['没有提交', 'git status', 'git diff', '.takeover-notes.md']) expect(w.prompts[0]).toContain(part)
   expect(store[`resume:${SID}`]).toBeUndefined()
+})
+
+test('resumed after Codex and agy: reports both exit codes in one review prompt', async ($, on) => {
+  mock.env(on, { ...launcherEnv, CLAUDE_ORG: 'b', CLAUDE_ORG_CODEX_EXIT: '1', CLAUDE_ORG_AGY_EXIT: '7' })
+  mock.store(on, { [`resume:${SID}`]: { go: true, model: 'claude-fable-5-2' } })
+  const clock = mock.clock(on, { now: T0 })
+  const w = world(on)
+  await start($)
+  await clock.advance(1001)
+  expect(w.prompts.length).toBe(1)
+  for (const part of ['Codex 退出码 1', 'agy 退出码 7', '.takeover-notes.md']) expect(w.prompts[0]).toContain(part)
 })
 
 test('resumed after Codex, then every org limited again: the dirty tree stops a second takeover', async ($, on) => {
@@ -594,7 +650,7 @@ const nothingDone = (w: World, store: Record<string, unknown>) => {
   expect(Object.keys(store).filter(k => k === 'lastSwitchAt' || k.startsWith('resume:') || k.startsWith('block:') || k === 'downgrade')).toEqual([])
 }
 
-for (const pct of [95, 100]) {
+for (const pct of [98, 100]) {
   test(`record only: window at ${pct}% records the reading and does nothing else`, async ($, on) => {
     mock.env(on, recordEnv)
     const store = memStore(on)
@@ -631,7 +687,7 @@ test('record only: a full window is on record from the start', async ($, on) => 
   const w = world(on, { limits: [{ kind: 'seven_day', percentUsed: 100, resetsAt: iso(T0 + 3 * 24 * HOUR) }] })
   await start($)
   expect(store['ledger:a']).toEqual({ seenAt: T0, windows: { seven_day: { percentUsed: 100, resetsAt: iso(T0 + 3 * 24 * HOUR) } } })
-  expect(store['saving:a']).toEqual({ since: T0, softAt: 80 })
+  expect(store['saving:a']).toEqual({ since: T0, softAt: 85 })
   expect(w.status).toBe('a · 7d 100% · 省额度')
 })
 
@@ -641,10 +697,10 @@ test('record only: past the soft threshold, one level less effort', async ($, on
   mock.clock(on, { now: T0 })
   const w = world(on)
   await start($)
-  await measure($, 81)
+  await measure($, 85)
   await step($, 'high')
   expect(w.efforts).toEqual(['medium'])
-  expect(store['saving:a']).toEqual({ since: T0, softAt: 80 })
+  expect(store['saving:a']).toEqual({ since: T0, softAt: 85 })
 })
 
 test('record only: /org shows the status; /org switch says to change the thread\'s model instance', async ($, on) => {

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>multi-model-kit</title>
-<meta name="description" content="Run Claude as the orchestrator of a Claude + GPT + Gemini team.">
+<meta name="description" content="Route coding tasks across your subscribed providers via Paseo, T3 Code, or CLI, install from a checkout with sh install.sh (npx wizard available after npm publication), and recover cleanly across compaction and rate limits.">
 <style>
   :root { color-scheme: dark; --bg: #02060f; --panel: #0a1422; --line: #1c2c44; --text: #e6edf7; --muted: #8fa3bf; --accent: #2dd4bf; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   main { max-width: 1200px; margin: 0 auto; padding: 32px 20px 56px; }
   h1 { margin: 0 0 6px; font-size: 26px; }
-  p { margin: 0 0 20px; color: var(--muted); max-width: 70ch; }
+  p { margin: 0 0 20px; color: var(--muted); max-width: 74ch; }
   a { color: var(--accent); }
   .stage { width: 100%; aspect-ratio: 16 / 9.6; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); display: block; }
   nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
@@ -25,17 +25,17 @@
 <body>
 <main>
   <h1>multi-model-kit</h1>
-  <p>Run Claude as the orchestrator of a Claude + GPT + Gemini team: route work by strength, cross-review between vendors, hand off across sessions and machines, and keep going when a rate limit hits.</p>
-  <iframe class="stage" src="architecture/story.html" title="Animated walkthrough of multi-model-kit" loading="eager"></iframe>
+  <p>Route work across the providers you subscribe to (one, two, or three) with Paseo as the preferred channel (keeping T3 Code and CLI), install today by cloning and running <code>sh install.sh</code> or Agent plan/apply (<code>npx</code> wizard available after npm publication), and keep tasks recoverable across compaction, configurable 85%/98% default rate limits (optional ZeroSub; cross-provider auto-takeover off by default), and machines.</p>
+  <iframe class="stage" src="architecture/story.html" title="Interactive walkthrough of multi-model-kit: install wizard, Paseo workspace-first dispatch, 85%/98% takeover chain through agy, and handoff" loading="eager"></iframe>
   <nav aria-label="Diagrams">
-    <a href="architecture/overview.html"><b>Overview</b><span>One orchestrator, three vendors</span></a>
-    <a href="architecture/dispatch.html"><b>One unit of work</b><span>Brief, execute, verify, review</span></a>
-    <a href="architecture/quota.html"><b>Rate limits</b><span>Switch org, Codex takeover</span></a>
-    <a href="architecture/handoff.html"><b>Handoff</b><span>To the cloud and back</span></a>
+    <a href="architecture/overview.html"><b>Overview</b><span>Shared config, npx @jaxonshaw/multi-model-kit, Paseo first</span></a>
+    <a href="architecture/dispatch.html"><b>Dispatch &amp; review</b><span>Small-tier models, Paseo workspaces, cross-review</span></a>
+    <a href="architecture/quota.html"><b>Rate limits</b><span>Default 85%/98%, Paseo + optional ZeroSub, auto-takeover off by default</span></a>
+    <a href="architecture/handoff.html"><b>Handoff &amp; recovery</b><span>Checkpoints, 2-round takeover, cloud</span></a>
   </nav>
   <footer>
     <a href="https://github.com/TheJason1997/multi-model-kit">Source on GitHub</a> ·
-    <a href="architecture/story.zh.html">简体中文</a> ·
+    <a href="architecture/story.zh.html">简体中文动画与分图</a> ·
     Diagrams made with <a href="https://github.com/tt-a1i/archify">Archify</a>
   </footer>
 </main>

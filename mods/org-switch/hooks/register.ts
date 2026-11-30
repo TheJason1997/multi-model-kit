@@ -10,18 +10,17 @@
 //   CLAUDE_ORG_HANDOFF  the file to write `next=` / `session=` / `fresh=` / `reason=` to
 //   CLAUDE_ORG_RESUMED  "1" when the launch already names a conversation
 //   CLAUDE_ORG_CODEX_EXIT  Codex's exit code, set only on the launch that follows a Codex takeover
-// and, from the person's own shell, CLAUDE_ORG_SOFT_PCT (default 80): from that
+//   CLAUDE_ORG_AGY_EXIT    agy's exit code, set only on the launch that follows an agy takeover
+// and, from the person's own shell, CLAUDE_ORG_SOFT_PCT (default from config quota.softPct, 85): from that
 // window percentage on, the main loop thinks one level less (never below
 // medium) and the org is marked as saving quota until its windows read low.
 //
 // When every org stays limited for more than 20 minutes, the repository holds a
 // .handoff.md and its working tree is clean, the mod hands the time over to
 // Codex: it writes `codex=1` and `until=<epoch seconds>` with the target org and
-// session, and exits. The launcher runs Codex in the foreground in this same
-// directory, waits for that time, and resumes this session; one runs at a time,
-// so there is nothing to lock. Codex changes files and commits nothing; the
-// resumed session is told so (CLAUDE_ORG_CODEX_EXIT) instead of "继续". Its
-// changes leave the tree dirty, so the next limit does not hand over again.
+// session, and exits. If takeover is enabled, the launcher runs Codex and,
+// if Codex is quota-limited, agy. It waits for the reset and resumes Claude.
+// The resumed session gets the agents' exit codes and reviews their changes.
 //
 // Without CLAUDE_ORG_HANDOFF (a process the launcher did not start, such as a
 // T3 Code instance that sets CLAUDE_ORG and CLAUDE_ORGS itself) the mod only
@@ -59,8 +58,33 @@ export type Decision =
   | { kind: 'move'; org: string; model?: string; go: boolean } // org may be the current one: a model change in place
   | { kind: 'wait'; org: string; model?: string; at: number }
 
-const THRESHOLD = 95
-const SOFT_AT = 80 // default soft threshold; CLAUDE_ORG_SOFT_PCT overrides
+// A marketplace install can lack the repository's config/defaults.json.
+const BUILTIN_QUOTA = { softPct: 85, switchPct: 98 }
+const DEFAULTS_PATH = decodeURIComponent(new URL('../../../config/defaults.json', (import.meta as { url: string }).url).pathname)
+
+function quotaConfig(text: string | undefined, fallback: typeof BUILTIN_QUOTA): typeof BUILTIN_QUOTA {
+  if (!text) return fallback
+  try {
+    const quota = JSON.parse(text)?.quota
+    if (quota === null || typeof quota !== 'object' || Array.isArray(quota)) return fallback
+    const { softPct = fallback.softPct, switchPct = fallback.switchPct } = quota
+    if (Number.isInteger(softPct) && Number.isInteger(switchPct) && 0 < softPct && softPct < switchPct && switchPct <= 100) {
+      return { softPct, switchPct }
+    }
+  } catch {
+    // Ignore an unreadable quota section and use the previous defaults.
+  }
+  return fallback
+}
+
+async function readQuotaConfig($: Engine, path: string, fallback: typeof BUILTIN_QUOTA): Promise<typeof BUILTIN_QUOTA> {
+  try {
+    return quotaConfig(await $.fs.read(path), fallback)
+  } catch {
+    return fallback
+  }
+}
+
 const TAKEOVER_AFTER_MS = 20 * 60_000 // Codex takes over only when Claude is out for longer than this
 const COMPACT_AT = 50 // context % from which a switch compacts first
 const PROBE_MS = 30 * 60_000 // an unexplained limit holds the org off this long; a wait probes this often
@@ -82,11 +106,11 @@ const short = (kind: string) => (kind === 'five_hour' ? '5h' : kind === 'seven_d
  * When an org can next serve the model: now when nothing binds, else the
  * LATEST reset among its spent windows and any block, since every one must clear.
  */
-export function availableAt(s: OrgState, fable: boolean, now: number): number {
+export function availableAt(s: OrgState, fable: boolean, now: number, switchPct = BUILTIN_QUOTA.switchPct): number {
   let at = now
   for (const w of Object.values(s.ledger?.windows ?? {})) {
     const t = w.resetsAt !== undefined ? Date.parse(w.resetsAt) : NaN
-    if (w.percentUsed >= THRESHOLD && Number.isFinite(t) && t > at) at = t
+    if (w.percentUsed >= switchPct && Number.isFinite(t) && t > at) at = t
   }
   const b = s.block
   if (b !== undefined && b.until > now && (b.kind === 'all' || fable)) at = Math.max(at, b.until)
@@ -94,8 +118,8 @@ export function availableAt(s: OrgState, fable: boolean, now: number): number {
 }
 
 /** A failed turn no window explains holds this org off for a while (only Fable when it was Fable's). */
-export function unexplainedBlock(why: Why, s: OrgState, fable: boolean, now: number): Block | undefined {
-  if (why === 'window' || availableAt(s, fable, now) > now) return undefined
+export function unexplainedBlock(why: Why, s: OrgState, fable: boolean, now: number, switchPct = BUILTIN_QUOTA.switchPct): Block | undefined {
+  if (why === 'window' || availableAt(s, fable, now, switchPct) > now) return undefined
   return { kind: why === 'fable' ? 'fable' : 'all', until: now + PROBE_MS }
 }
 
@@ -105,9 +129,9 @@ export function unexplainedBlock(why: Why, s: OrgState, fable: boolean, now: num
  * near its end only moves to an org that is free: the turn still runs. Never
  * switch org again within two minutes of the last switch.
  */
-export function decide(s: Situation): Decision {
+export function decide(s: Situation, switchPct = BUILTIN_QUOTA.switchPct): Decision {
   const { now, current, fable } = s
-  const at = (org: string, f: boolean) => availableAt(s.states[org] ?? {}, f, now)
+  const at = (org: string, f: boolean) => availableAt(s.states[org] ?? {}, f, now, switchPct)
   const i = s.orgs.indexOf(current)
   const others = s.orgs.map((_, k) => s.orgs[(i + 1 + k) % s.orgs.length] as string).filter(o => o !== current)
   let d: Decision | undefined
@@ -153,13 +177,20 @@ const CODEX_NOT_READY: Record<number, string> = {
   6: 'the codex command is not installed',
 }
 
-export const codexText = (rc: string) =>
-  `刚才所有 org 额度用完期间，Codex 在这个工作目录里改过文件，但没有提交（Codex 退出码 ${rc}）。` +
-  '请先看 git status、git diff 和 .codex-takeover-notes.md，审查后再决定提交还是撤销，然后继续。'
+export const takeoverText = (codexExit?: string, agyExit?: string) => {
+  const agents = [
+    ...(codexExit === undefined ? [] : [`Codex（Codex 退出码 ${codexExit}）`]),
+    ...(agyExit === undefined ? [] : [`agy（agy 退出码 ${agyExit}）`]),
+  ]
+  return `刚才所有 org 额度用完期间，${agents.join('、')} 在这个工作目录里运行过，没有提交。` +
+    '请先看 git status、git diff 和 .takeover-notes.md，审查后再决定提交还是撤销，然后继续。'
+}
 
 type Resume = { go: boolean; model?: string }
 
-const env: { org?: string; orgs: string[]; handoff?: string; resumed: boolean; softAt: number; codexExit?: string } = { orgs: [], resumed: false, softAt: SOFT_AT }
+const env: { org?: string; orgs: string[]; handoff?: string; resumed: boolean; softAt: number; switchPct: number; codexExit?: string; agyExit?: string } = {
+  orgs: [], resumed: false, softAt: BUILTIN_QUOTA.softPct, switchPct: BUILTIN_QUOTA.switchPct,
+}
 let conversed = false // a prompt went in during this process: the session id now names a conversation
 let handoffStarted = false
 let lastLimits: readonly SessionRateLimit[] = []
@@ -173,6 +204,7 @@ let restoreId = 0 // bumps to cancel a pending return to Fable
 const active = () => env.org !== undefined && env.handoff !== undefined
 const recordOnly = () => env.org !== undefined && env.handoff === undefined
 const shouldCompact = () => contextPct >= COMPACT_AT
+const exitCode = (rc: string | undefined) => rc !== undefined && /^[0-9]{1,3}$/.test(rc) ? rc : undefined
 
 async function loadEnv($: Engine): Promise<void> {
   const org = await $.env.get('CLAUDE_ORG')
@@ -181,10 +213,16 @@ async function loadEnv($: Engine): Promise<void> {
   const handoff = await $.env.get('CLAUDE_ORG_HANDOFF')
   env.handoff = handoff !== undefined && handoff.startsWith('/') ? handoff : undefined
   env.resumed = (await $.env.get('CLAUDE_ORG_RESUMED')) === '1'
-  const soft = Number((await $.env.get('CLAUDE_ORG_SOFT_PCT')) ?? '')
-  env.softAt = Number.isInteger(soft) && soft > 0 && soft < THRESHOLD ? soft : SOFT_AT
-  const rc = await $.env.get('CLAUDE_ORG_CODEX_EXIT')
-  env.codexExit = rc !== undefined && /^[0-9]{1,3}$/.test(rc) ? rc : undefined
+  const defaults = await readQuotaConfig($, DEFAULTS_PATH, BUILTIN_QUOTA)
+  const home = await $.env.get('HOME')
+  const configHome = (await $.env.get('XDG_CONFIG_HOME')) || (home ? `${home}/.config` : undefined)
+  const quota = configHome ? await readQuotaConfig($, `${configHome}/multi-model-kit/config.json`, defaults) : defaults
+  const override = ((await $.env.get('CLAUDE_ORG_SOFT_PCT')) ?? '').trim()
+  const soft = /^[+]?[0-9]{1,3}$/.test(override) ? Number(override) : 0
+  env.switchPct = quota.switchPct
+  env.softAt = soft > 0 && soft < env.switchPct ? soft : quota.softPct
+  env.codexExit = exitCode(await $.env.get('CLAUDE_ORG_CODEX_EXIT'))
+  env.agyExit = exitCode(await $.env.get('CLAUDE_ORG_AGY_EXIT'))
 }
 
 async function readState($: Engine, org: string): Promise<OrgState> {
@@ -343,7 +381,7 @@ async function react($: Engine, why: Why, detail: string, probe = false): Promis
   const cur = env.org as string
   const now = await $.clock.now()
   const last = await $.store.get('lastSwitchAt')
-  const d = decide({ now, current: cur, orgs: env.orgs, fable: isFable(await $.session.model()), why, states: await readStates($), lastSwitchAt: typeof last === 'number' ? last : undefined })
+  const d = decide({ now, current: cur, orgs: env.orgs, fable: isFable(await $.session.model()), why, states: await readStates($), lastSwitchAt: typeof last === 'number' ? last : undefined }, env.switchPct)
   if (d.kind === 'stay') return $.ui.toast(`org-switch: ${cur}: ${detail}; no other org is free. Staying put.`, { timeoutMs: 8000 })
   if (d.kind === 'wait' && d.at > now) {
     // The probe fails cheaply if still limited, and that failure decides again.
@@ -365,7 +403,7 @@ async function restoreFable($: Engine): Promise<void> {
   if (g == null) return
   if ((await $.session.model()) !== DOWNGRADE_MODEL) return void (await $.store.delete('downgrade')) // changed by hand
   const now = await $.clock.now()
-  const at = availableAt(await readState($, env.org as string), true, now)
+  const at = availableAt(await readState($, env.org as string), true, now, env.switchPct)
   const id = ++restoreId
   if (at > now) {
     $.clock.after(at - now, () => { if (id === restoreId) void restoreFable($) })
@@ -386,7 +424,7 @@ async function onLimited($: Engine, why: Why, detail: string): Promise<void> {
   const cur = env.org as string
   const now = await $.clock.now()
   const fable = isFable(await $.session.model())
-  const block = unexplainedBlock(why, await readState($, cur), fable, now)
+  const block = unexplainedBlock(why, await readState($, cur), fable, now, env.switchPct)
   if (block !== undefined) await $.store.set(`block:${cur}`, block)
   await react($, why, detail)
 }
@@ -398,7 +436,7 @@ async function report($: Engine): Promise<string> {
     const t = w.resetsAt !== undefined ? Date.parse(w.resetsAt) : NaN
     return `${short(kind)} ${w.percentUsed}%${Number.isFinite(t) ? ` (resets ${fmtIn(t - now)})` : ''}`
   }
-  const lines = [`on: ${cur}   orgs: ${env.orgs.join(', ')}   switch at ${THRESHOLD}%   context: ${Math.round(contextPct)}% (compacts on switch from ${COMPACT_AT}%)`]
+  const lines = [`on: ${cur}   orgs: ${env.orgs.join(', ')}   switch at ${env.switchPct}%   context: ${Math.round(contextPct)}% (compacts on switch from ${COMPACT_AT}%)`]
   const limits = lastLimits.length > 0 ? lastLimits : (await $.session.usage()).rateLimits
   lines.push(limits.length > 0 ? `${cur} now: ${limits.map(w => fmtWindow(w.kind, w)).join(', ')}` : `${cur} now: no rate-limit reading yet`)
   for (const org of env.orgs) {
@@ -430,17 +468,18 @@ export const register: Register = on => {
     $.ui.status(statusText(env.org as string, lastLimits))
     if (!active()) return started
     // Resumed by a switch: restore the model it chose and continue the turn that
-    // failed; after a Codex takeover, say what Codex left instead of "继续".
+    // failed; after a takeover, ask Claude to review the working tree.
     const key = `resume:${await $.session.id()}`
     const r = (await $.store.get(key)) as Resume | null | undefined
-    const codexExit = env.codexExit
+    const { codexExit, agyExit } = env
+    const tookOver = codexExit !== undefined || agyExit !== undefined
     if (r != null) await $.store.delete(key)
-    if (r != null || codexExit !== undefined) {
+    if (r != null || tookOver) {
       $.clock.after(1000, () => {
         void (async () => {
           if (r?.model !== undefined) await $.command.run({ command: 'model', args: r.model })
           await restoreFable($)
-          if (codexExit !== undefined) await $.prompt.submit({ text: codexText(codexExit) })
+          if (tookOver) await $.prompt.submit({ text: takeoverText(codexExit, agyExit) })
           else if (r?.go) await sendContinue($)
         })()
       })
@@ -458,7 +497,7 @@ export const register: Register = on => {
         await updateSaving($, cur, e.rateLimits)
       }
       $.ui.status(statusText(cur, e.rateLimits))
-      const hot = active() && e.changed.includes('rateLimits') ? e.rateLimits.find(w => w.percentUsed >= THRESHOLD) : undefined
+      const hot = active() && e.changed.includes('rateLimits') ? e.rateLimits.find(w => w.percentUsed >= env.switchPct) : undefined
       if (hot !== undefined) await onLimited($, 'window', `${short(hot.kind)} window at ${hot.percentUsed}%`)
     }
     return next(e)
@@ -479,7 +518,7 @@ export const register: Register = on => {
   on('classic.StopFailure', async ($, e, next) => {
     const r = await next(e)
     if (e.error === 'rate_limit' && active()) {
-      const hit = lastLimits.find(w => w.percentUsed >= THRESHOLD)
+      const hit = lastLimits.find(w => w.percentUsed >= env.switchPct)
       const fable = isFable(await $.session.model())
       const why: Why = hit === undefined && fable ? 'fable' : 'limit'
       const detail = hit !== undefined ? `${short(hit.kind)} window at ${hit.percentUsed}%` : fable ? 'Fable limit' : 'rate limit'
@@ -502,7 +541,7 @@ export const register: Register = on => {
     // A plugin that runs above this one can pass classic.StopFailure on without it ever reaching the
     // hook above. A turn the API ended while a window is at the limit is that same failure, seen here.
     if (e.reason === 'error' && e.agentId === undefined && active()) {
-      const hit = lastLimits.find(w => w.percentUsed >= THRESHOLD)
+      const hit = lastLimits.find(w => w.percentUsed >= env.switchPct)
       if (hit !== undefined) {
         $.clock.after(0, () => { void onLimited($, 'limit', `${short(hit.kind)} window at ${hit.percentUsed}%`) })
       }
@@ -524,7 +563,7 @@ export const register: Register = on => {
       const now = await $.clock.now()
       const fable = isFable(await $.session.model())
       const states = await readStates($)
-      target = env.orgs.find(o => o !== cur && availableAt(states[o] ?? {}, fable, now) <= now)
+      target = env.orgs.find(o => o !== cur && availableAt(states[o] ?? {}, fable, now, env.switchPct) <= now)
       if (target === undefined) return { text: 'org-switch: every other org is limited; name one to go anyway: /org switch <org>' }
     }
     return { text: startSwitch($, target, shouldCompact(), 'manual /org switch') }

@@ -29,27 +29,33 @@
   "steps": [
     {
       "view": "overview",
-      "title": "One orchestrator",
-      "body": "You ask once. Claude reads the shared rules and decides who does the work.",
+      "title": "One-line wizard, Agent install, Paseo first",
+      "body": "Run the 5-step npx wizard (or install.sh / Agent --plan & --apply). Paseo is the preferred channel, with T3 Code and CLI retained.",
       "focus": {
         "nodes": [
           "user",
-          "rules",
-          "orchestrator"
+          "config",
+          "global",
+          "plugins",
+          "orchestrator",
+          "paseo"
         ]
       },
       "trace": {
         "edges": [
           "ask",
-          "load-rules"
+          "route-cfg",
+          "load-global",
+          "load-plugins",
+          "via-paseo"
         ],
         "action": "parallel"
       }
     },
     {
       "view": "overview",
-      "title": "Three vendors, routed by strength",
-      "body": "Claude takes UI and architecture, GPT takes backend and hard bugs, Gemini takes docs and copy.",
+      "title": "Any enabled vendor can lead",
+      "body": "Works with 1, 2, or 3 providers. Route UI to Claude, backend and batch reads to GPT, and long docs (Carbon) or copy (Neon) to Gemini.",
       "focus": {
         "nodes": [
           "orchestrator",
@@ -68,51 +74,32 @@
       }
     },
     {
-      "view": "overview",
-      "title": "Built to survive rate limits",
-      "body": "A launcher watches the quota windows, and the board in git carries the state.",
+      "view": "dispatch",
+      "title": "Specialized small models with spot-checks",
+      "body": "model-route sends lookups, tests, locate, and translation to Terra, Sonnet 5.5, and Hydrogen; the lead spot-checks sources.",
       "focus": {
         "nodes": [
-          "orchestrator",
-          "board",
-          "launcher",
-          "codex"
+          "route",
+          "batch",
+          "verify"
         ]
       },
       "trace": {
         "edges": [
-          "record",
-          "limit",
-          "all-limited"
+          "to-batch",
+          "batch-receipt"
         ],
         "action": "trace"
       }
     },
     {
       "view": "dispatch",
-      "title": "Every unit starts with a brief",
-      "body": "Goal, scope and done-when go to one executor in its own git worktree.",
+      "title": "Workspace first, brief, execute, commit",
+      "body": "Paseo creates an isolated workspace before create_agent (capped at high effort). Only the lead commits after checks pass.",
       "focus": {
         "nodes": [
           "route",
           "brief",
-          "execute"
-        ]
-      },
-      "trace": {
-        "edges": [
-          "route-brief",
-          "send-brief"
-        ],
-        "action": "trace"
-      }
-    },
-    {
-      "view": "dispatch",
-      "title": "Trust, then verify",
-      "body": "Edits come back uncommitted. The orchestrator reruns the checks before it commits.",
-      "focus": {
-        "nodes": [
           "execute",
           "verify",
           "commit"
@@ -120,6 +107,8 @@
       },
       "trace": {
         "edges": [
+          "route-brief",
+          "send-brief",
           "receipt",
           "accept"
         ],
@@ -128,8 +117,8 @@
     },
     {
       "view": "dispatch",
-      "title": "Another vendor reviews",
-      "body": "The reviewer is never the author's vendor. It blocks only on real harm, for at most two rounds.",
+      "title": "Independent review: cross-vendor first",
+      "body": "Claude writes -> GPT reviews; GPT backend -> Claude reviews. With no independent vendor, a same-vendor second read. Optional byok-review strips detected credentials; previews and confirms by default, --yes skips.",
       "focus": {
         "nodes": [
           "commit",
@@ -147,83 +136,111 @@
     },
     {
       "view": "quota",
-      "title": "Switch org, keep the conversation",
-      "body": "At 80% it spends less. At 95% it restarts under the other org and resumes the same session.",
+      "title": "Paseo: 85%/98%, ZeroSub & other-vendor watcher",
+      "body": "85% saves. Both paths need takeover on + unit consent. Auto: watcher has quota, all usable Claude pools limited, ZeroSub absent or auto-fork off -> GPT lead. Auto-fork on/unknown: notify only; the Claude lead verifies a real fork you name.",
       "focus": {
         "nodes": [
           "working",
           "saving",
-          "switch",
+          "paseo-zerosub",
+          "paseo-watch",
           "resumed"
         ]
       },
       "trace": {
         "edges": [
           "soft",
-          "hard",
-          "other-free"
+          "paseo-direct",
+          "paseo-go",
+          "paseo-hit",
+          "paseo-claim"
         ],
         "action": "trace"
       }
     },
     {
       "view": "quota",
-      "title": "Every org limited? Codex steps in",
-      "body": "Codex edits in the foreground while Claude is down. Claude reviews and commits when it returns.",
+      "title": "T3 Code & CLI follow the same order to agy",
+      "body": "Off by default. T3 needs this unit's consent and an agy instance for the chain end; claude-org (switch on = standing consent) tries agy only after a Codex limit exit and leaves edits uncommitted.",
       "focus": {
         "nodes": [
-          "switch",
+          "saving",
+          "t3-watch",
+          "cli-switch",
           "codex",
-          "review",
           "resumed"
         ]
       },
       "trace": {
         "edges": [
-          "all-long",
-          "codex-done",
-          "reviewed"
+          "t3-mid",
+          "t3-wake",
+          "cli-hard",
+          "cli-long",
+          "codex-back"
         ],
-        "action": "trace"
+        "action": "parallel"
       }
     },
     {
       "view": "handoff",
-      "title": "State lives in the branch",
-      "body": "Code and .handoff.md land in one commit, so a cloud session or your phone can take over.",
+      "title": "Checkpoints survive compaction",
+      "body": "Key events write a one-screen checkpoint to .handoff.md first (and claude-mem if available) for recovery.",
       "focus": {
         "nodes": [
-          "unit",
+          "checkpoint",
           "board",
-          "takeover",
-          "work"
+          "compact"
         ]
       },
       "trace": {
         "edges": [
-          "push-unit",
-          "pull",
-          "continue"
+          "write-cp",
+          "read-cp"
         ],
         "action": "trace"
       }
     },
     {
       "view": "handoff",
-      "title": "Call it back any time",
-      "body": "Push the signal branch. The cloud stops at the next unit and your machine resumes.",
+      "title": "Single-writer takeover & local commit",
+      "body": "Paseo 2-round handoffs pass the write right to one lead; T3 subtask takeovers carry the old sub-branch into a new worktree. Takeover leads commit locally only after cross-review.",
       "focus": {
         "nodes": [
+          "board",
+          "paseo-takeover",
+          "takeover",
+          "fresh"
+        ]
+      },
+      "trace": {
+        "edges": [
+          "to-paseo",
+          "paseo-to-fresh",
+          "to-takeover",
+          "to-fresh",
+          "accepted"
+        ],
+        "action": "parallel"
+      }
+    },
+    {
+      "view": "handoff",
+      "title": "Hand to the cloud and call it back",
+      "body": "Code and .handoff.md travel together; pushes need a non-public remote and your OK for that branch. Push <branch>-handback to stop the cloud session and resume locally.",
+      "focus": {
+        "nodes": [
+          "board",
+          "cloud",
           "signal",
-          "stop",
           "resume"
         ]
       },
       "trace": {
         "edges": [
-          "see-signal",
-          "obey",
-          "back"
+          "to-cloud",
+          "check-sig",
+          "back-local"
         ],
         "action": "trace"
       }

@@ -1,0 +1,34 @@
+{
+  "name": "@jaxonshaw/multi-model-kit",
+  "version": "0.1.0",
+  "description": "Route coding work across models and keep handoffs recoverable.",
+  "bin": {
+    "multi-model-kit": "bin/multi-model-kit"
+  },
+  "files": [
+    ".agents/plugins/marketplace.json",
+    ".claude-plugin",
+    ".codex-plugin",
+    "bin",
+    "config/defaults.json",
+    "hooks",
+    "install.sh",
+    "INSTALL-AGENT.md",
+    "mods/org-switch/.claude-plugin",
+    "mods/org-switch/hooks/hooks.json",
+    "mods/org-switch/hooks/register.ts",
+    "mods/org-switch/tsconfig.json",
+    "orgs.example.json",
+    "plugins/paseo-usage/bridge/capture-quota.cjs",
+    "plugins/paseo-usage/index.server.ts",
+    "plugins/paseo-usage/paseo-plugin.json",
+    "plugins/paseo-usage/server/usage.mjs",
+    "rules",
+    "skills"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

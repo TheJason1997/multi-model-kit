@@ -2,7 +2,7 @@
   "schema_version": 3,
   "diagram_type": "lifecycle",
   "meta": {
-    "title": "额度快用完时会发生什么",
+    "title": "限额处理：85%/98% 阈值与 Paseo / T3 / 终端接棒链",
     "output": "docs/architecture/quota.zh.html",
     "quality_profile": "showcase",
     "visual_preset": "signal-flow",
@@ -12,64 +12,73 @@
   "mainPath": [
     "working",
     "saving",
-    "switch",
+    "paseo-watch",
     "resumed"
   ],
   "states": [
     {
       "id": "working",
       "type": "start",
-      "label": "正常工作",
-      "sublabel": "窗口用量低于 80%",
+      "label": "正常运行",
+      "sublabel": "每单元查 quota-status",
       "step": "01"
     },
     {
       "id": "saving",
       "type": "active",
-      "label": "省额度",
-      "sublabel": "思考深度降一档",
-      "tag": "80%",
+      "label": "省额度模式",
+      "sublabel": "降深度，主控改派执行",
+      "tag": "85%",
       "step": "02"
     },
     {
-      "id": "switch",
+      "id": "paseo-watch",
       "type": "decision",
-      "label": "选一个 org",
-      "sublabel": "启动器让 Claude 退出",
-      "tag": "95%",
+      "label": "Paseo：异家守望",
+      "sublabel": "新建 GPT / agy 主控",
+      "tag": "Paseo",
       "step": "03"
     },
     {
       "id": "resumed",
       "type": "success",
-      "label": "已恢复",
-      "sublabel": "同一段对话，换了 org",
+      "label": "接棒续做",
+      "sublabel": "审后本地提交；单元间换回",
       "step": "04"
     },
     {
-      "id": "waiting",
-      "type": "waiting",
-      "label": "等待",
-      "sublabel": "20 分钟内就恢复"
+      "id": "paseo-zerosub",
+      "type": "decision",
+      "label": "Paseo：ZeroSub（可选）",
+      "sublabel": "守望只通知",
+      "tag": "Paseo"
+    },
+    {
+      "id": "t3-watch",
+      "type": "decision",
+      "label": "T3：切换与守望线程",
+      "sublabel": "切 org、Codex 或 agy 实例",
+      "tag": "T3 Code"
+    },
+    {
+      "id": "cli-switch",
+      "type": "decision",
+      "label": "终端：claude-org",
+      "sublabel": "98% 换 org 重启续会话",
+      "tag": "终端"
     },
     {
       "id": "codex",
       "type": "external",
-      "label": "Codex 接手",
-      "sublabel": "只改文件，不提交",
-      "tag": "前台运行"
+      "label": "终端：Codex -> agy",
+      "sublabel": "codex exec；限额退出才交 agy",
+      "tag": "终端"
     },
     {
-      "id": "review",
-      "type": "active",
-      "label": "审查 Codex 的改动",
-      "sublabel": "Claude 提交或撤销"
-    },
-    {
-      "id": "opus",
-      "type": "neutral",
-      "label": "先用 Opus",
-      "sublabel": "只有 Fable 受限"
+      "id": "cli-wait",
+      "type": "waiting",
+      "label": "等待或停下",
+      "sublabel": "开关关、<=20m 或已到链尾"
     }
   ],
   "transitions": [
@@ -77,96 +86,116 @@
       "id": "soft",
       "from": "working",
       "to": "saving",
-      "label": "用到 80%"
+      "label": "85%"
     },
     {
-      "id": "hard",
+      "id": "paseo-direct",
       "from": "saving",
-      "to": "switch",
-      "label": "用到 95%"
-    },
-    {
-      "id": "other-free",
-      "from": "switch",
-      "to": "resumed",
-      "label": "另一个 org 有额度",
-      "variant": "emphasis"
-    },
-    {
-      "id": "reset",
-      "from": "saving",
-      "to": "working",
-      "label": "窗口重置"
-    },
-    {
-      "id": "all-short",
-      "from": "switch",
-      "to": "waiting",
-      "label": "全部受限",
-      "variant": "dashed"
-    },
-    {
-      "id": "freed",
-      "from": "waiting",
-      "to": "resumed",
-      "label": "有 org 恢复"
-    },
-    {
-      "id": "all-long",
-      "from": "switch",
-      "to": "codex",
-      "label": "超过 20 分钟",
+      "to": "paseo-watch",
+      "label": "无自动 fork",
       "variant": "security"
     },
     {
-      "id": "codex-done",
-      "from": "codex",
-      "to": "review",
-      "label": "Codex 退出"
+      "id": "paseo-hit",
+      "from": "saving",
+      "to": "paseo-zerosub",
+      "label": "自动 fork 开 / 未知",
+      "variant": "emphasis"
     },
     {
-      "id": "reviewed",
-      "from": "review",
+      "id": "paseo-claim",
+      "from": "paseo-zerosub",
       "to": "resumed",
-      "label": "已提交"
-    },
-    {
-      "id": "fable-limit",
-      "from": "working",
-      "to": "opus",
-      "label": "Fable 受限",
+      "label": "有 fork 再认领",
       "variant": "dashed"
     },
     {
-      "id": "fable-back",
-      "from": "opus",
-      "to": "working",
-      "label": "限制到期"
+      "id": "paseo-go",
+      "from": "paseo-watch",
+      "to": "resumed",
+      "label": "两轮交接",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t3-mid",
+      "from": "saving",
+      "to": "t3-watch",
+      "label": "T3 明确撞限",
+      "variant": "security"
+    },
+    {
+      "id": "t3-wake",
+      "from": "t3-watch",
+      "to": "resumed",
+      "label": "同意后发继续",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-hard",
+      "from": "saving",
+      "to": "cli-switch",
+      "label": "终端 98%"
+    },
+    {
+      "id": "cli-org-free",
+      "from": "cli-switch",
+      "to": "resumed",
+      "label": "有空闲 org",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-short",
+      "from": "cli-switch",
+      "to": "cli-wait",
+      "label": "开关关 / <=20m",
+      "variant": "dashed"
+    },
+    {
+      "id": "cli-long",
+      "from": "cli-switch",
+      "to": "codex",
+      "label": "开且 >20m",
+      "variant": "security"
+    },
+    {
+      "id": "codex-back",
+      "from": "codex",
+      "to": "resumed",
+      "label": "Claude 审查"
+    },
+    {
+      "id": "cli-freed",
+      "from": "cli-wait",
+      "to": "resumed",
+      "label": "窗口重置"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "两个 org，两份登录",
+      "title": "Paseo（首选通道）",
       "items": [
-        "每个 org 在自己的配置目录里登录",
-        "启动器不读任何凭据"
+        "ZeroSub 自动 fork 开启或未知：守望只通知，不新建 GPT 主控；fork 的 Claude -> GPT 方向和触发时间是协议假设，待实测",
+        "发现实际 fork 后才检查能否手动认领：takeover 开、当前单元同意有效、用户在场点名唯一会话、已恢复的 Claude 主控核验归属，再走两轮",
+        "守望与主控异家（Claude auto / Codex auto-review；agy 不能当守望）；GPT -> agy 须守望在 Claude、旧 Codex 主控在 auto-review；agy 主控的 Paseo 动作交用户"
       ]
     },
     {
       "dot": "amber",
-      "title": "还是同一段对话",
+      "title": "T3 Code 与终端一致",
       "items": [
-        "会话 id 交过去并续上",
-        "-- 之后的参数原样保留"
+        "统一顺序：Claude org1 -> org2 -> Codex -> agy Gemini；自动接棒默认关（安装时 --enable-takeover）",
+        "T3：明确限额失败、本单元同意、排除原生恢复冲突；有 agy 实例才有链尾",
+        "终端 claude-org：开关 on 即常设同意；codex exec，Codex 限额退出才交 agy -p；改动留工作树不提交"
       ]
     },
     {
       "dot": "rose",
-      "title": "同一时刻只有一个在跑",
+      "title": "85%/98% 与接棒边界",
       "items": [
-        "Claude 不在跑时 Codex 才跑",
-        "它的改动等 Claude 审过才提交"
+        "自动新建 GPT 主控须同时满足：takeover 开、当前单元同意有效、守望可用且有额度、本任务所有已配置且可用的 Claude 池均受限、ZeroSub 未安装或已确认关闭自动 fork",
+        "quota-status --json：过期读数仍在未重置窗口时，保留 saving / limited 下界",
+        "Paseo 与 T3：一次同意一单元一遍链；异家审过才本地提交；只在单元间换回首选"
       ]
     }
   ]

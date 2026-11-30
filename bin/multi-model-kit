@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+# npm places a symlink in .bin (or in the global bin directory).
+script=$0
+while [ -L "$script" ]; do
+    directory=$(CDPATH= cd -P "$(dirname "$script")" && pwd)
+    script=$(readlink "$script")
+    case $script in
+        /*) ;;
+        *) script=$directory/$script ;;
+    esac
+done
+root=$(CDPATH= cd -P "$(dirname "$script")/.." && pwd)
+
+if [ ! -e "$root/.git" ]; then
+    # The installer stages this payload only after approval, so plan and check
+    # work directly from the npm cache without creating persistent files.
+    MMK_PACKAGED=1
+    export MMK_PACKAGED
+fi
+exec sh "$root/install.sh" "$@"

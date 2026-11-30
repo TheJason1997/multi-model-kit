@@ -7,28 +7,60 @@
 # When the current org has a window at the hard threshold, a last line names
 # the org to move to (and its T3 Code instance, `t3Instance` in orgs.json).
 #
-# It reads the mod's store files under ~/.claude/plugins/store and orgs.json
-# beside the repository's bin/, and nothing else (no account state, no
-# credential). The current org is $CLAUDE_ORG (set by claude-org or the T3
-# instance), else the org read most recently.
+# --json includes Paseo usage and the agy status-bar snapshot. Both modes
+# report Paseo query failures. The current org is $CLAUDE_ORG, else the org read most recently.
 set -u
 
 store=$HOME/.claude/plugins/store
-exec python3 -I - "$store" "${CLAUDE_ORG-}" "$0" <<'PY'
-import glob, json, os, re, sys, time
-from datetime import datetime
-store, org, me = sys.argv[1], sys.argv[2], sys.argv[3]
-THRESHOLD = 95  # the launcher's and the mod's
+exec python3 -I - "$store" "${CLAUDE_ORG-}" "$0" "$@" <<'PY'
+import argparse, glob, json, os, re, shutil, subprocess, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+
+store, org, me = sys.argv[1:4]
+parser = argparse.ArgumentParser(prog='quota-status')
+parser.add_argument('--json', action='store_true')
+args = parser.parse_args(sys.argv[4:])
+root = Path(me).resolve().parent.parent
+now = time.time() * 1000
+max_age = 30 * 60_000
+
+def read_json(path):
+    with open(path, encoding='utf-8') as stream:
+        return json.load(stream)
+
+def thresholds():
+    defaults = read_json(root / 'config/defaults.json')['quota']
+    soft, switch = defaults['softPct'], defaults['switchPct']
+    home = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
+    try:
+        overrides = read_json(home / 'multi-model-kit/config.json').get('quota', {})
+        if isinstance(overrides, dict):
+            s, h = overrides.get('softPct', soft), overrides.get('switchPct', switch)
+            if type(s) is int and type(h) is int and 0 < s < h <= 100:
+                soft, switch = s, h
+    except (OSError, ValueError, AttributeError):
+        pass
+    value = os.environ.get('CLAUDE_ORG_SOFT_PCT', '').strip()
+    if re.fullmatch(r'[+]?[0-9]{1,3}', value) and 0 < int(value) < switch:
+        soft = int(value)
+    return soft, switch
+
+soft_pct, switch_pct = thresholds()
+
 # Every store file that parses (the mod's file name depends on how it was loaded). Readings are
-# checked one by one, so a bad entry never hides a good one beside it; per org, the newest reading
-# wins, with that file's saving mark, and the latest "every model held off" record is kept.
+# checked one by one, so a bad entry never hides a good one beside it. The newest reading and
+# latest "every model held off" record win per org.
+def number(x):
+    return type(x) in (int, float) and float('-inf') < x < float('inf')
+
 def good(l):
     w = l.get('windows')
-    return isinstance(w, dict) and isinstance(l.get('seenAt', 0), (int, float)) and all(isinstance(x, dict) and isinstance(x.get('percentUsed', 0), (int, float)) for x in w.values())
-ledgers, savings, blocks, broken = {}, {}, {}, False
+    return isinstance(w, dict) and number(l.get('seenAt', 0)) and all(isinstance(x, dict) and number(x.get('percentUsed', 0)) for x in w.values())
+ledgers, blocks, broken = {}, {}, False
 for p in glob.glob(os.path.join(store, 'org-switch_*.json')):
     try:
-        d = json.load(open(p))
+        d = read_json(p)
     except (OSError, ValueError):
         broken = True
         continue
@@ -38,14 +70,128 @@ for p in glob.glob(os.path.join(store, 'org-switch_*.json')):
             broken = True
             continue
         if o not in ledgers or l.get('seenAt', 0) > ledgers[o].get('seenAt', 0):
-            ledgers[o], savings[o] = l, bool(d.get('saving:' + o))
+            ledgers[o] = l
     for k, b in (d.items() if isinstance(d, dict) else ()):
-        if k.startswith('block:') and isinstance(b, dict) and b.get('kind') == 'all' and isinstance(b.get('until'), (int, float)):
+        if k.startswith('block:') and isinstance(b, dict) and b.get('kind') == 'all' and number(b.get('until')):
             blocks[k[6:]] = max(blocks.get(k[6:], 0), b['until'])
+
+def ts(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value.replace('Z', '+00:00')).timestamp() * 1000
+    except (ValueError, OverflowError, OSError):
+        return None
+
+def iso(ms):
+    if ms is None:
+        return None
+    try:
+        return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+    except (ValueError, OverflowError, OSError):
+        return None
+
+def fresh(observed):
+    return observed is not None and now - observed <= max_age
+
+def reading_state(observed, reset, used):
+    # Use only grows until its window resets, so a stale reading with a future reset is still a
+    # lower bound: at the switch line it stays limited, at the soft line it stays saving.
+    passed = reset is not None and reset <= now
+    if used is None or not fresh(observed) and (reset is None or passed or used < soft_pct):
+        return 'unknown'
+    if passed:
+        return 'ok'
+    if used >= switch_pct:
+        return 'limited'
+    return 'saving' if used >= soft_pct else 'ok'
+
+def quota_row(source, source_id, pool, window, observed, reset, used, usable=True, blocked=False):
+    state = reading_state(observed, reset, used) if usable else 'unknown'
+    if blocked:
+        state = 'limited'
+    return {
+        'source': source, 'sourceId': source_id, 'pool': pool, 'window': window,
+        'seenAt': iso(observed), 'resetsAt': iso(reset), 'usedPct': used,
+        'state': state, 'availableForReturn': state in ('ok', 'saving') or (reset is not None and reset <= now),
+    }
+
+def external_rows(source, source_id, pool, data, observed, usable=True):
+    for window in data if isinstance(data, list) else []:
+        if not isinstance(window, dict) or not isinstance(window.get('id'), str):
+            continue
+        used = window.get('usedPct')
+        yield quota_row(source, source_id, pool, window['id'], observed, ts(window.get('resetsAt')),
+                        used if number(used) and 0 <= used <= 100 else None, usable)
+
+def paseo_reports():
+    paseo = shutil.which('paseo')
+    if not paseo:
+        return []
+    try:
+        result = subprocess.run([paseo, 'usage', '--json'], capture_output=True, check=True, timeout=3)
+        reports = json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return reports if isinstance(reports, list) else None
+
+def paseo_rows(reports):
+    if reports is None:
+        yield quota_row('paseo', None, None, None, None, None, None)
+        return
+    for entry in reports:
+        if not isinstance(entry, dict):
+            continue
+        source_id, pool, report = entry.get('sourceId'), entry.get('id'), entry.get('report')
+        if not isinstance(source_id, str) or not isinstance(pool, str) or not isinstance(report, dict):
+            continue
+        # Paseo's ZeroSub IDs are hashed; org-switch stores independent org aliases.
+        usable = report.get('status') == 'available'
+        observed = ts(report.get('observedAt'))
+        if observed is None:
+            observed = ts(entry.get('successfulAt'))
+        if usable and observed is None:
+            observed = ts(entry.get('fetchedAt'))
+        rows = list(external_rows('paseo', source_id, pool, report.get('windows'), observed, usable))
+        yield from rows or [quota_row('paseo', source_id, pool, None, observed, None, None)]
+
+def agy_rows():
+    try:
+        snapshot = read_json(Path.home() / '.gemini/antigravity-cli/paseo-quota.json')
+    except (OSError, ValueError):
+        return
+    if not isinstance(snapshot, dict):
+        return
+    windows = snapshot.get('windows')
+    if not isinstance(windows, list):
+        return
+    observed = ts(snapshot.get('observedAt'))
+    for pool in ('gemini', '3p'):
+        matching = [w for w in windows if isinstance(w, dict) and w.get('id') in (pool + '-5h', pool + '-weekly')]
+        yield from external_rows('agy', 'antigravity', pool, matching, observed)
+
+reports = paseo_reports()
+if args.json:
+    rows = []
+    for name in sorted(ledgers.keys() | blocks.keys()):
+        ledger = ledgers.get(name, {})
+        observed = ledger.get('seenAt') or None
+        for window, reading in ledger.get('windows', {}).items():
+            rows.append(quota_row('org-switch', 'claude-orgs', name, window, observed,
+                                  ts(reading.get('resetsAt')), reading.get('percentUsed')))
+        if name in blocks:
+            rows.append(quota_row('org-switch', 'claude-orgs', name, 'block', None,
+                                  blocks[name], None, blocked=blocks[name] > now))
+    rows.extend(paseo_rows(reports))
+    rows.extend(agy_rows())
+    print(json.dumps(rows))
+    sys.exit(0)
+
+if reports is None:
+    print('Paseo 额度: 未知（查询失败）')
 if not ledgers:
     print('读数文件读不出来（空文件或不是 JSON）' if broken else '还没有读数')
     sys.exit(0)
-now = time.time() * 1000
 if not re.fullmatch(r'[a-z][a-z0-9_-]{0,31}', org):
     org = max(ledgers, key=lambda o: ledgers[o].get('seenAt', 0))
 
@@ -60,11 +206,9 @@ def windows(l):
     out = []
     for k, w in (l.get('windows') or {}).items():
         s = '%s %s%%' % (short(k), round(w.get('percentUsed', 0)))
-        try:
-            t = datetime.fromisoformat(str(w.get('resetsAt')).replace('Z', '+00:00')).timestamp() * 1000
+        t = ts(w.get('resetsAt'))
+        if t is not None:
             s += ' (resets in %s)' % span(t - now) if t > now else ' (reset since)'
-        except ValueError:
-            pass
         out.append(s)
     return ', '.join(out) or 'no reading'
 
@@ -74,23 +218,19 @@ def seen(l):
 print('org: %s' % org)
 l = ledgers.get(org)
 print('%s: %s' % (org, windows(l) + '; ' + seen(l) if l else 'no reading'))
-print('省额度模式: %s' % ('开' if savings.get(org) else '关'))
+states = {reading_state(l.get('seenAt'), ts(w.get('resetsAt')), w.get('percentUsed'))
+          for w in l['windows'].values()} if l else set()
+print('省额度模式: %s' % ('开' if states & {'saving', 'limited'} else '未知（读数已过期）' if 'unknown' in states else '关'))
 for o in sorted(ledgers):
     if o != org:
         print('%s: %s; %s' % (o, windows(ledgers[o]), seen(ledgers[o])))
-
-def ts(s):
-    try:
-        return datetime.fromisoformat(str(s).replace('Z', '+00:00')).timestamp() * 1000
-    except ValueError:
-        return None
 
 def free_at(o):
     # Now, unless a window at the threshold has not reset yet (then its latest reset), or the org is
     # held off. A full window that does not say when it resets is unknown: never free.
     at = max(now, blocks.get(o, 0))
-    for w in (ledgers[o].get('windows') or {}).values():
-        if w.get('percentUsed', 0) < THRESHOLD:
+    for w in ledgers[o]['windows'].values():
+        if w.get('percentUsed', 0) < switch_pct:
             continue
         t = ts(w.get('resetsAt'))
         if t is None:
@@ -101,7 +241,7 @@ def free_at(o):
 def instance(o):
     # orgs.json sits one level above the real bin/ (the script may be called through a link).
     try:
-        cfg = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(me))), 'orgs.json')))
+        cfg = read_json(root / 'orgs.json')
         i = next(x for x in cfg['orgs'] if isinstance(x, dict) and x.get('key') == o).get('t3Instance')
     except Exception:
         return None

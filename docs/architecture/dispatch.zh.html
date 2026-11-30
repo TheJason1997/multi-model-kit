@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>一个单元：派活、执行、验收、审查</title>
+  <title>派活：小档型号表、Paseo 隔离工作区与独立复核</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6168,7 +6168,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>一个单元：派活、执行、验收、审查</h1>
+        <h1>派活：小档型号表、Paseo 隔离工作区与独立复核</h1>
       </div>
     </div>
 
@@ -6179,8 +6179,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 850 534" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-parent-href="overview.zh.html" data-quality-profile="showcase" data-node-ui="">
-        <title id="archify-diagram-title">一个单元：派活、执行、验收、审查</title>
+      <svg viewBox="0 0 952 660" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-parent-href="overview.zh.html" data-quality-profile="showcase" data-node-ui="">
+        <title id="archify-diagram-title">派活：小档型号表、Paseo 隔离工作区与独立复核</title>
         <desc id="archify-diagram-description">由 Archify 生成的工作流图。</desc>
         <!-- Definitions -->
         <defs>
@@ -6226,15 +6226,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Swimlanes -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="794" height="106" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 主控（Claude）</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="896" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 小档执行者</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="178" width="794" height="106" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="200" class="t-muted" font-size="10" font-weight="600">02 / 执行者（隔离的工作树）</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="178" width="896" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="200" class="t-muted" font-size="10" font-weight="600">02 / 主控（任一启用家）</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="304" width="794" height="106" rx="10" class="c-lane" stroke-width="1"/>
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="exception-lane" data-composition-frame-id="lane-2-exception" x="46" y="310" width="782" height="94" rx="8" class="c-security-group" stroke-width="1"/>
-        <text x="54" y="326" class="t-security" font-size="10" font-weight="600">EX / 审查者（另一家模型）</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="304" width="896" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="326" class="t-muted" font-size="10" font-weight="600">03 / 单元执行者（Paseo / T3 / 终端）</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="430" width="896" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="exception-lane" data-composition-frame-id="lane-3-exception" x="46" y="436" width="884" height="94" rx="8" class="c-security-group" stroke-width="1"/>
+        <text x="54" y="452" class="t-security" font-size="10" font-weight="600">EX / 审查者（独立复核）</text>
 
         <!-- Phase headers -->
 
@@ -6243,137 +6246,161 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
         <!-- Edge paths -->
-        <path data-edge-from="verify" data-edge-to="commit" data-edge-label="检查通过" data-edge-key="0" data-edge-id="accept" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="431.6,120;488,120" d="M 431.6 120 L 488 120" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="review" data-edge-to="execute" data-edge-label="挡住：去修" data-edge-key="1" data-edge-id="blockers" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="608,372;218,372;218,280" d="M 608 372 L 226 372 Q 218 372 218 364 L 218 280" class="a-security" data-animate="edge" style="--step:8" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="review" data-edge-to="done" data-edge-label="没有挡住项" data-edge-key="2" data-edge-id="pass" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="661,338;661,120;722,120" d="M 661 338 L 661 128 Q 661 120 669 120 L 722 120" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="execute" data-edge-to="verify" data-edge-label="回执" data-edge-key="3" data-edge-id="receipt" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="264,232;385.6,232;385.6,146" d="M 264 232 L 377.6 232 Q 385.6 232 385.6 224 L 385.6 146" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="verify" data-edge-to="brief" data-edge-label="不过：换备选" data-edge-key="4" data-edge-id="redispatch" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="339.6,120;264,120" d="M 339.6 120 L 264 120" class="a-dashed" data-animate="edge" style="--step:11" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="route" data-edge-to="brief" data-edge-key="5" data-edge-id="route-brief" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="140,120;172,120" d="M 140 120 L 172 120" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="brief" data-edge-to="execute" data-edge-label="派活单" data-edge-key="6" data-edge-id="send-brief" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="218,154;218,170;20,170;20,246;172,246" d="M 218 154 L 218 162 Q 218 170 210 170 L 28 170 Q 20 170 20 178 L 20 238 Q 20 246 28 246 L 172 246" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="commit" data-edge-to="review" data-edge-label="改动" data-edge-key="7" data-edge-id="to-review" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="580,120;630,120;630,338" d="M 580 120 L 622 120 Q 630 120 630 128 L 630 338" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="verify" data-edge-to="commit" data-edge-label="检查通过" data-edge-key="0" data-edge-id="accept" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="535.2,246;591.6,246" d="M 535.2 246 L 591.6 246" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="batch" data-edge-to="verify" data-edge-label="出处与缺漏" data-edge-key="1" data-edge-id="batch-receipt" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="362.4,120;489.2,120;489.2,220" d="M 362.4 120 L 481.2 120 Q 489.2 120 489.2 128 L 489.2 220" class="a-dashed" data-animate="edge" style="--step:8" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="review" data-edge-to="execute" data-edge-label="挡住：去修" data-edge-key="2" data-edge-id="blockers" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="673.6,498;288.4,498;288.4,406" d="M 673.6 498 L 296.4 498 Q 288.4 498 288.4 490 L 288.4 406" class="a-security" data-animate="edge" style="--step:9" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="verify" data-edge-to="brief" data-edge-label="不过：升一档一次" data-edge-key="3" data-edge-id="escalate" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="443.2,246;348.4,246" d="M 443.2 246 L 348.4 246" class="a-dashed" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="review" data-edge-to="done" data-edge-label="无挡住项" data-edge-key="4" data-edge-id="pass" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="841.6,498;877.6,498;877.6,272" d="M 841.6 498 L 869.6 498 Q 877.6 498 877.6 490 L 877.6 272" class="a-emphasis" data-animate="edge" style="--step:5" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="execute" data-edge-to="verify" data-edge-label="回执" data-edge-key="5" data-edge-id="receipt" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="334.4,365;489.2,365;489.2,272" d="M 334.4 365 L 481.2 365 Q 489.2 365 489.2 357 L 489.2 272" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="route" data-edge-to="brief" data-edge-label="单元角色" data-edge-key="6" data-edge-id="route-brief" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="172,246;228.39999999999998,246" d="M 172 246 L 228.39999999999998 246" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="brief" data-edge-to="execute" data-edge-label="派活单 + mmk.*" data-edge-key="7" data-edge-id="send-brief" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="288.4,272;288.4,338" d="M 288.4 272 L 288.4 338" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="route" data-edge-to="batch" data-edge-label="小活角色" data-edge-key="8" data-edge-id="to-batch" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="48,246;32,246;32,180;288.4,180;288.4,154" d="M 48 246 L 40 246 Q 32 246 32 238 L 32 188 Q 32 180 40 180 L 280.4 180 Q 288.4 180 288.4 172 L 288.4 154" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="commit" data-edge-to="review" data-edge-label="改动" data-edge-key="9" data-edge-id="to-review" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="683.6,246;757.6,246;757.6,464" d="M 683.6 246 L 749.6 246 Q 757.6 246 757.6 254 L 757.6 464" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 
         <!-- Nodes -->
-        <g id="node-route" data-node-id="route" data-node-label="选路" tabindex="0" role="button" aria-label="聚焦选路，够用的最轻一条, 主控（Claude）" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="够用的最轻一条" data-node-context="主控（Claude）">
-          <title>选路 · 够用的最轻一条 · 主控（Claude）</title>
-          <rect x="48" y="94" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="48" y="94" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(54 100) scale(0.6875)">
+        <g id="node-batch" data-node-id="batch" data-node-label="小档成批做" tabindex="0" role="button" aria-label="聚焦小档成批做，Terra / Sonnet 5.5 / Hydrogen, 小档执行者" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Terra / Sonnet 5.5 / Hydrogen" data-node-tag="按出处抽查" data-node-context="小档执行者">
+          <title>小档成批做 · Terra / Sonnet 5.5 / Hydrogen · 小档执行者 · 按出处抽查</title>
+          <rect x="214.39999999999998" y="86" width="148" height="68" rx="8" class="c-mask"/>
+          <rect x="214.39999999999998" y="86" width="148" height="68" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(220.39999999999998 92) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="288.4" y="107" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">小档成批做</text>
+          <text data-detail="context" x="288.4" y="124" class="t-muted" font-size="8" text-anchor="middle">Terra / Sonnet 5.5 / Hydrogen</text>
+        <text data-detail="fine" x="288.4" y="142" class="t-backend" font-size="7" text-anchor="middle">按出处抽查</text>
+        </g>
+
+        <g id="node-route" data-node-id="route" data-node-label="解析与派前预览" tabindex="0" role="button" aria-label="聚焦解析与派前预览，model-route 与零付费预览, 主控（任一启用家）" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="model-route 与零付费预览" data-node-context="主控（任一启用家）">
+          <title>解析与派前预览 · model-route 与零付费预览 · 主控（任一启用家）</title>
+          <rect x="48" y="220" width="124" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="220" width="124" height="52" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(54 226) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="94" y="115" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">选路</text>
-          <text data-detail="context" x="94" y="132" class="t-muted" font-size="8" text-anchor="middle">够用的最轻一条</text>
+          <text data-node-label="" data-detail-anchor="" x="113.2" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">解析与派前预览</text>
+          <text data-detail="context" x="110" y="258" class="t-muted" font-size="8" text-anchor="middle">model-route 与零付费预览</text>
         </g>
 
-        <g id="node-brief" data-node-id="brief" data-node-label="写派活单" tabindex="0" role="button" aria-label="聚焦写派活单，目标、范围、完成标准, 主控（Claude）" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="目标、范围、完成标准" data-node-tag="带看板摘录" data-node-context="主控（Claude）">
-          <title>写派活单 · 目标、范围、完成标准 · 主控（Claude） · 带看板摘录</title>
-          <rect x="172" y="86" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="172" y="86" width="92" height="68" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(178 92) scale(0.6875)">
+        <g id="node-brief" data-node-id="brief" data-node-label="隔离工作区与派活单" tabindex="0" role="button" aria-label="聚焦隔离工作区与派活单，Paseo 工作区+agent / 工作树, 主控（任一启用家）" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Paseo 工作区+agent / 工作树" data-node-context="主控（任一启用家）">
+          <title>隔离工作区与派活单 · Paseo 工作区+agent / 工作树 · 主控（任一启用家）</title>
+          <rect x="228.39999999999998" y="220" width="120" height="52" rx="8" class="c-mask"/>
+          <rect x="228.39999999999998" y="220" width="120" height="52" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(234.39999999999998 226) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="218" y="107" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">写派活单</text>
-          <text data-detail="context" x="218" y="124" class="t-muted" font-size="7" text-anchor="middle">目标、范围、完成标准</text>
-        <text data-detail="fine" x="218" y="142" class="t-frontend" font-size="7" text-anchor="middle">带看板摘录</text>
+          <text data-node-label="" data-detail-anchor="" x="288.4" y="251.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">隔离工作区与派活单</text>
+          <text data-detail="context" x="288.4" y="264.8" class="t-muted" font-size="6.9" text-anchor="middle">Paseo 工作区+agent / 工作树</text>
         </g>
 
-        <g id="node-verify" data-node-id="verify" data-node-label="验收回执" tabindex="0" role="button" aria-label="聚焦验收回执，重跑一遍检查, 主控（Claude）" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="重跑一遍检查" data-node-context="主控（Claude）">
-          <title>验收回执 · 重跑一遍检查 · 主控（Claude）</title>
-          <rect x="339.6" y="94" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="339.6" y="94" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(345.6 100) scale(0.6875)">
+        <g id="node-verify" data-node-id="verify" data-node-label="验收与抽查" tabindex="0" role="button" aria-label="聚焦验收与抽查，重跑命令，核对出处, 主控（任一启用家）" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="重跑命令，核对出处" data-node-context="主控（任一启用家）">
+          <title>验收与抽查 · 重跑命令，核对出处 · 主控（任一启用家）</title>
+          <rect x="443.2" y="220" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="443.2" y="220" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(449.2 226) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="385.6" y="115" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">验收回执</text>
-          <text data-detail="context" x="385.6" y="132" class="t-muted" font-size="8" text-anchor="middle">重跑一遍检查</text>
+          <text data-node-label="" data-detail-anchor="" x="495.2" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">验收与抽查</text>
+          <text data-detail="context" x="489.2" y="258" class="t-muted" font-size="7.7" text-anchor="middle">重跑命令，核对出处</text>
         </g>
 
-        <g id="node-commit" data-node-id="commit" data-node-label="提交这个单元" tabindex="0" role="button" aria-label="聚焦提交这个单元，代码和 .handoff.md, 主控（Claude）" aria-pressed="false" data-node-kind="database" data-node-sublabel="代码和 .handoff.md" data-node-context="主控（Claude）">
-          <title>提交这个单元 · 代码和 .handoff.md · 主控（Claude）</title>
-          <rect x="488" y="94" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="488" y="94" width="92" height="52" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(494 100) scale(0.6875)">
+        <g id="node-commit" data-node-id="commit" data-node-label="提交并记检查点" tabindex="0" role="button" aria-label="聚焦提交并记检查点，代码与 .handoff.md, 主控（任一启用家）" aria-pressed="false" data-node-kind="database" data-node-sublabel="代码与 .handoff.md" data-node-context="主控（任一启用家）">
+          <title>提交并记检查点 · 代码与 .handoff.md · 主控（任一启用家）</title>
+          <rect x="591.6" y="220" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="591.6" y="220" width="92" height="52" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(597.6 226) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="534" y="126.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">提交这个单元</text>
-          <text data-detail="context" x="534" y="140.8" class="t-muted" font-size="7.7" text-anchor="middle">代码和 .handoff.md</text>
+          <text data-node-label="" data-detail-anchor="" x="637.6" y="251" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">提交并记检查点</text>
+          <text data-detail="context" x="637.6" y="265.3" class="t-muted" font-size="7.7" text-anchor="middle">代码与 .handoff.md</text>
         </g>
 
-        <g id="node-done" data-node-id="done" data-node-label="问是否开合并请求" tabindex="0" role="button" aria-label="聚焦问是否开合并请求，不问不开, 主控（Claude）" aria-pressed="false" data-node-kind="external" data-node-sublabel="不问不开" data-node-context="主控（Claude）">
-          <title>问是否开合并请求 · 不问不开 · 主控（Claude）</title>
-          <rect x="722" y="94" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="722" y="94" width="104" height="52" rx="8" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(728 100) scale(0.6875)">
+        <g id="node-done" data-node-id="done" data-node-label="询问是否开 PR" tabindex="0" role="button" aria-label="聚焦询问是否开 PR，单家高风险交用户终审, 主控（任一启用家）" aria-pressed="false" data-node-kind="external" data-node-sublabel="单家高风险交用户终审" data-node-context="主控（任一启用家）">
+          <title>询问是否开 PR · 单家高风险交用户终审 · 主控（任一启用家）</title>
+          <rect x="831.6" y="220" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="831.6" y="220" width="92" height="52" rx="8" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(837.6 226) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="774" y="125" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">问是否开合并请求</text>
-          <text data-detail="context" x="774" y="139.6" class="t-muted" font-size="8" text-anchor="middle">不问不开</text>
+          <text data-node-label="" data-detail-anchor="" x="877.6" y="251.9" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">询问是否开 PR</text>
+          <text data-detail="context" x="877.6" y="265.6" class="t-muted" font-size="7" text-anchor="middle">单家高风险交用户终审</text>
         </g>
 
-        <g id="node-execute" data-node-id="execute" data-node-label="执行" tabindex="0" role="button" aria-label="聚焦执行，只改文件，不提交, 执行者（隔离的工作树）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="只改文件，不提交" data-node-tag="可以先提异议" data-node-context="执行者（隔离的工作树）">
-          <title>执行 · 只改文件，不提交 · 执行者（隔离的工作树） · 可以先提异议</title>
-          <rect x="172" y="212" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="172" y="212" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(178 218) scale(0.6875)">
+        <g id="node-execute" data-node-id="execute" data-node-label="执行单元" tabindex="0" role="button" aria-label="聚焦执行单元，深度上限 high，不提交, 单元执行者（Paseo / T3 / 终端）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="深度上限 high，不提交" data-node-tag="可先提异议" data-node-context="单元执行者（Paseo / T3 / 终端）">
+          <title>执行单元 · 深度上限 high，不提交 · 单元执行者（Paseo / T3 / 终端） · 可先提异议</title>
+          <rect x="242.39999999999998" y="338" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="242.39999999999998" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(248.39999999999998 344) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="218" y="233" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">执行</text>
-          <text data-detail="context" x="218" y="250" class="t-muted" font-size="8" text-anchor="middle">只改文件，不提交</text>
-        <text data-detail="fine" x="218" y="268" class="t-backend" font-size="7" text-anchor="middle">可以先提异议</text>
+          <text data-node-label="" data-detail-anchor="" x="288.4" y="359" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">执行单元</text>
+          <text data-detail="context" x="288.4" y="376" class="t-muted" font-size="6.6" text-anchor="middle">深度上限 high，不提交</text>
+        <text data-detail="fine" x="288.4" y="394" class="t-backend" font-size="7" text-anchor="middle">可先提异议</text>
         </g>
 
-        <g id="node-review" data-node-id="review" data-node-label="审查" tabindex="0" role="button" aria-label="聚焦审查，只有真会出事才挡, 审查者（另一家模型）" aria-pressed="false" data-node-kind="security" data-node-sublabel="只有真会出事才挡" data-node-tag="最多两轮" data-node-context="审查者（另一家模型）">
-          <title>审查 · 只有真会出事才挡 · 审查者（另一家模型） · 最多两轮</title>
-          <rect x="608" y="338" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="608" y="338" width="92" height="68" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(614 344) scale(0.6875)">
+        <g id="node-review" data-node-id="review" data-node-label="独立复核" tabindex="0" role="button" aria-label="聚焦独立复核，异家路线排除全部作者（可选 byok）, 审查者（独立复核）" aria-pressed="false" data-node-kind="security" data-node-sublabel="异家路线排除全部作者（可选 byok）" data-node-tag="最多两轮" data-node-context="审查者（独立复核）">
+          <title>独立复核 · 异家路线排除全部作者（可选 byok） · 审查者（独立复核） · 最多两轮</title>
+          <rect x="673.6" y="464" width="168" height="68" rx="8" class="c-mask"/>
+          <rect x="673.6" y="464" width="168" height="68" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(679.6 470) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="654" y="359" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">审查</text>
-          <text data-detail="context" x="654" y="376" class="t-muted" font-size="8" text-anchor="middle">只有真会出事才挡</text>
-        <text data-detail="fine" x="654" y="394" class="t-security" font-size="7" text-anchor="middle">最多两轮</text>
+          <text data-node-label="" data-detail-anchor="" x="757.6" y="485" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">独立复核</text>
+          <text data-detail="context" x="757.6" y="502" class="t-muted" font-size="8" text-anchor="middle">异家路线排除全部作者（可选 byok）</text>
+        <text data-detail="fine" x="757.6" y="520" class="t-security" font-size="7" text-anchor="middle">最多两轮</text>
         </g>
 
         <!-- Edge labels -->
         <g data-detail="context" data-edge-from="verify" data-edge-to="commit" data-edge-label="检查通过" data-edge-key="0" data-edge-id="accept">
-          <rect x="435.6" y="100" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="459.8" y="110" class="t-muted" font-size="8" text-anchor="middle">检查通过</text>
+          <rect x="539.2" y="226" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="563.4000000000001" y="236" class="t-muted" font-size="8" text-anchor="middle">检查通过</text>
         </g>
-        <g data-detail="context" data-edge-from="review" data-edge-to="execute" data-edge-label="挡住：去修" data-edge-key="1" data-edge-id="blockers">
-          <rect x="384" y="352" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="413" y="362" class="t-edge-security" font-size="8" text-anchor="middle">挡住：去修</text>
+        <g data-detail="context" data-edge-from="batch" data-edge-to="verify" data-edge-label="出处与缺漏" data-edge-key="1" data-edge-id="batch-receipt">
+          <rect x="396.79999999999995" y="100" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="425.79999999999995" y="110" class="t-edge-dashed" font-size="8" text-anchor="middle">出处与缺漏</text>
         </g>
-        <g data-detail="context" data-edge-from="review" data-edge-to="done" data-edge-label="没有挡住项" data-edge-key="2" data-edge-id="pass">
-          <rect x="662.5" y="100" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="691.5" y="110" class="t-edge-emphasis" font-size="8" text-anchor="middle">没有挡住项</text>
+        <g data-detail="context" data-edge-from="review" data-edge-to="execute" data-edge-label="挡住：去修" data-edge-key="2" data-edge-id="blockers">
+          <rect x="452" y="478" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="481" y="488" class="t-edge-security" font-size="8" text-anchor="middle">挡住：去修</text>
         </g>
-        <g data-detail="context" data-edge-from="execute" data-edge-to="verify" data-edge-label="回执" data-edge-key="3" data-edge-id="receipt">
-          <rect x="309.8" y="212" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="324.8" y="222" class="t-edge-emphasis" font-size="8" text-anchor="middle">回执</text>
+        <g data-detail="context" data-edge-from="verify" data-edge-to="brief" data-edge-label="不过：升一档一次" data-edge-key="3" data-edge-id="escalate">
+          <rect x="352.4" y="226" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="395.79999999999995" y="236" class="t-edge-dashed" font-size="8" text-anchor="middle">不过：升一档一次</text>
         </g>
-        <g data-detail="context" data-edge-from="verify" data-edge-to="brief" data-edge-label="不过：换备选" data-edge-key="4" data-edge-id="redispatch">
-          <rect x="268" y="100" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="301.8" y="110" class="t-edge-dashed" font-size="8" text-anchor="middle">不过：换备选</text>
+        <g data-detail="context" data-edge-from="review" data-edge-to="done" data-edge-label="无挡住项" data-edge-key="4" data-edge-id="pass">
+          <rect x="853.4" y="375" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="877.6" y="385" class="t-edge-emphasis" font-size="8" text-anchor="middle">无挡住项</text>
         </g>
-
-        <g data-detail="context" data-edge-from="brief" data-edge-to="execute" data-edge-label="派活单" data-edge-key="6" data-edge-id="send-brief">
-          <rect x="99.6" y="150" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="119" y="160" class="t-edge-emphasis" font-size="8" text-anchor="middle">派活单</text>
+        <g data-detail="context" data-edge-from="execute" data-edge-to="verify" data-edge-label="回执" data-edge-key="5" data-edge-id="receipt">
+          <rect x="396.79999999999995" y="345" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="411.79999999999995" y="355" class="t-edge-emphasis" font-size="8" text-anchor="middle">回执</text>
         </g>
-        <g data-detail="context" data-edge-from="commit" data-edge-to="review" data-edge-label="改动" data-edge-key="7" data-edge-id="to-review">
-          <rect x="590" y="100" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="605" y="110" class="t-edge-emphasis" font-size="8" text-anchor="middle">改动</text>
+        <g data-detail="context" data-edge-from="route" data-edge-to="brief" data-edge-label="单元角色" data-edge-key="6" data-edge-id="route-brief">
+          <rect x="176" y="226" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="200.2" y="236" class="t-muted" font-size="8" text-anchor="middle">单元角色</text>
+        </g>
+        <g data-detail="context" data-edge-from="brief" data-edge-to="execute" data-edge-label="派活单 + mmk.*" data-edge-key="7" data-edge-id="send-brief">
+          <rect x="249.79999999999998" y="295" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="288.4" y="305" class="t-edge-emphasis" font-size="8" text-anchor="middle">派活单 + mmk.*</text>
+        </g>
+        <g data-detail="context" data-edge-from="route" data-edge-to="batch" data-edge-label="小活角色" data-edge-key="8" data-edge-id="to-batch">
+          <rect x="136" y="160" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="160.2" y="170" class="t-edge-dashed" font-size="8" text-anchor="middle">小活角色</text>
+        </g>
+        <g data-detail="context" data-edge-from="commit" data-edge-to="review" data-edge-label="改动" data-edge-key="9" data-edge-id="to-review">
+          <rect x="705.6" y="226" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="720.6" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">改动</text>
         </g>
 
         <!-- Legend -->
@@ -6580,33 +6607,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>派活单</h3>
+          <h3>小活型号表与深度上限</h3>
         </div>
         <ul>
-          <li>目标、范围内、范围外、完成标准、预算、谁来审</li>
-          <li>带着看板里用户的原话</li>
+          <li>Terra（查/抓/分诊/测/整理/视觉）、Sonnet 5.5（定位/机械）、Hydrogen（翻译）</li>
+          <li>子任务最高 high；xhigh 只在点名时给主控；不用 max 与 ultra</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>只有主控提交</h3>
+          <h3>Paseo、T3 与终端通道</h3>
         </div>
         <ul>
-          <li>执行者把改动留在工作树里</li>
-          <li>每份回执都重跑命令核对</li>
+          <li>Paseo 先建隔离工作区再 create_agent（gemini 对应 antigravity）</li>
+          <li>保留 T3 delegate_task 与终端 CE 通道；只有主控提交</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>审查</h3>
+          <h3>多作者与 BYOK 复核</h3>
         </div>
         <ul>
-          <li>写的和审的不是同一家</li>
-          <li>两轮不过交给人定</li>
+          <li>异家候选路线排除本单元全部作者；否则同家换型号或同型号复读</li>
+          <li>可选 byok-review 剔除识别到的凭据与当前 Key 原文；默认预览并确认，--yes 跳过；实钥调用待实测</li>
         </ul>
       </div>
     </div>

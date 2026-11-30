@@ -1,0 +1,303 @@
+#!/bin/sh
+# Resolve a role or read effective settings without contacting any provider.
+exec python3 -I -B - "$0" "$@" 3<&0 <<'PY'
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+
+
+TIERS = ("small", "medium", "large")
+EFFORTS = ("low", "medium", "high")
+SETTINGS = ("autoload", "workflow", "terminalDispatch")
+PASEO_MODES = {"claude": "auto", "codex": "auto-review", "gemini": None}
+
+
+def read_json(path, missing_ok=False):
+    try:
+        with path.open(encoding="utf-8") as stream:
+            return json.load(stream)
+    except FileNotFoundError as error:
+        if missing_ok:
+            return {}
+        raise ValueError(f"{path}: {error.strerror}") from error
+    except (OSError, ValueError) as error:
+        raise ValueError(f"{path}: {error}") from error
+
+
+def fields(value, allowed, path=""):
+    if not isinstance(value, dict):
+        raise ValueError(f"{path or 'config.json'}: expected an object")
+    for key, item in value.items():
+        field = f"{path}.{key}" if path else key
+        if key not in allowed:
+            raise ValueError(f"{field}: unknown field")
+        yield key, item, field
+
+
+def require(condition, path, message):
+    if not condition:
+        raise ValueError(f"{path}: {message}")
+
+
+def choice(value, allowed, path):
+    require(isinstance(value, str) and value in allowed, path,
+            f"expected one of {', '.join(allowed)}")
+
+
+def choices(value, allowed, path):
+    require(isinstance(value, list), path, "expected an array")
+    for index, item in enumerate(value):
+        choice(item, allowed, f"{path}[{index}]")
+
+
+def model_name(value, path):
+    require(isinstance(value, str) and bool(value.strip()), path, "expected a non-empty model name")
+
+
+def valid_base_url(value):
+    if not isinstance(value, str) or any(char.isspace() or not char.isprintable() for char in value):
+        return False
+    if any(char in value for char in "\\?#"):
+        return False
+    try:
+        url = urlsplit(value)
+        port = url.port
+    except ValueError:
+        return False
+    return (bool(url.hostname) and url.username is None
+            and (port is None or port > 0)
+            and (url.scheme == "https"
+                 or (url.scheme == "http" and url.hostname in ("127.0.0.1", "localhost"))))
+
+
+def validate_connections(value, path):
+    allowed = ("protocol", "baseUrl", "model", "keyEnv")
+    require(isinstance(value, dict), path, "expected an object")
+    for name, connection in value.items():
+        connection_path = f"{path}.{name}"
+        require(bool(name.strip()) and all(char.isprintable() for char in name), path,
+                "expected a non-empty printable connection name")
+        for prop, setting, field in fields(connection, allowed, connection_path):
+            if prop == "protocol":
+                choice(setting, ("openai-compatible", "anthropic", "gemini"), field)
+            elif prop == "baseUrl":
+                require(valid_base_url(setting), field, "expected an HTTPS base URL or loopback HTTP URL")
+            elif prop == "model":
+                model_name(setting, field)
+                require(setting.isprintable(), field, "expected a printable model name")
+            else:
+                require(isinstance(setting, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", setting),
+                        field, "expected an environment variable name")
+        for prop in allowed:
+            require(prop in connection, f"{connection_path}.{prop}", "required")
+
+
+def validate(config, defaults):
+    providers = defaults["models"]
+    roles = defaults["roles"]
+    allowed_fields = ("enabled", "fallback", "roles", "models", "roleModels", "smallModels",
+                      "quota", "takeover", "connections", *SETTINGS)
+    for key, value, path in fields(config, allowed_fields):
+        if key in ("enabled", "fallback"):
+            choices(value, providers, path)
+            require(key != "enabled" or value, path, "must enable at least one provider")
+        elif key == "roles":
+            allowed = {"provider": providers, "tier": TIERS, "effort": EFFORTS}
+            for _, role, role_path in fields(value, roles, path):
+                for prop, setting, field in fields(role, (*allowed, "fallback"), role_path):
+                    if prop == "fallback":
+                        choices(setting, providers, field)
+                    else:
+                        choice(setting, allowed[prop], field)
+        elif key == "models":
+            for _, models, provider_path in fields(value, providers, path):
+                for _, model, field in fields(models, TIERS, provider_path):
+                    model_name(model, field)
+        elif key == "roleModels":
+            for _, models, role_path in fields(value, roles, path):
+                for _, model, field in fields(models, providers, role_path):
+                    model_name(model, field)
+        elif key == "smallModels":
+            for _, small, provider_path in fields(value, providers, path):
+                for prop, setting, field in fields(small, ("model", "roles"), provider_path):
+                    if prop == "model":
+                        model_name(setting, field)
+                    else:
+                        choices(setting, roles, field)
+                for prop in ("model", "roles"):
+                    require(prop in small, f"{provider_path}.{prop}", "required")
+        elif key == "quota":
+            quota = defaults["quota"].copy()
+            for name, pct, field in fields(value, quota, path):
+                require(type(pct) is int and 0 < pct <= 100, field, "expected an integer from 1 to 100")
+                quota[name] = pct
+            require(quota["softPct"] < quota["switchPct"], path, "softPct must be less than switchPct")
+        elif key == "takeover":
+            choice(value, ("on", "off"), path)
+        elif key == "connections":
+            validate_connections(value, path)
+        elif key == "workflow":
+            for _, skill, field in fields(value, defaults["workflow"], path):
+                require(isinstance(skill, str) and (skill == "" or bool(skill.strip())), field,
+                        "expected a skill name or an empty string")
+        elif key == "autoload":
+            require(isinstance(value, bool), path, "expected a boolean")
+        else:
+            choice(value, ("ce", "none"), path)
+
+
+def resolve_model(defaults, config, provider, role, tier, effort, role_model=None):
+    overrides = config.get("models", {}).get(provider, {})
+    models = defaults["models"][provider]
+    small = config.get("smallModels", {}).get(provider)
+    model = overrides.get(tier, models.get(tier))
+    if tier != "small" and role_model is not None:
+        model = role_model
+    elif model is None:
+        tier, effort = "medium", "high"
+        model = overrides.get(tier, models[tier])
+    elif tier == "small" and tier not in overrides and small and role in small["roles"]:
+        model = small["model"]
+    return {"provider": provider, "model": model, "tier": tier, "effort": effort,
+            "paseoMode": PASEO_MODES[provider]}
+
+
+def route(args, config, defaults, preview=False):
+    role = args.role
+    default_role = defaults["roles"][role]
+    user_role = config.get("roles", {}).get(role, {})
+    preference = {**default_role, **user_role}
+    preferred, tier, effort = (preference[key] for key in ("provider", "tier", "effort"))
+    tier = args.tier or tier
+    enabled = dict.fromkeys(config.get("enabled", defaults["enabled"]))
+    fallback = user_role.get("fallback", config.get("fallback", default_role.get("fallback", defaults["fallback"])))
+    providers = [provider for provider in dict.fromkeys([preferred, *fallback]) if provider in enabled]
+    notes = []
+    review_mode = None
+    authors = args.authors
+    if not preview and role == "review" and len(enabled) == 1 and len(authors) <= 1:
+        require(args.author_models, "--author-model", "required when only one provider is enabled")
+        authors = authors or [next(iter(enabled))]
+    if role == "watcher":
+        providers = [provider for provider in providers if PASEO_MODES[provider] is not None]
+        independent = [provider for provider in providers if provider not in authors]
+        if providers and not independent:
+            notes.append("All enabled watcher candidates were excluded by --author.")
+        providers = independent
+    elif authors:
+        independent = [provider for provider in providers if provider not in authors]
+        if independent:
+            providers = independent
+            review_mode = "cross-provider"
+
+    role_models = {**defaults["roleModels"].get(role, {}), **config.get("roleModels", {}).get(role, {})}
+    if tier != "small":
+        for provider, model in role_models.items():
+            if not providers or provider != preferred or providers[0] != preferred:
+                notes.append(f"Skipping role model {model} for {provider}; role models do not apply to fallback providers.")
+
+    def resolve(provider, model_tier):
+        role_model = role_models.get(provider) if provider == preferred else None
+        return resolve_model(defaults, config, provider, role, model_tier, effort, role_model)
+
+    if providers and providers[0] in authors:
+        reviewer = providers[0]
+        author_models = {model for author, model in zip(authors, args.author_models) if author == reviewer}
+        require(author_models, "--author-model", "required for same-provider review")
+        if tier == "small":
+            tier = "medium"
+            notes.append("Same-provider review uses medium or large models.")
+        other_tier = "large" if tier == "medium" else "medium"
+        primary = resolve(reviewer, tier)
+        if primary["model"] in author_models:
+            alternative = resolve(reviewer, other_tier)
+            if alternative["model"] not in author_models:
+                primary, tier = alternative, other_tier
+        if primary["model"] in author_models:
+            review_mode = "same-model"
+            notes.append("Every eligible second-read model was used by an author.")
+        else:
+            review_mode = "same-provider"
+            notes.append("Using a different model from the author's provider.")
+        choices = [primary]
+    else:
+        choices = [resolve(provider, tier) for provider in providers]
+
+    for candidate in choices:
+        if candidate["tier"] != tier:
+            notes.append(f"{candidate['provider']} has no {tier} model. "
+                         f"Using {candidate['model']} at {candidate['tier']} tier with high effort.")
+    if any(candidate["paseoMode"] is None for candidate in choices):
+        notes.append("agy sessions cannot call Paseo tools.")
+    if preferred not in enabled:
+        notes.append(f"Preferred provider {preferred} is disabled.")
+    if not choices:
+        notes.append("No enabled provider is available in the configured route.")
+    return {"primary": choices[0] if choices else None, "alternatives": choices[1:],
+            "reviewMode": review_mode, "notes": notes, "effortCap": EFFORTS[-1]}
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="model-route", allow_abbrev=False)
+    parser.add_argument("role", nargs="?")
+    parser.add_argument("--author", dest="authors", action="append", default=[], help="Author provider (repeatable)")
+    parser.add_argument("--author-model", dest="author_models", action="append", default=[],
+                        help="Author model (one per --author in the same order, when supplied)")
+    parser.add_argument("--tier", choices=TIERS)
+    parser.add_argument("--settings", action="store_true")
+    parser.add_argument("--preview", action="store_true", help="Preview all roles offline")
+    parser.add_argument("--config-stdin", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args(sys.argv[2:])
+
+    defaults_path = Path(sys.argv[1]).resolve().parent.parent / "config" / "defaults.json"
+    defaults = read_json(defaults_path)
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if args.config_stdin:
+        with os.fdopen(3, encoding="utf-8") as stream:
+            config = json.load(stream)
+    else:
+        config = read_json(config_home / "multi-model-kit" / "config.json", missing_ok=True)
+    validate(config, defaults)
+
+    if args.preview:
+        require(not (args.settings or args.role or args.authors or args.author_models or args.tier),
+                "--preview", "cannot be combined with role, author, or settings options")
+        result = {}
+        for role in defaults["roles"]:
+            args.role = role
+            # The first-dispatch preview resolves the reviewer using the actual
+            # author's identity. Here we only preview the configured route.
+            result[role] = route(args, config, defaults, preview=True)
+    elif args.settings:
+        require(args.role is None and not args.authors and not args.author_models
+                and args.tier is None,
+                "--settings", "cannot be combined with a role or author options")
+        result = {key: config.get(key, defaults[key]) for key in SETTINGS}
+        if result["workflow"]:
+            result["workflow"] = {**defaults["workflow"], **result["workflow"]}
+    else:
+        choice(args.role, defaults["roles"], "role")
+        if args.authors:
+            require(args.role in ("review", "watcher"), "--author", "only valid for review and watcher")
+            for author in args.authors:
+                choice(author, defaults["models"], "--author")
+        if args.author_models:
+            require(args.role == "review", "--author-model", "only valid for review")
+            require(len(args.author_models) == (len(args.authors) or 1), "--author-model",
+                    "supply one model per --author in the same order")
+            for model in args.author_models:
+                model_name(model, "--author-model")
+        result = route(args, config, defaults)
+    print(json.dumps(result))
+
+
+try:
+    main()
+except ValueError as error:
+    print(f"model-route: {error}", file=sys.stderr)
+    sys.exit(2)
+PY

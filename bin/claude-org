@@ -20,11 +20,11 @@
 # login.
 #
 # When every org is out for a while, the mod also writes "codex=1" and
-# "until=<epoch seconds>": this loop then runs Codex in the foreground, in this
-# terminal and directory (files only, no commits), waits until that time, and
-# resumes the session with CLAUDE_ORG_CODEX_EXIT set to Codex's exit code, so
-# the mod tells it what Codex left. Ctrl-C stops Codex and goes on the same
-# way; Ctrl-C during the wait stops here and says how to resume. The old
+# "until=<epoch seconds>". With takeover enabled, this loop runs Codex in the
+# foreground (files only, no commits), then agy if Codex hits a quota limit.
+# It waits until the reset and passes any exit codes to the resumed session.
+# Ctrl-C stops the foreground agent; Ctrl-C during the wait stops here and
+# says how to resume. The old
 # acct-switch mod is turned off
 # for these processes only, through --settings; the shared settings file is
 # untouched and claude-acct keeps working.
@@ -35,12 +35,16 @@ ORGS_FILE=$here/orgs.json
 MOD_DIR=$here/mods/org-switch
 DEFAULT_DIR=$HOME/.claude
 MAX_HANDOFFS=20
-THRESHOLD=95
 UUID_RE='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
 ACCT_SWITCH_OFF='{"enabledPlugins":{"acct-switch@local-mods":false}}'
 TAB=$(printf '\t')
 CODEX_MODEL=gpt-6.2-astra
-CODEX_PROMPT='读 .handoff.md，只做其中标为非界面的单元。只改文件：不要 git add、不要提交、不要推送。做完把做了什么追加写进仓库根目录的 .codex-takeover-notes.md。'
+AGY_MODEL=gemini-4-neon
+AGY_EFFORT=medium
+TAKEOVER_CONFIG=${XDG_CONFIG_HOME:-"$HOME/.config"}/multi-model-kit/config.json
+TAKEOVER_NOTES=.takeover-notes.md
+TAKEOVER_PROMPT="读 .handoff.md，只做其中标为非界面的单元。只改文件：不要 git add、不要提交、不要推送。做完把做了什么追加写进仓库根目录的 ${TAKEOVER_NOTES}。"
+CODEX_LIMIT_RE='^[[:space:]]*error:[[:space:]]*(.*[^[:alnum:]])?(rate[ _-]+limit(ed|s|ing)?|usage[ _-]+limit(s)?|quota[ _-]+((has been |was |is )?(exceeded|exhausted)|limit)|insufficient[ _-]+quota|exceeded (your |the |current )?quota|too many requests|http(/[0-9.]+)?[[:space:]:]+429|status([ _-]+code)?[[:space:]:]+429)([^[:alnum:]]|$)'
 
 die() { echo "claude-org: $*" >&2; exit 1; }
 
@@ -166,10 +170,24 @@ PY
 # With no org named: from the mod's records, an org with quota left, the most
 # recently used first; else the one that frees up first; else the first ready one.
 pick_org() {
-  python3 -I - "$DEFAULT_DIR/plugins/store" "$1" "$THRESHOLD" 2>/dev/null <<'PY'
+  python3 -I - "$DEFAULT_DIR/plugins/store" "$1" "$here/config/defaults.json" 2>/dev/null <<'PY'
 import glob, json, os, sys, time
 from datetime import datetime
-store, orgs, thr = sys.argv[1], sys.argv[2].split(','), float(sys.argv[3])
+from pathlib import Path
+
+store, orgs = sys.argv[1], sys.argv[2].split(',')
+defaults = json.loads(Path(sys.argv[3]).read_text(encoding='utf-8'))['quota']
+thr = defaults['switchPct']
+config_home = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
+try:
+    overrides = json.loads((config_home / 'multi-model-kit/config.json').read_text(encoding='utf-8')).get('quota', {})
+    if isinstance(overrides, dict):
+        soft = overrides.get('softPct', defaults['softPct'])
+        switch = overrides.get('switchPct', thr)
+        if type(soft) is int and type(switch) is int and 0 < soft < switch <= 100:
+            thr = switch
+except (OSError, ValueError, AttributeError):
+    pass
 # The newest store file that parses and holds a well-formed reading; any other is skipped.
 def mtime(p):
     try:
@@ -218,6 +236,51 @@ names_session() {
   return 1
 }
 
+takeover_enabled() {
+  python3 -I - "$TAKEOVER_CONFIG" "$here/config/defaults.json" <<'PY'
+import json, sys
+from pathlib import Path
+
+user, defaults = map(Path, sys.argv[1:])
+try:
+    default = json.loads(defaults.read_text(encoding='utf-8')).get('takeover', 'off')
+    config = json.loads(user.read_text(encoding='utf-8')) if user.exists() else {}
+    enabled = config.get('takeover', default) == 'on'
+except (OSError, ValueError, AttributeError):
+    enabled = False
+sys.exit(not enabled)
+PY
+}
+
+# A FIFO captures stderr for quota detection while leaving stdout live and
+# keeping Codex in the foreground so we can take its exit status directly.
+run_codex() {
+  mkfifo "$run_dir/codex.pipe" || return 1
+  tee "$run_dir/codex.stderr" < "$run_dir/codex.pipe" >&2 &
+  capture_pid=$!
+  codex exec -C "$top" -s workspace-write -m "$CODEX_MODEL" "$TAKEOVER_PROMPT" 2> "$run_dir/codex.pipe"
+  result=$?
+  wait "$capture_pid"
+  rm -f "$run_dir/codex.pipe"
+  return "$result"
+}
+
+run_agy() {
+  if ! command -v agy >/dev/null 2>&1; then
+    agy_skip='the agy command is not installed'
+  elif [ ! -f "$top/.handoff.md" ]; then
+    agy_skip='the repository has no .handoff.md'
+  else
+    printf '\n## %s agy 接手（Claude 不提交，等恢复后审查）\n' "$(date '+%Y-%m-%d %H:%M')" >> "$notes"
+    echo "claude-org: Codex reached a quota limit; agy takes over (Ctrl-C stops it)" >&2
+    (CDPATH= cd "$top" && exec agy -p "$TAKEOVER_PROMPT" --mode accept-edits --effort "$AGY_EFFORT" --model "$AGY_MODEL")
+    agy_rc=$?
+    printf '\nagy 退出码 %s\n' "$agy_rc" >> "$notes"
+    return
+  fi
+  printf 'claude-org: agy was not started: %s. Waiting instead.\n' "$agy_skip" | tee -a "$notes" >&2
+}
+
 if [ "${1:-}" = setup ]; then shift; setup "$@"; exit; fi
 
 distinct
@@ -234,28 +297,32 @@ if [ -z "$org" ]; then
   echo "claude-org: starting on $org" >&2
 fi
 
-handoff=$(mktemp "${TMPDIR:-/tmp}/claude-org.XXXXXX") || exit 1
-trap 'rm -f "$handoff"' EXIT INT
-# A TERM ends the whole run: when Codex is in the foreground it is acted on once Codex exits, and Claude is not started again.
-trap 'rm -f "$handoff"; exit 143' TERM
+run_dir=$(mktemp -d "${TMPDIR:-/tmp}/claude-org.XXXXXX") || exit 1
+handoff=$run_dir/handoff
+trap 'rm -rf "$run_dir"' EXIT
+trap 'rm -f "$handoff"' INT
+# With an agent in the foreground, TERM takes effect once the agent exits.
+trap 'exit 143' TERM
 
 n=0
 codex_rc=
+agy_rc=
 while :; do
   : > "$handoff"
   if names_session "$@"; then resumed=1; else resumed=; fi
   dir=$(dir_of "$org")
   if [ "$dir" = "$DEFAULT_DIR" ]; then
     env -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_CONFIG_DIR \
-      CLAUDE_ORG="$org" CLAUDE_ORGS="$READY" CLAUDE_ORG_HANDOFF="$handoff" CLAUDE_ORG_RESUMED="$resumed" CLAUDE_ORG_CODEX_EXIT="$codex_rc" \
+      CLAUDE_ORG="$org" CLAUDE_ORGS="$READY" CLAUDE_ORG_HANDOFF="$handoff" CLAUDE_ORG_RESUMED="$resumed" CLAUDE_ORG_CODEX_EXIT="$codex_rc" CLAUDE_ORG_AGY_EXIT="$agy_rc" \
       claude --plugin-dir "$MOD_DIR" --settings "$ACCT_SWITCH_OFF" "$@"
   else
     env -u CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CONFIG_DIR="$dir" \
-      CLAUDE_ORG="$org" CLAUDE_ORGS="$READY" CLAUDE_ORG_HANDOFF="$handoff" CLAUDE_ORG_RESUMED="$resumed" CLAUDE_ORG_CODEX_EXIT="$codex_rc" \
+      CLAUDE_ORG="$org" CLAUDE_ORGS="$READY" CLAUDE_ORG_HANDOFF="$handoff" CLAUDE_ORG_RESUMED="$resumed" CLAUDE_ORG_CODEX_EXIT="$codex_rc" CLAUDE_ORG_AGY_EXIT="$agy_rc" \
       claude --plugin-dir "$MOD_DIR" --settings "$ACCT_SWITCH_OFF" "$@"
   fi
   rc=$?
   codex_rc=
+  agy_rc=
 
   next=$(sed -n 's/^next=//p' "$handoff" | head -n 1)
   sid=$(sed -n 's/^session=//p' "$handoff" | head -n 1)
@@ -286,20 +353,36 @@ while :; do
       echo "claude-org: handoff resume time is more than 8 days away; stopping" >&2; exit "$rc"
     fi
     [ -n "$sid" ] || { echo "claude-org: Codex handoff without a session id; stopping" >&2; exit "$rc"; }
-    top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$PWD
-    notes=$top/.codex-takeover-notes.md
-    # The header also leaves the tree dirty, so the next limit hands nothing over again.
-    printf '\n## %s Codex 接手（Claude 不提交，等恢复后审查）\n' "$(date '+%Y-%m-%d %H:%M')" >> "$notes"
-    echo "claude-org: every org is limited; Codex works here until it is done (Ctrl-C stops it), then $next resumes${reason:+ ($reason)}" >&2
-    echo "claude-org: do not start another session in this directory until Claude is back; nothing stops one from editing the same files" >&2
-    trap : INT   # Ctrl-C reaches Codex; this loop carries on once it exits
-    codex exec -C "$top" -s workspace-write -m "$CODEX_MODEL" "$CODEX_PROMPT"
-    codex_rc=$?
-    printf '\nCodex 退出码 %s\n' "$codex_rc" >> "$notes"
-    trap 'echo "claude-org: stopped before resuming. Codex left uncommitted changes; review git status, then run: claude-org $next${sid:+ --resume $sid}" >&2; exit 130' INT
+    wait_reason='every org is limited'
+    resume_hint='run:'
+    if takeover_enabled; then
+      top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$PWD
+      notes=$top/$TAKEOVER_NOTES
+      # The notes leave the tree dirty, so the next limit won't hand it over again.
+      printf '\n## %s Codex 接手（Claude 不提交，等恢复后审查）\n' "$(date '+%Y-%m-%d %H:%M')" >> "$notes"
+      echo "claude-org: every org is limited; Codex works here until it is done (Ctrl-C stops it), then $next resumes${reason:+ ($reason)}" >&2
+      echo "claude-org: do not start another session in this directory until Claude is back; nothing stops one from editing the same files" >&2
+      trap : INT   # Ctrl-C reaches the foreground agent; the launcher carries on
+      run_codex
+      codex_rc=$?
+      printf '\nCodex 退出码 %s\n' "$codex_rc" >> "$notes"
+      wait_reason="Codex exited ($codex_rc)"
+      if [ "$codex_rc" -gt 0 ] && [ "$codex_rc" -lt 128 ] &&
+        LC_ALL=C sed "s|$(printf '\033')\[[0-?]*[ -/]*[@-~]||g" "$run_dir/codex.stderr" |
+        grep -Eiq "$CODEX_LIMIT_RE"; then
+        run_agy
+        [ -z "$agy_rc" ] || wait_reason="agy exited ($agy_rc)"
+      fi
+      rm -f "$run_dir/codex.stderr"
+      resume_hint='review git status, then run:'
+    else
+      printf 'claude-org: automatic takeover is off. Set "takeover": "on" in %s to enable it.\n' "$TAKEOVER_CONFIG" >&2
+      reason='every org limited; automatic takeover is off'
+    fi
+    trap 'echo "claude-org: stopped before resuming; $resume_hint claude-org $next${sid:+ --resume $sid}" >&2; exit 130' INT
     now=$(date +%s)
     if [ "$until" -gt "$now" ]; then
-      echo "claude-org: Codex exited ($codex_rc); waiting $(( (until - now + 59) / 60 )) min for $next (Ctrl-C stops here)" >&2
+      echo "claude-org: $wait_reason; waiting $(( (until - now + 59) / 60 )) min for $next (Ctrl-C stops here)" >&2
       sleep $((until - now))
     fi
     trap 'rm -f "$handoff"' INT

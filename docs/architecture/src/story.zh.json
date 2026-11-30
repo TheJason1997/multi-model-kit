@@ -29,27 +29,33 @@
   "steps": [
     {
       "view": "overview",
-      "title": "一个主控",
-      "body": "你只说一次。Claude 读共用规则，决定谁来做。",
+      "title": "一行向导、Agent 代装与 Paseo 首选",
+      "body": "运行五步 npx 向导（或 install.sh / Agent --plan 与 --apply）。Paseo 为首选通道，同时保留 T3 Code 与终端。",
       "focus": {
         "nodes": [
           "user",
-          "rules",
-          "orchestrator"
+          "config",
+          "global",
+          "plugins",
+          "orchestrator",
+          "paseo"
         ]
       },
       "trace": {
         "edges": [
           "ask",
-          "load-rules"
+          "route-cfg",
+          "load-global",
+          "load-plugins",
+          "via-paseo"
         ],
         "action": "parallel"
       }
     },
     {
       "view": "overview",
-      "title": "三家模型，按专长分派",
-      "body": "界面和架构归 Claude，后端和难 Bug 归 GPT，文档和文案归 Gemini。",
+      "title": "任一启用家都能当主控",
+      "body": "1 家、2 家或 3 家都能跑。界面归 Claude，后端与批查归 GPT，长文（Carbon）与文案（Neon）归 Gemini。",
       "focus": {
         "nodes": [
           "orchestrator",
@@ -68,51 +74,32 @@
       }
     },
     {
-      "view": "overview",
-      "title": "撞限额也不停",
-      "body": "启动器盯着额度窗口，git 里的看板保存进度。",
+      "view": "dispatch",
+      "title": "小活按特性分给三个小模型",
+      "body": "model-route 把检索、跑测试、定位、翻译分别派给 Terra、Sonnet 5.5 与 Hydrogen，主控按出处抽查。",
       "focus": {
         "nodes": [
-          "orchestrator",
-          "board",
-          "launcher",
-          "codex"
+          "route",
+          "batch",
+          "verify"
         ]
       },
       "trace": {
         "edges": [
-          "record",
-          "limit",
-          "all-limited"
+          "to-batch",
+          "batch-receipt"
         ],
         "action": "trace"
       }
     },
     {
       "view": "dispatch",
-      "title": "每个单元从派活单开始",
-      "body": "目标、范围、完成标准交给一个执行者，它在自己的工作树里做。",
+      "title": "先建隔离工作区，验收后提交",
+      "body": "Paseo 先建工作区再建 agent（子任务深度上限 high），执行者不提交，主控验收通过后统一提交。",
       "focus": {
         "nodes": [
           "route",
           "brief",
-          "execute"
-        ]
-      },
-      "trace": {
-        "edges": [
-          "route-brief",
-          "send-brief"
-        ],
-        "action": "trace"
-      }
-    },
-    {
-      "view": "dispatch",
-      "title": "先信任，再验收",
-      "body": "改动交回来时没有提交。主控重跑检查，通过才提交。",
-      "focus": {
-        "nodes": [
           "execute",
           "verify",
           "commit"
@@ -120,6 +107,8 @@
       },
       "trace": {
         "edges": [
+          "route-brief",
+          "send-brief",
           "receipt",
           "accept"
         ],
@@ -128,8 +117,8 @@
     },
     {
       "view": "dispatch",
-      "title": "换一家来审",
-      "body": "审的和写的不是同一家。只有真会出事才挡，最多两轮。",
+      "title": "独立复核：异家优先",
+      "body": "Claude 写的交 GPT 审，GPT 写的交 Claude 审；没有独立的另一家时同家换型号复读。另备 byok-review：剔除识别到的凭据；默认预览并确认，--yes 跳过。",
       "focus": {
         "nodes": [
           "commit",
@@ -147,83 +136,111 @@
     },
     {
       "view": "quota",
-      "title": "换 org，对话不断",
-      "body": "到 80% 开始省着用。到 95% 换另一个 org 重启，续上同一段对话。",
+      "title": "Paseo：85%/98%、ZeroSub 与异家守望",
+      "body": "85% 省额度。两条路径都须 takeover 开且当前单元同意有效。自动：守望可用有额度、所有已配置且可用的 Claude 池均受限、ZeroSub 未装或已确认关自动 fork，才新建 GPT 主控。自动 fork 开或未知：只通知；出现实际 fork 后，用户在场点名，已恢复的 Claude 主控核验归属再认领。",
       "focus": {
         "nodes": [
           "working",
           "saving",
-          "switch",
+          "paseo-zerosub",
+          "paseo-watch",
           "resumed"
         ]
       },
       "trace": {
         "edges": [
           "soft",
-          "hard",
-          "other-free"
+          "paseo-direct",
+          "paseo-go",
+          "paseo-hit",
+          "paseo-claim"
         ],
         "action": "trace"
       }
     },
     {
       "view": "quota",
-      "title": "所有 org 都受限？Codex 顶上",
-      "body": "Claude 停下时 Codex 在前台改文件。Claude 回来后审查并提交。",
+      "title": "T3 Code 与终端按同一顺序到 agy",
+      "body": "默认关闭。T3 跨家须本单元同意，有 agy 实例才有链尾；终端 claude-org（开关 on 即常设同意）只在 Codex 限额退出后试 agy，改动留在工作树不提交。",
       "focus": {
         "nodes": [
-          "switch",
+          "saving",
+          "t3-watch",
+          "cli-switch",
           "codex",
-          "review",
           "resumed"
         ]
       },
       "trace": {
         "edges": [
-          "all-long",
-          "codex-done",
-          "reviewed"
+          "t3-mid",
+          "t3-wake",
+          "cli-hard",
+          "cli-long",
+          "codex-back"
         ],
-        "action": "trace"
+        "action": "parallel"
       }
     },
     {
       "view": "handoff",
-      "title": "状态都在分支里",
-      "body": "代码和 .handoff.md 在同一个提交里，云端会话或手机都能接手。",
+      "title": "压缩前检查点先落盘",
+      "body": "关键事件更新一屏检查点到 .handoff.md（有 claude-mem 时另写一份），压缩后核对 HEAD 与 currentLead 再续。",
       "focus": {
         "nodes": [
-          "unit",
+          "checkpoint",
           "board",
-          "takeover",
-          "work"
+          "compact"
         ]
       },
       "trace": {
         "edges": [
-          "push-unit",
-          "pull",
-          "continue"
+          "write-cp",
+          "read-cp"
         ],
         "action": "trace"
       }
     },
     {
       "view": "handoff",
-      "title": "随时叫它回来",
-      "body": "推一个信号分支。云端做完当前单元就停，你的电脑接着做。",
+      "title": "唯一写者交接与审后本地提交",
+      "body": "Paseo 两轮交接把写入权移给唯一主控；T3 子任务接手把旧子分支的半成品带进新工作树。接棒主控经异家审查后才本地提交，不推送。",
       "focus": {
         "nodes": [
+          "board",
+          "paseo-takeover",
+          "takeover",
+          "fresh"
+        ]
+      },
+      "trace": {
+        "edges": [
+          "to-paseo",
+          "paseo-to-fresh",
+          "to-takeover",
+          "to-fresh",
+          "accepted"
+        ],
+        "action": "parallel"
+      }
+    },
+    {
+      "view": "handoff",
+      "title": "转云端与随时叫回",
+      "body": "代码和 .handoff.md 同提交推送；推送前确认远端非公开，并有你对该分支和远端的明确授权。推 <分支>-handback 让云端在单元边界停机，本机接回补审。",
+      "focus": {
+        "nodes": [
+          "board",
+          "cloud",
           "signal",
-          "stop",
           "resume"
         ]
       },
       "trace": {
         "edges": [
-          "see-signal",
-          "obey",
-          "back"
+          "to-cloud",
+          "check-sig",
+          "back-local"
         ],
         "action": "trace"
       }

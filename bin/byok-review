@@ -1,0 +1,258 @@
+#!/bin/sh
+# Preserve the caller's stdin for confirmation while Python reads the script.
+exec python3 -I -B - "$0" "$@" 3<&0 <<'PY'
+import argparse
+from http.client import HTTPException
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.error import HTTPError
+from urllib.parse import quote, urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+
+EXAMPLE = """配置文件：${XDG_CONFIG_HOME:-$HOME/.config}/multi-model-kit/config.json
+{
+  "connections": {
+    "review": {
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.example.test/v1",
+      "model": "example-review-model",
+      "keyEnv": "REVIEW_API_KEY"
+    }
+  }
+}
+protocol 支持 openai-compatible、anthropic、gemini。Key 从 keyEnv 指定的环境变量读取。
+示例：byok-review review changes.diff
+"""
+PROMPT = "只读审查下面的 diff。只指出能说明触发条件和发生路径的严重问题。如果没有，明确说明。"
+KEY_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])(?:sk-[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{12,}|"
+    r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{8,}|xox[bp]-[A-Za-z0-9-]{8,}|"
+    r"(?:AKIA|ASIA)[A-Z0-9]{12,}|(?:sk_live_|glpat-|hf_|npm_|xai-)[A-Za-z0-9_-]{8,}|"
+    r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|LS0tLS1CRUdJTi)"
+)
+ASSIGNMENT = re.compile(
+    r"""(?:(?P<leading>^\s*(?:export\s+)?(?:(?:const|let|var)\s+)?["']?"""
+    r"""(?:(?:[a-z0-9_]+_)?(?:key|token|secret|password|passwd|passphrase|credentials?)"""
+    r"""|api[-_]?key|x-api-key))|"""
+    r"""(?<![\w-])(?P<name>[\w-]{0,64}(?:key|token|secret|password|passwd|passphrase|credentials?)[\w-]{0,64}))"""
+    r"""["']?\s*[=:](?!=)[ \t]*"""
+    r"""(?P<value>"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|"""
+    r"""(?:\$\{[^}]*\}|[^\s"',)\]};])+)""",
+    re.IGNORECASE,
+)
+PLACEHOLDER = re.compile(r"\$\{[^}]*\}|<[^<>]*>")
+AUTH = re.compile(
+    r"""\bauthorization["']?\s*:\s*["']?(?:bearer|basic)\s+[^\s"']{8,}""",
+    re.IGNORECASE,
+)
+URL_CREDENTIALS = re.compile(r"""[a-zA-Z0-9+.-]://[^\s:/@?#"'<>]+:[^\s/@?#"'<>]+@""")
+PRIVATE_KEY = re.compile(r"-----(BEGIN|END) ([A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?)-----")
+BARE_BASE64 = re.compile(r"[A-Za-z0-9+/=]{40,}")
+REDACTED = "[REDACTED]"
+
+
+class ReviewError(Exception):
+    pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args):
+        return None
+
+
+def load_connection(script, name):
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    config_path = config_home / "multi-model-kit" / "config.json"
+    try:
+        raw_config = config_path.read_bytes()
+    except FileNotFoundError:
+        raise ReviewError("配置文件不存在，请参阅 --help。") from None
+    except OSError:
+        raise ReviewError("无法读取配置文件。") from None
+    validator = Path(script).resolve().with_name("model-route")
+    result = subprocess.run(
+        [str(validator), "--settings", "--config-stdin"], input=raw_config,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        env={"PATH": os.environ.get("PATH", os.defpath)},
+    )
+    if result.returncode:
+        raise ReviewError("配置无效，请核对 --help 中的示例。")
+    connection = json.loads(raw_config.decode("utf-8")).get("connections", {}).get(name)
+    if connection is None:
+        raise ReviewError("找不到指定连接，请参阅 --help。")
+    return connection
+
+
+def has_credential_assignment(line):
+    for assignment in ASSIGNMENT.finditer(line):
+        name, value = assignment.group("name", "value")
+        if name and name.lower() in ("keyenv", "key_env", "key-env"):
+            continue
+        if value.startswith(("'", '"')):
+            value = value[1:-1]
+        if value and not PLACEHOLDER.fullmatch(value) and (assignment.group("leading") or len(value) >= 8):
+            return True
+    return False
+
+
+def redact(diff, key):
+    lines = []
+    count = 0
+    private_blocks = set()
+    for line in diff.splitlines(keepends=True):
+        # Added and removed private key blocks may be interleaved in a diff.
+        prefix = line[:1]
+        sides = (prefix,) if prefix in ("+", "-") else ("+", "-")
+        was_private = bool(private_blocks)
+        for action, label in PRIVATE_KEY.findall(line):
+            for side in sides:
+                entry = (side, label)
+                if action == "BEGIN":
+                    private_blocks.add(entry)
+                else:
+                    private_blocks.discard(entry)
+            if action == "BEGIN" and not was_private:
+                lines.append(REDACTED + "\n")
+                count += 1
+                was_private = True
+        if was_private or private_blocks:
+            continue
+        content = line[1:] if prefix in ("+", "-", " ") else line
+        if (key in line or KEY_PATTERN.search(line) or URL_CREDENTIALS.search(line)
+                or AUTH.search(content) or has_credential_assignment(content)
+                or BARE_BASE64.fullmatch(content.strip())):
+            lines.append(REDACTED + "\n")
+            count += 1
+        else:
+            lines.append(line)
+    return "".join(lines), count
+
+
+def request_for(connection, diff, key):
+    protocol = connection["protocol"]
+    model = connection["model"]
+    prompt = f"{PROMPT}\n\n{diff}"
+    headers = {"Content-Type": "application/json"}
+    if protocol == "gemini":
+        version = "v1beta"
+        path = f"models/{quote(model, safe='')}:generateContent"
+        body = {"contents": [{"parts": [{"text": prompt}]}]}
+        headers["x-goog-api-key"] = key
+    else:
+        version = "v1"
+        body = {"model": model, "messages": [{"role": "user", "content": prompt}]}
+        if protocol == "anthropic":
+            path = "messages"
+            body["max_tokens"] = 4096
+            headers["x-api-key"] = key
+            headers["anthropic-version"] = "2023-06-01"
+        else:
+            path = "chat/completions"
+            headers["Authorization"] = f"Bearer {key}"
+    base = connection["baseUrl"].rstrip("/")
+    if not urlsplit(base).path.endswith(f"/{version}"):
+        base += f"/{version}"
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    return Request(f"{base}/{path}", data=data, headers=headers, method="POST")
+
+
+def fetch_review(request, protocol):
+    try:
+        # Send credentials only to the configured endpoint, even on redirects.
+        opener = build_opener(ProxyHandler({}), NoRedirect())
+        with opener.open(request, timeout=300) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        error.close()
+        raise ReviewError(f"审查请求失败（HTTP {error.code}）。") from None
+    except (OSError, HTTPException, ValueError) as error:
+        if isinstance(error, json.JSONDecodeError):
+            raise ReviewError("接收方返回了无效的 JSON。") from None
+        raise ReviewError("无法完成审查请求。") from None
+
+    try:
+        if protocol == "openai-compatible":
+            review = result["choices"][0]["message"]["content"]
+        else:
+            if protocol == "anthropic":
+                blocks = result["content"]
+                texts = [block["text"] for block in blocks if block.get("type") == "text"]
+            else:
+                parts = result["candidates"][0]["content"]["parts"]
+                texts = [part["text"] for part in parts if "text" in part and not part.get("thought")]
+            review = "\n".join(texts)
+        if isinstance(review, str) and review.strip():
+            return review
+    except (AttributeError, KeyError, IndexError, TypeError):
+        pass
+    raise ReviewError("接收方未返回审查文本。")
+
+
+def visible(text, key):
+    text = text.replace(key, REDACTED)
+    return "".join(char if char.isprintable() or char in "\n\t" else ascii(char)[1:-1] for char in text)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="byok-review", usage="%(prog)s <连接名> <diff 文件> [--yes]",
+        description="扫描并剔除识别到的密钥，再把选定 diff 发送给配置的模型做只读审查。",
+        epilog=EXAMPLE, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False,
+    )
+    parser.add_argument("connection", metavar="连接名")
+    parser.add_argument("diff", metavar="diff 文件", type=Path)
+    parser.add_argument("--yes", action="store_true", help="跳过交互确认")
+    args = parser.parse_args(sys.argv[2:])
+
+    connection = load_connection(sys.argv[1], args.connection)
+    key_env = connection["keyEnv"]
+    key = os.environ.get(key_env)
+    if not key:
+        raise ReviewError(f"请设置环境变量 {key_env}。")
+    if not re.fullmatch(r"[!-~]+", key):
+        raise ReviewError("环境变量中的 Key 格式无效。")
+    if any(key in connection[field] for field in ("baseUrl", "model")):
+        raise ReviewError("接收方配置含有 Key，请检查 baseUrl 和 model。")
+
+    try:
+        diff, count = redact(args.diff.read_text(encoding="utf-8"), key)
+    except (OSError, UnicodeError):
+        raise ReviewError("无法读取 UTF-8 diff 文件。") from None
+    request = request_for(connection, diff, key)
+    protocol = connection["protocol"]
+    # netloc includes a custom port, which is part of the destination.
+    host = urlsplit(connection["baseUrl"]).netloc
+    print(visible(f"接收方 {args.connection}（{protocol}，{host}，{connection['model']}）", key), file=sys.stderr)
+    print(visible(f"计费方：环境变量 {key_env} 对应的账户", key), file=sys.stderr)
+    print(f"剔除 {count} 处，最终发送 {len(request.data)} 字节（JSON 请求体）。", file=sys.stderr)
+    if not args.yes:
+        with os.fdopen(3, encoding="utf-8", errors="replace") as terminal:
+            if not terminal.isatty():
+                print("需要用户确认。请在终端运行或使用 --yes。", file=sys.stderr)
+                return 2
+            print("即将发送的 diff", file=sys.stderr)
+            print(visible(diff, key), file=sys.stderr)
+            print("确认发送？ [y/N] ", end="", flush=True, file=sys.stderr)
+            if terminal.readline().strip().lower() not in ("y", "yes"):
+                return 2
+
+    print(visible(fetch_review(request, protocol), key))
+    return 0
+
+
+try:
+    sys.exit(main())
+except ReviewError as error:
+    print(f"byok-review: {error}", file=sys.stderr)
+    sys.exit(1)
+except KeyboardInterrupt:
+    sys.exit(130)
+except OSError:
+    print("byok-review: 本地操作失败。", file=sys.stderr)
+    sys.exit(1)
+PY

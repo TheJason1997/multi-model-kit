@@ -2,7 +2,7 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "一个单元：派活、执行、验收、审查",
+    "title": "派活：小档型号表、Paseo 隔离工作区与独立复核",
     "output": "docs/architecture/dispatch.zh.html",
     "quality_profile": "showcase",
     "visual_preset": "signal-flow",
@@ -14,16 +14,20 @@
   },
   "lanes": [
     {
+      "id": "small",
+      "label": "小档执行者"
+    },
+    {
       "id": "orch",
-      "label": "主控（Claude）"
+      "label": "主控（任一启用家）"
     },
     {
       "id": "exec",
-      "label": "执行者（隔离的工作树）"
+      "label": "单元执行者（Paseo / T3 / 终端）"
     },
     {
       "id": "rev",
-      "label": "审查者（另一家模型）",
+      "label": "审查者（独立复核）",
       "variant": "exception"
     }
   ],
@@ -42,50 +46,58 @@
       "lane": "orch",
       "col": 0,
       "type": "frontend",
-      "label": "选路",
-      "sublabel": "够用的最轻一条"
+      "label": "解析与派前预览",
+      "sublabel": "model-route 与零付费预览"
+    },
+    {
+      "id": "batch",
+      "lane": "small",
+      "col": 1,
+      "type": "backend",
+      "label": "小档成批做",
+      "sublabel": "Terra / Sonnet 5.5 / Hydrogen",
+      "tag": "按出处抽查"
     },
     {
       "id": "brief",
       "lane": "orch",
       "col": 1,
       "type": "frontend",
-      "label": "写派活单",
-      "sublabel": "目标、范围、完成标准",
-      "tag": "带看板摘录"
+      "label": "隔离工作区与派活单",
+      "sublabel": "Paseo 工作区+agent / 工作树"
     },
     {
       "id": "execute",
       "lane": "exec",
       "col": 1,
       "type": "backend",
-      "label": "执行",
-      "sublabel": "只改文件，不提交",
-      "tag": "可以先提异议"
+      "label": "执行单元",
+      "sublabel": "深度上限 high，不提交",
+      "tag": "可先提异议"
     },
     {
       "id": "verify",
       "lane": "orch",
       "col": 2,
       "type": "frontend",
-      "label": "验收回执",
-      "sublabel": "重跑一遍检查"
+      "label": "验收与抽查",
+      "sublabel": "重跑命令，核对出处"
     },
     {
       "id": "commit",
       "lane": "orch",
       "col": 3,
       "type": "database",
-      "label": "提交这个单元",
-      "sublabel": "代码和 .handoff.md"
+      "label": "提交并记检查点",
+      "sublabel": "代码与 .handoff.md"
     },
     {
       "id": "review",
       "lane": "rev",
       "col": 4,
       "type": "security",
-      "label": "审查",
-      "sublabel": "只有真会出事才挡",
+      "label": "独立复核",
+      "sublabel": "异家路线排除全部作者（可选 byok）",
       "tag": "最多两轮"
     },
     {
@@ -93,21 +105,36 @@
       "lane": "orch",
       "col": 5,
       "type": "external",
-      "label": "问是否开合并请求",
-      "sublabel": "不问不开"
+      "label": "询问是否开 PR",
+      "sublabel": "单家高风险交用户终审"
     }
   ],
   "edges": [
     {
+      "id": "to-batch",
+      "from": "route",
+      "to": "batch",
+      "label": "小活角色",
+      "variant": "dashed"
+    },
+    {
+      "id": "batch-receipt",
+      "from": "batch",
+      "to": "verify",
+      "label": "出处与缺漏",
+      "variant": "dashed"
+    },
+    {
       "id": "route-brief",
       "from": "route",
-      "to": "brief"
+      "to": "brief",
+      "label": "单元角色"
     },
     {
       "id": "send-brief",
       "from": "brief",
       "to": "execute",
-      "label": "派活单",
+      "label": "派活单 + mmk.*",
       "variant": "emphasis"
     },
     {
@@ -124,10 +151,10 @@
       "label": "检查通过"
     },
     {
-      "id": "redispatch",
+      "id": "escalate",
       "from": "verify",
       "to": "brief",
-      "label": "不过：换备选",
+      "label": "不过：升一档一次",
       "variant": "dashed",
       "role": "return"
     },
@@ -142,7 +169,7 @@
       "id": "pass",
       "from": "review",
       "to": "done",
-      "label": "没有挡住项",
+      "label": "无挡住项",
       "variant": "emphasis"
     },
     {
@@ -157,26 +184,26 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "派活单",
+      "title": "小活型号表与深度上限",
       "items": [
-        "目标、范围内、范围外、完成标准、预算、谁来审",
-        "带着看板里用户的原话"
+        "Terra（查/抓/分诊/测/整理/视觉）、Sonnet 5.5（定位/机械）、Hydrogen（翻译）",
+        "子任务最高 high；xhigh 只在点名时给主控；不用 max 与 ultra"
       ]
     },
     {
       "dot": "emerald",
-      "title": "只有主控提交",
+      "title": "Paseo、T3 与终端通道",
       "items": [
-        "执行者把改动留在工作树里",
-        "每份回执都重跑命令核对"
+        "Paseo 先建隔离工作区再 create_agent（gemini 对应 antigravity）",
+        "保留 T3 delegate_task 与终端 CE 通道；只有主控提交"
       ]
     },
     {
       "dot": "rose",
-      "title": "审查",
+      "title": "多作者与 BYOK 复核",
       "items": [
-        "写的和审的不是同一家",
-        "两轮不过交给人定"
+        "异家候选路线排除本单元全部作者；否则同家换型号或同型号复读",
+        "可选 byok-review 剔除识别到的凭据与当前 Key 原文；默认预览并确认，--yes 跳过；实钥调用待实测"
       ]
     }
   ]

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>额度快用完时会发生什么</title>
+  <title>限额处理：85%/98% 阈值与 Paseo / T3 / 终端接棒链</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6168,7 +6168,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>额度快用完时会发生什么</h1>
+        <h1>限额处理：85%/98% 阈值与 Paseo / T3 / 终端接棒链</h1>
       </div>
     </div>
 
@@ -6179,8 +6179,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1063 410" data-reader-fit="intrinsic-height" data-reader-fit-cards="" data-lifecycle-layout="main-path-v3" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-parent-href="overview.zh.html" data-quality-profile="showcase" data-motion-choreography="walk">
-        <title id="archify-diagram-title">额度快用完时会发生什么</title>
+      <svg viewBox="0 0 1360 404" data-reader-fit="intrinsic-height" data-reader-fit-cards="" data-lifecycle-layout="main-path-v3" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="signal-flow" data-parent-href="overview.zh.html" data-quality-profile="showcase" data-motion-choreography="walk">
+        <title id="archify-diagram-title">限额处理：85%/98% 阈值与 Paseo / T3 / 终端接棒链</title>
         <desc id="archify-diagram-description">由 Archify 生成的生命周期图。</desc>
         <!-- Definitions -->
         <defs>
@@ -6209,223 +6209,253 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Transition paths -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 196 102 L 282 102" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="working" data-edge-to="saving" data-edge-label="用到 80%" data-edge-key="0" data-edge-id="soft" data-composition-points="196,102;282,102" data-composition-crossover="halo" data-composition-independent="true" d="M 196 102 L 282 102" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 214 60 L 286 60" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="working" data-edge-to="saving" data-edge-label="85%" data-edge-key="0" data-edge-id="soft" data-composition-points="214,60;286,60" data-composition-crossover="halo" data-composition-independent="true" d="M 214 60 L 286 60" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 422 102 L 508 102" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="saving" data-edge-to="switch" data-edge-label="用到 95%" data-edge-key="1" data-edge-id="hard" data-composition-points="422,102;508,102" data-composition-crossover="halo" data-composition-independent="true" d="M 422 102 L 508 102" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 438 60 L 542 60" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="saving" data-edge-to="paseo-watch" data-edge-label="无自动 fork" data-edge-key="1" data-edge-id="paseo-direct" data-composition-points="438,60;542,60" data-composition-crossover="halo" data-composition-independent="true" d="M 438 60 L 542 60" class="a-security" data-animate="edge" style="--step:1" stroke-width="1.2" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 660 102 L 800 102" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="switch" data-edge-to="resumed" data-edge-label="另一个 org 有额度" data-edge-key="2" data-edge-id="other-free" data-composition-points="660,102;800,102" data-composition-crossover="halo" data-composition-independent="true" d="M 660 102 L 800 102" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 336 92 L 336 114 Q 336 126 324 126 L 273 126 Q 261 126 261 138 L 261 220" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="saving" data-edge-to="paseo-zerosub" data-edge-label="自动 fork 开 / 未知" data-edge-key="2" data-edge-id="paseo-hit" data-composition-points="336,92;336,126;261,126;261,220" data-composition-crossover="halo" data-composition-independent="true" d="M 336 92 L 336 114 Q 336 126 324 126 L 273 126 Q 261 126 261 138 L 261 220" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 352 70 L 352 52 Q 352 40 340 40 L 138 40 Q 126 40 126 52 L 126 70" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="saving" data-edge-to="working" data-edge-label="窗口重置" data-edge-key="3" data-edge-id="reset" data-composition-points="352,70;352,40;126,40;126,70" data-composition-crossover="halo" data-composition-independent="true" d="M 352 70 L 352 52 Q 352 40 340 40 L 138 40 Q 126 40 126 52 L 126 70" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 287 220 L 287 156 Q 287 144 299 144 L 803 144 Q 815 144 815 132 L 815 92" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="paseo-zerosub" data-edge-to="resumed" data-edge-label="有 fork 再认领" data-edge-key="3" data-edge-id="paseo-claim" data-composition-points="287,220;287,144;815,144;815,92" data-composition-crossover="halo" data-composition-independent="true" d="M 287 220 L 287 156 Q 287 144 299 144 L 803 144 Q 815 144 815 132 L 815 92" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.2" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 638 134 L 638 156 Q 638 168 650 168 L 683 168 Q 695 168 695 180 L 695 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="switch" data-edge-to="waiting" data-edge-label="全部受限" data-edge-key="4" data-edge-id="all-short" data-composition-points="638,134;638,168;695,168;695,226" data-composition-crossover="halo" data-composition-independent="true" d="M 638 134 L 638 156 Q 638 168 650 168 L 683 168 Q 695 168 695 180 L 695 226" class="a-dashed" data-animate="edge" style="--step:4" stroke-width="1.2" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 694 60 L 780 60" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="paseo-watch" data-edge-to="resumed" data-edge-label="两轮交接" data-edge-key="4" data-edge-id="paseo-go" data-composition-points="694,60;780,60" data-composition-crossover="halo" data-composition-independent="true" d="M 694 60 L 780 60" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 791 226 L 791 180 Q 791 168 803 168 L 810 168 Q 822 168 822 156 L 822 134" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="waiting" data-edge-to="resumed" data-edge-label="有 org 恢复" data-edge-key="5" data-edge-id="freed" data-composition-points="791,226;791,168;822,168;822,134" data-composition-crossover="halo" data-composition-independent="true" d="M 791 226 L 791 180 Q 791 168 803 168 L 810 168 Q 822 168 822 156 L 822 134" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 362 92 L 362 114 Q 362 126 374 126 L 475.5 126 Q 487.5 126 487.5 138 L 487.5 220" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="saving" data-edge-to="t3-watch" data-edge-label="T3 明确撞限" data-edge-key="5" data-edge-id="t3-mid" data-composition-points="362,92;362,126;487.5,126;487.5,220" data-composition-crossover="halo" data-composition-independent="true" d="M 362 92 L 362 114 Q 362 126 374 126 L 475.5 126 Q 487.5 126 487.5 138 L 487.5 220" class="a-security" data-animate="edge" style="--step:5" stroke-width="1.2" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 559 134 L 559 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="switch" data-edge-to="codex" data-edge-label="超过 20 分钟" data-edge-key="6" data-edge-id="all-long" data-composition-points="559,134;559,226" data-composition-crossover="halo" data-composition-independent="true" d="M 559 134 L 559 226" class="a-security" data-animate="edge" style="--step:6" stroke-width="1.2" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 513.5 220 L 513.5 138 Q 513.5 126 525.5 126 L 829 126 Q 841 126 841 114 L 841 92" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="t3-watch" data-edge-to="resumed" data-edge-label="同意后发继续" data-edge-key="6" data-edge-id="t3-wake" data-composition-points="513.5,220;513.5,126;841,126;841,92" data-composition-crossover="halo" data-composition-independent="true" d="M 513.5 220 L 513.5 138 Q 513.5 126 525.5 126 L 829 126 Q 841 126 841 114 L 841 92" class="a-emphasis" data-animate="edge" style="--step:6" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 607 290 L 607 312 Q 607 324 619 324 L 867 324 Q 879 324 879 312 L 879 290" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="codex" data-edge-to="review" data-edge-label="Codex 退出" data-edge-key="7" data-edge-id="codex-done" data-composition-points="607,290;607,324;879,324;879,290" data-composition-crossover="halo" data-composition-independent="true" d="M 607 290 L 607 312 Q 607 324 619 324 L 867 324 Q 879 324 879 312 L 879 290" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 388 92 L 388 150 Q 388 162 400 162 L 688 162 Q 700 162 700 174 L 700 220" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="saving" data-edge-to="cli-switch" data-edge-label="终端 98%" data-edge-key="7" data-edge-id="cli-hard" data-composition-points="388,92;388,162;700,162;700,220" data-composition-crossover="halo" data-composition-independent="true" d="M 388 92 L 388 150 Q 388 162 400 162 L 688 162 Q 700 162 700 174 L 700 220" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 930 226 L 930 134" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="review" data-edge-to="resumed" data-edge-label="已提交" data-edge-key="8" data-edge-id="reviewed" data-composition-points="930,226;930,134" data-composition-crossover="halo" data-composition-independent="true" d="M 930 226 L 930 134" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 726 220 L 726 174 Q 726 162 738 162 L 855 162 Q 867 162 867 150 L 867 92" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli-switch" data-edge-to="resumed" data-edge-label="有空闲 org" data-edge-key="8" data-edge-id="cli-org-free" data-composition-points="726,220;726,162;867,162;867,92" data-composition-crossover="halo" data-composition-independent="true" d="M 726 220 L 726 174 Q 726 162 738 162 L 855 162 Q 867 162 867 150 L 867 92" class="a-emphasis" data-animate="edge" style="--step:8" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 113 134 L 113 226" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="working" data-edge-to="opus" data-edge-label="Fable 受限" data-edge-key="9" data-edge-id="fable-limit" data-composition-points="113,134;113,226" data-composition-crossover="halo" data-composition-independent="true" d="M 113 134 L 113 226" class="a-dashed" data-animate="edge" style="--step:9" stroke-width="1.2" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 713 284 L 713 306 Q 713 318 725 318 L 1205 318 Q 1217 318 1217 306 L 1217 284" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli-switch" data-edge-to="cli-wait" data-edge-label="开关关 / &lt;=20m" data-edge-key="9" data-edge-id="cli-short" data-composition-points="713,284;713,318;1217,318;1217,284" data-composition-crossover="halo" data-composition-independent="true" d="M 713 284 L 713 306 Q 713 318 725 318 L 1205 318 Q 1217 318 1217 306 L 1217 284" class="a-dashed" data-animate="edge" style="--step:9" stroke-width="1.2" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 139 226 L 139 134" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="opus" data-edge-to="working" data-edge-label="限制到期" data-edge-key="10" data-edge-id="fable-back" data-composition-points="139,226;139,134" data-composition-crossover="halo" data-composition-independent="true" d="M 139 226 L 139 134" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 792 252 L 890 252" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli-switch" data-edge-to="codex" data-edge-label="开且 &gt;20m" data-edge-key="10" data-edge-id="cli-long" data-composition-points="792,252;890,252" data-composition-crossover="halo" data-composition-independent="true" d="M 792 252 L 890 252" class="a-security" data-animate="edge" style="--step:10" stroke-width="1.2" marker-end="url(#arrowhead-security)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 988 220 L 988 156 Q 988 144 976 144 L 905 144 Q 893 144 893 132 L 893 92" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="codex" data-edge-to="resumed" data-edge-label="Claude 审查" data-edge-key="11" data-edge-id="codex-back" data-composition-points="988,220;988,144;893,144;893,92" data-composition-crossover="halo" data-composition-independent="true" d="M 988 220 L 988 156 Q 988 144 976 144 L 905 144 Q 893 144 893 132 L 893 92" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1217 220 L 1217 138 Q 1217 126 1205 126 L 931 126 Q 919 126 919 114 L 919 92" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli-wait" data-edge-to="resumed" data-edge-label="窗口重置" data-edge-key="12" data-edge-id="cli-freed" data-composition-points="1217,220;1217,126;919,126;919,92" data-composition-crossover="halo" data-composition-independent="true" d="M 1217 220 L 1217 138 Q 1217 126 1205 126 L 931 126 Q 919 126 919 114 L 919 92" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
 
 
         <!-- States -->
-        <g id="node-working" data-node-id="working" data-node-label="正常工作" tabindex="0" role="button" aria-label="聚焦正常工作，窗口用量低于 80%, 生命周期状态" aria-pressed="false" data-node-kind="start" data-node-sublabel="窗口用量低于 80%" data-node-context="生命周期状态">
-          <title>正常工作 · 窗口用量低于 80% · 生命周期状态</title>
-          <rect x="56" y="70" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="56" y="70" width="140" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-lifecycle-initial-marker=""><circle cx="30" cy="102" r="4.5" style="fill: var(--arrow-emphasis)"/><path d="M 34.5 102 L 49 102" class="a-emphasis" stroke-width="1.4"/><path d="M 48 98.5 L 55 102 L 48 105.5 Z" style="fill: var(--arrow-emphasis)"/></g>
+        <g id="node-working" data-node-id="working" data-node-label="正常运行" tabindex="0" role="button" aria-label="聚焦正常运行，每单元查 quota-status, 生命周期状态" aria-pressed="false" data-node-kind="start" data-node-sublabel="每单元查 quota-status" data-node-context="生命周期状态">
+          <title>正常运行 · 每单元查 quota-status · 生命周期状态</title>
+          <rect x="56" y="28" width="158" height="64" rx="8" class="c-mask"/>
+          <rect x="56" y="28" width="158" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-lifecycle-initial-marker=""><circle cx="30" cy="60" r="4.5" style="fill: var(--arrow-emphasis)"/><path d="M 34.5 60 L 49 60" class="a-emphasis" stroke-width="1.4"/><path d="M 48 56.5 L 55 60 L 48 63.5 Z" style="fill: var(--arrow-emphasis)"/></g>
           
-          <text data-detail="fine" x="79" y="84" class="t-frontend" font-size="8" font-weight="700">01</text>
-          <text data-node-label="" data-detail-anchor="" x="126" y="97" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">正常工作</text>
-          <text data-detail="context" x="126" y="115" class="t-muted" font-size="9" text-anchor="middle">窗口用量低于 80%</text>
+          <text data-detail="fine" x="79" y="42" class="t-frontend" font-size="8" font-weight="700">01</text>
+          <text data-node-label="" data-detail-anchor="" x="135" y="55" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">正常运行</text>
+          <text data-detail="context" x="135" y="73" class="t-muted" font-size="9" text-anchor="middle">每单元查 quota-status</text>
         </g>
 
-        <g id="node-saving" data-node-id="saving" data-node-label="省额度" tabindex="0" role="button" aria-label="聚焦省额度，思考深度降一档, 生命周期状态" aria-pressed="false" data-node-kind="active" data-node-sublabel="思考深度降一档" data-node-tag="80%" data-node-context="生命周期状态">
-          <title>省额度 · 思考深度降一档 · 生命周期状态 · 80%</title>
-          <rect x="282" y="70" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="282" y="70" width="140" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+        <g id="node-saving" data-node-id="saving" data-node-label="省额度模式" tabindex="0" role="button" aria-label="聚焦省额度模式，降深度，主控改派执行, 生命周期状态" aria-pressed="false" data-node-kind="active" data-node-sublabel="降深度，主控改派执行" data-node-tag="85%" data-node-context="生命周期状态">
+          <title>省额度模式 · 降深度，主控改派执行 · 生命周期状态 · 85%</title>
+          <rect x="286" y="28" width="152" height="64" rx="8" class="c-mask"/>
+          <rect x="286" y="28" width="152" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           
-          <text data-detail="fine" x="305" y="84" class="t-frontend" font-size="8" font-weight="700">02</text>
-          <text data-node-label="" data-detail-anchor="" x="352" y="93" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">省额度</text>
-          <text data-detail="context" x="352" y="110" class="t-muted" font-size="9" text-anchor="middle">思考深度降一档</text>
-          <text data-detail="fine" x="352" y="125" class="t-frontend" font-size="8" text-anchor="middle">80%</text>
+          <text data-detail="fine" x="309" y="42" class="t-frontend" font-size="8" font-weight="700">02</text>
+          <text data-node-label="" data-detail-anchor="" x="362" y="51" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">省额度模式</text>
+          <text data-detail="context" x="362" y="68" class="t-muted" font-size="9" text-anchor="middle">降深度，主控改派执行</text>
+          <text data-detail="fine" x="362" y="83" class="t-frontend" font-size="8" text-anchor="middle">85%</text>
         </g>
 
-        <g id="node-switch" data-node-id="switch" data-node-label="选一个 org" tabindex="0" role="button" aria-label="聚焦选一个 org，启动器让 Claude 退出, 生命周期状态" aria-pressed="false" data-node-kind="decision" data-node-sublabel="启动器让 Claude 退出" data-node-tag="95%" data-node-context="生命周期状态">
-          <title>选一个 org · 启动器让 Claude 退出 · 生命周期状态 · 95%</title>
-          <rect x="508" y="70" width="152" height="64" rx="8" class="c-mask"/>
-          <rect x="508" y="70" width="152" height="64" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-database" transform="translate(514 76) scale(0.6875)">
+        <g id="node-paseo-watch" data-node-id="paseo-watch" data-node-label="Paseo：异家守望" tabindex="0" role="button" aria-label="聚焦Paseo：异家守望，新建 GPT / agy 主控, 生命周期状态" aria-pressed="false" data-node-kind="decision" data-node-sublabel="新建 GPT / agy 主控" data-node-tag="Paseo" data-node-context="生命周期状态">
+          <title>Paseo：异家守望 · 新建 GPT / agy 主控 · 生命周期状态 · Paseo</title>
+          <rect x="542" y="28" width="152" height="64" rx="8" class="c-mask"/>
+          <rect x="542" y="28" width="152" height="64" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-database" transform="translate(548 34) scale(0.6875)">
             <path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/>
           </g>
-          <text data-detail="fine" x="531" y="84" class="t-database" font-size="8" font-weight="700">03</text>
-          <text data-node-label="" data-detail-anchor="" x="584" y="93" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">选一个 org</text>
-          <text data-detail="context" x="584" y="110" class="t-muted" font-size="9" text-anchor="middle">启动器让 Claude 退出</text>
-          <text data-detail="fine" x="584" y="125" class="t-database" font-size="8" text-anchor="middle">95%</text>
+          <text data-detail="fine" x="565" y="42" class="t-database" font-size="8" font-weight="700">03</text>
+          <text data-node-label="" data-detail-anchor="" x="631.6" y="51" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Paseo：异家守望</text>
+          <text data-detail="context" x="618" y="68" class="t-muted" font-size="9" text-anchor="middle">新建 GPT / agy 主控</text>
+          <text data-detail="fine" x="618" y="83" class="t-database" font-size="8" text-anchor="middle">Paseo</text>
         </g>
 
-        <g id="node-resumed" data-node-id="resumed" data-node-label="已恢复" tabindex="0" role="button" aria-label="聚焦已恢复，同一段对话，换了 org, 生命周期状态" aria-pressed="false" data-node-kind="success" data-node-sublabel="同一段对话，换了 org" data-node-context="生命周期状态">
-          <title>已恢复 · 同一段对话，换了 org · 生命周期状态</title>
-          <rect x="800" y="70" width="152" height="64" rx="8" class="c-mask"/>
-          <rect x="800" y="70" width="152" height="64" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <rect x="803" y="73" width="146" height="58" rx="5" class="c-backend" style="fill: none" stroke-width="1"/>
-          <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-backend" transform="translate(806 76) scale(0.6875)">
+        <g id="node-resumed" data-node-id="resumed" data-node-label="接棒续做" tabindex="0" role="button" aria-label="聚焦接棒续做，审后本地提交；单元间换回, 生命周期状态" aria-pressed="false" data-node-kind="success" data-node-sublabel="审后本地提交；单元间换回" data-node-context="生命周期状态">
+          <title>接棒续做 · 审后本地提交；单元间换回 · 生命周期状态</title>
+          <rect x="780" y="28" width="174" height="64" rx="8" class="c-mask"/>
+          <rect x="780" y="28" width="174" height="64" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <rect x="783" y="31" width="168" height="58" rx="5" class="c-backend" style="fill: none" stroke-width="1"/>
+          <g aria-hidden="true" data-semantic-sigil="success" class="semantic-sigil s-backend" transform="translate(786 34) scale(0.6875)">
             <circle cx="8" cy="8" r="5.3"/>
             <path d="m5.2 8 1.8 1.8 3.8-4"/>
           </g>
-          <text data-detail="fine" x="823" y="84" class="t-backend" font-size="8" font-weight="700">04</text>
-          <text data-node-label="" data-detail-anchor="" x="876" y="97" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">已恢复</text>
-          <text data-detail="context" x="876" y="115" class="t-muted" font-size="9" text-anchor="middle">同一段对话，换了 org</text>
+          <text data-detail="fine" x="803" y="42" class="t-backend" font-size="8" font-weight="700">04</text>
+          <text data-node-label="" data-detail-anchor="" x="867" y="55" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">接棒续做</text>
+          <text data-detail="context" x="867" y="73" class="t-muted" font-size="9" text-anchor="middle">审后本地提交；单元间换回</text>
         </g>
 
-        <g id="node-waiting" data-node-id="waiting" data-node-label="等待" tabindex="0" role="button" aria-label="聚焦等待，20 分钟内就恢复, 生命周期状态" aria-pressed="false" data-node-kind="waiting" data-node-sublabel="20 分钟内就恢复" data-node-context="生命周期状态">
-          <title>等待 · 20 分钟内就恢复 · 生命周期状态</title>
-          <rect x="673" y="226" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="673" y="226" width="140" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="waiting" class="semantic-sigil s-cloud" transform="translate(679 232) scale(0.6875)">
-            <path d="M4 2.5h8M4 13.5h8M5 3c0 2.8 2 3.2 3 5-1 1.8-3 2.2-3 5M11 3c0 2.8-2 3.2-3 5 1 1.8 3 2.2 3 5"/>
+        <g id="node-paseo-zerosub" data-node-id="paseo-zerosub" data-node-label="Paseo：ZeroSub（可选）" tabindex="0" role="button" aria-label="聚焦Paseo：ZeroSub（可选），守望只通知, 生命周期状态" aria-pressed="false" data-node-kind="decision" data-node-sublabel="守望只通知" data-node-tag="Paseo" data-node-context="生命周期状态">
+          <title>Paseo：ZeroSub（可选） · 守望只通知 · 生命周期状态 · Paseo</title>
+          <rect x="181" y="220" width="186" height="64" rx="8" class="c-mask"/>
+          <rect x="181" y="220" width="186" height="64" rx="8" class="c-database" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-database" transform="translate(187 226) scale(0.6875)">
+            <path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="743" y="253" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">等待</text>
-          <text data-detail="context" x="743" y="271" class="t-muted" font-size="9" text-anchor="middle">20 分钟内就恢复</text>
+          <text data-node-label="" data-detail-anchor="" x="279.2" y="243" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Paseo：ZeroSub（可选）</text>
+          <text data-detail="context" x="274" y="260" class="t-muted" font-size="9" text-anchor="middle">守望只通知</text>
+          <text data-detail="fine" x="274" y="275" class="t-database" font-size="8" text-anchor="middle">Paseo</text>
         </g>
 
-        <g id="node-codex" data-node-id="codex" data-node-label="Codex 接手" tabindex="0" role="button" aria-label="聚焦Codex 接手，只改文件，不提交, 生命周期状态" aria-pressed="false" data-node-kind="external" data-node-sublabel="只改文件，不提交" data-node-tag="前台运行" data-node-context="生命周期状态">
-          <title>Codex 接手 · 只改文件，不提交 · 生命周期状态 · 前台运行</title>
-          <rect x="489" y="226" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="489" y="226" width="140" height="64" rx="8" class="c-external" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(495 232) scale(0.6875)">
+        <g id="node-t3-watch" data-node-id="t3-watch" data-node-label="T3：切换与守望线程" tabindex="0" role="button" aria-label="聚焦T3：切换与守望线程，切 org、Codex 或 agy 实例, 生命周期状态" aria-pressed="false" data-node-kind="decision" data-node-sublabel="切 org、Codex 或 agy 实例" data-node-tag="T3 Code" data-node-context="生命周期状态">
+          <title>T3：切换与守望线程 · 切 org、Codex 或 agy 实例 · 生命周期状态 · T3 Code</title>
+          <rect x="411" y="220" width="179" height="64" rx="8" class="c-mask"/>
+          <rect x="411" y="220" width="179" height="64" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-database" transform="translate(417 226) scale(0.6875)">
+            <path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="500.5" y="243" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">T3：切换与守望线程</text>
+          <text data-detail="context" x="500.5" y="260" class="t-muted" font-size="9" text-anchor="middle">切 org、Codex 或 agy 实例</text>
+          <text data-detail="fine" x="500.5" y="275" class="t-database" font-size="8" text-anchor="middle">T3 Code</text>
+        </g>
+
+        <g id="node-cli-switch" data-node-id="cli-switch" data-node-label="终端：claude-org" tabindex="0" role="button" aria-label="聚焦终端：claude-org，98% 换 org 重启续会话, 生命周期状态" aria-pressed="false" data-node-kind="decision" data-node-sublabel="98% 换 org 重启续会话" data-node-tag="终端" data-node-context="生命周期状态">
+          <title>终端：claude-org · 98% 换 org 重启续会话 · 生命周期状态 · 终端</title>
+          <rect x="634" y="220" width="158" height="64" rx="8" class="c-mask"/>
+          <rect x="634" y="220" width="158" height="64" rx="8" class="c-database" data-animate="node" style="--step:8" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="decision" class="semantic-sigil s-database" transform="translate(640 226) scale(0.6875)">
+            <path d="M8 2.2 13.8 8 8 13.8 2.2 8Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="713" y="243" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">终端：claude-org</text>
+          <text data-detail="context" x="713" y="260" class="t-muted" font-size="9" text-anchor="middle">98% 换 org 重启续会话</text>
+          <text data-detail="fine" x="713" y="275" class="t-database" font-size="8" text-anchor="middle">终端</text>
+        </g>
+
+        <g id="node-codex" data-node-id="codex" data-node-label="终端：Codex -&gt; agy" tabindex="0" role="button" aria-label="聚焦终端：Codex -&gt; agy，codex exec；限额退出才交 agy, 生命周期状态" aria-pressed="false" data-node-kind="external" data-node-sublabel="codex exec；限额退出才交 agy" data-node-tag="终端" data-node-context="生命周期状态">
+          <title>终端：Codex -&gt; agy · codex exec；限额退出才交 agy · 生命周期状态 · 终端</title>
+          <rect x="890" y="220" width="196" height="64" rx="8" class="c-mask"/>
+          <rect x="890" y="220" width="196" height="64" rx="8" class="c-external" data-animate="node" style="--step:11" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(896 226) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="559" y="249" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Codex 接手</text>
-          <text data-detail="context" x="559" y="266" class="t-muted" font-size="9" text-anchor="middle">只改文件，不提交</text>
-          <text data-detail="fine" x="559" y="281" class="t-muted" font-size="8" text-anchor="middle">前台运行</text>
+          <text data-node-label="" data-detail-anchor="" x="988" y="243" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">终端：Codex -&gt; agy</text>
+          <text data-detail="context" x="988" y="260" class="t-muted" font-size="9" text-anchor="middle">codex exec；限额退出才交 agy</text>
+          <text data-detail="fine" x="988" y="275" class="t-muted" font-size="8" text-anchor="middle">终端</text>
         </g>
 
-        <g id="node-review" data-node-id="review" data-node-label="审查 Codex 的改动" tabindex="0" role="button" aria-label="聚焦审查 Codex 的改动，Claude 提交或撤销, 生命周期状态" aria-pressed="false" data-node-kind="active" data-node-sublabel="Claude 提交或撤销" data-node-context="生命周期状态">
-          <title>审查 Codex 的改动 · Claude 提交或撤销 · 生命周期状态</title>
-          <rect x="857" y="226" width="150" height="64" rx="8" class="c-mask"/>
-          <rect x="857" y="226" width="150" height="64" rx="8" class="c-frontend" data-animate="node" style="--step:8" stroke-width="1.5"/>
-          
-          <text data-node-label="" data-detail-anchor="" x="937.2" y="253" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">审查 Codex 的改动</text>
-          <text data-detail="context" x="932" y="271" class="t-muted" font-size="9" text-anchor="middle">Claude 提交或撤销</text>
-        </g>
-
-        <g id="node-opus" data-node-id="opus" data-node-label="先用 Opus" tabindex="0" role="button" aria-label="聚焦先用 Opus，只有 Fable 受限, 生命周期状态" aria-pressed="false" data-node-kind="neutral" data-node-sublabel="只有 Fable 受限" data-node-context="生命周期状态">
-          <title>先用 Opus · 只有 Fable 受限 · 生命周期状态</title>
-          <rect x="56" y="226" width="140" height="64" rx="8" class="c-mask"/>
-          <rect x="56" y="226" width="140" height="64" rx="8" class="c-external" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          
-          <text data-node-label="" data-detail-anchor="" x="126" y="253" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">先用 Opus</text>
-          <text data-detail="context" x="126" y="271" class="t-muted" font-size="9" text-anchor="middle">只有 Fable 受限</text>
+        <g id="node-cli-wait" data-node-id="cli-wait" data-node-label="等待或停下" tabindex="0" role="button" aria-label="聚焦等待或停下，开关关、&lt;=20m 或已到链尾, 生命周期状态" aria-pressed="false" data-node-kind="waiting" data-node-sublabel="开关关、&lt;=20m 或已到链尾" data-node-context="生命周期状态">
+          <title>等待或停下 · 开关关、&lt;=20m 或已到链尾 · 生命周期状态</title>
+          <rect x="1130" y="220" width="174" height="64" rx="8" class="c-mask"/>
+          <rect x="1130" y="220" width="174" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:10" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="waiting" class="semantic-sigil s-cloud" transform="translate(1136 226) scale(0.6875)">
+            <path d="M4 2.5h8M4 13.5h8M5 3c0 2.8 2 3.2 3 5-1 1.8-3 2.2-3 5M11 3c0 2.8-2 3.2-3 5 1 1.8 3 2.2 3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1217" y="247" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">等待或停下</text>
+          <text data-detail="context" x="1217" y="265" class="t-muted" font-size="9" text-anchor="middle">开关关、&lt;=20m 或已到链尾</text>
         </g>
 
         <!-- Transition labels -->
-        <g data-detail="context" data-edge-from="working" data-edge-to="saving" data-edge-label="用到 80%" data-edge-key="0" data-edge-id="soft">
-          <rect x="209" y="80" width="60" height="16" rx="4" class="c-mask"/>
-          <text x="239" y="91.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">用到 80%</text>
+        <g data-detail="context" data-edge-from="working" data-edge-to="saving" data-edge-label="85%" data-edge-key="0" data-edge-id="soft">
+          <rect x="235" y="38" width="30" height="16" rx="4" class="c-mask"/>
+          <text x="250" y="49.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">85%</text>
         </g>
-        <g data-detail="context" data-edge-from="saving" data-edge-to="switch" data-edge-label="用到 95%" data-edge-key="1" data-edge-id="hard">
-          <rect x="435" y="80" width="60" height="16" rx="4" class="c-mask"/>
-          <text x="465" y="91.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">用到 95%</text>
+        <g data-detail="context" data-edge-from="saving" data-edge-to="paseo-watch" data-edge-label="无自动 fork" data-edge-key="1" data-edge-id="paseo-direct">
+          <rect x="451" y="38" width="78" height="16" rx="4" class="c-mask"/>
+          <text x="490" y="49.5" class="t-edge-security" font-size="10" text-anchor="middle">无自动 fork</text>
         </g>
-        <g data-detail="context" data-edge-from="switch" data-edge-to="resumed" data-edge-label="另一个 org 有额度" data-edge-key="2" data-edge-id="other-free">
-          <rect x="673" y="80" width="114" height="16" rx="4" class="c-mask"/>
-          <text x="730" y="91.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">另一个 org 有额度</text>
+        <g data-detail="context" data-edge-from="saving" data-edge-to="paseo-zerosub" data-edge-label="自动 fork 开 / 未知" data-edge-key="2" data-edge-id="paseo-hit">
+          <rect x="129" y="165" width="126" height="16" rx="4" class="c-mask"/>
+          <text x="192" y="176.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">自动 fork 开 / 未知</text>
         </g>
-        <g data-detail="context" data-edge-from="saving" data-edge-to="working" data-edge-label="窗口重置" data-edge-key="3" data-edge-id="reset">
-          <rect x="209" y="32" width="60" height="16" rx="4" class="c-mask"/>
-          <text x="239" y="43.5" class="t-muted" font-size="10" text-anchor="middle">窗口重置</text>
+        <g data-detail="context" data-edge-from="paseo-zerosub" data-edge-to="resumed" data-edge-label="有 fork 再认领" data-edge-key="3" data-edge-id="paseo-claim">
+          <rect x="293" y="174" width="96" height="16" rx="4" class="c-mask"/>
+          <text x="341" y="185.5" class="t-edge-dashed" font-size="10" text-anchor="middle">有 fork 再认领</text>
         </g>
-        <g data-detail="context" data-edge-from="switch" data-edge-to="waiting" data-edge-label="全部受限" data-edge-key="4" data-edge-id="all-short">
-          <rect x="629" y="189" width="60" height="16" rx="4" class="c-mask"/>
-          <text x="659" y="200.5" class="t-edge-dashed" font-size="10" text-anchor="middle">全部受限</text>
+        <g data-detail="context" data-edge-from="paseo-watch" data-edge-to="resumed" data-edge-label="两轮交接" data-edge-key="4" data-edge-id="paseo-go">
+          <rect x="707" y="38" width="60" height="16" rx="4" class="c-mask"/>
+          <text x="737" y="49.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">两轮交接</text>
         </g>
-        <g data-detail="context" data-edge-from="waiting" data-edge-to="resumed" data-edge-label="有 org 恢复" data-edge-key="5" data-edge-id="freed">
-          <rect x="797" y="189" width="78" height="16" rx="4" class="c-mask"/>
-          <text x="836" y="200.5" class="t-muted" font-size="10" text-anchor="middle">有 org 恢复</text>
+        <g data-detail="context" data-edge-from="saving" data-edge-to="t3-watch" data-edge-label="T3 明确撞限" data-edge-key="5" data-edge-id="t3-mid">
+          <rect x="403.5" y="175" width="78" height="16" rx="4" class="c-mask"/>
+          <text x="442.5" y="186.5" class="t-edge-security" font-size="10" text-anchor="middle">T3 明确撞限</text>
         </g>
-        <g data-detail="context" data-edge-from="switch" data-edge-to="codex" data-edge-label="超过 20 分钟" data-edge-key="6" data-edge-id="all-long">
-          <rect x="469" y="172" width="84" height="16" rx="4" class="c-mask"/>
-          <text x="511" y="183.5" class="t-edge-security" font-size="10" text-anchor="middle">超过 20 分钟</text>
+        <g data-detail="context" data-edge-from="t3-watch" data-edge-to="resumed" data-edge-label="同意后发继续" data-edge-key="6" data-edge-id="t3-wake">
+          <rect x="519.5" y="175" width="84" height="16" rx="4" class="c-mask"/>
+          <text x="561.5" y="186.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">同意后发继续</text>
         </g>
-        <g data-detail="context" data-edge-from="codex" data-edge-to="review" data-edge-label="Codex 退出" data-edge-key="7" data-edge-id="codex-done">
-          <rect x="707" y="316" width="72" height="16" rx="4" class="c-mask"/>
-          <text x="743" y="327.5" class="t-muted" font-size="10" text-anchor="middle">Codex 退出</text>
+        <g data-detail="context" data-edge-from="saving" data-edge-to="cli-switch" data-edge-label="终端 98%" data-edge-key="7" data-edge-id="cli-hard">
+          <rect x="634" y="183" width="60" height="16" rx="4" class="c-mask"/>
+          <text x="664" y="194.5" class="t-muted" font-size="10" text-anchor="middle">终端 98%</text>
         </g>
-        <g data-detail="context" data-edge-from="review" data-edge-to="resumed" data-edge-label="已提交" data-edge-key="8" data-edge-id="reviewed">
-          <rect x="876" y="162" width="48" height="16" rx="4" class="c-mask"/>
-          <text x="900" y="173.5" class="t-muted" font-size="10" text-anchor="middle">已提交</text>
+        <g data-detail="context" data-edge-from="cli-switch" data-edge-to="resumed" data-edge-label="有空闲 org" data-edge-key="8" data-edge-id="cli-org-free">
+          <rect x="732" y="183" width="72" height="16" rx="4" class="c-mask"/>
+          <text x="768" y="194.5" class="t-edge-emphasis" font-size="10" text-anchor="middle">有空闲 org</text>
         </g>
-        <g data-detail="context" data-edge-from="working" data-edge-to="opus" data-edge-label="Fable 受限" data-edge-key="9" data-edge-id="fable-limit">
-          <rect x="35" y="172" width="72" height="16" rx="4" class="c-mask"/>
-          <text x="71" y="183.5" class="t-edge-dashed" font-size="10" text-anchor="middle">Fable 受限</text>
+        <g data-detail="context" data-edge-from="cli-switch" data-edge-to="cli-wait" data-edge-label="开关关 / &lt;=20m" data-edge-key="9" data-edge-id="cli-short">
+          <rect x="917" y="310" width="96" height="16" rx="4" class="c-mask"/>
+          <text x="965" y="321.5" class="t-edge-dashed" font-size="10" text-anchor="middle">开关关 / &lt;=20m</text>
         </g>
-        <g data-detail="context" data-edge-from="opus" data-edge-to="working" data-edge-label="限制到期" data-edge-key="10" data-edge-id="fable-back">
-          <rect x="145" y="172" width="60" height="16" rx="4" class="c-mask"/>
-          <text x="175" y="183.5" class="t-muted" font-size="10" text-anchor="middle">限制到期</text>
+        <g data-detail="context" data-edge-from="cli-switch" data-edge-to="codex" data-edge-label="开且 &gt;20m" data-edge-key="10" data-edge-id="cli-long">
+          <rect x="808" y="230" width="66" height="16" rx="4" class="c-mask"/>
+          <text x="841" y="241.5" class="t-edge-security" font-size="10" text-anchor="middle">开且 &gt;20m</text>
+        </g>
+        <g data-detail="context" data-edge-from="codex" data-edge-to="resumed" data-edge-label="Claude 审查" data-edge-key="11" data-edge-id="codex-back">
+          <rect x="904" y="174" width="78" height="16" rx="4" class="c-mask"/>
+          <text x="943" y="185.5" class="t-muted" font-size="10" text-anchor="middle">Claude 审查</text>
+        </g>
+        <g data-detail="context" data-edge-from="cli-wait" data-edge-to="resumed" data-edge-label="窗口重置" data-edge-key="12" data-edge-id="cli-freed">
+          <rect x="1151" y="165" width="60" height="16" rx="4" class="c-mask"/>
+          <text x="1181" y="176.5" class="t-muted" font-size="10" text-anchor="middle">窗口重置</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="358" class="t-primary" font-size="12" font-weight="650">图例</text>
-          <g data-legend-semantic-kind="start" data-legend-kind="start" data-legend-label="起点" data-legend-x="40" data-legend-baseline="378" data-legend-width="80">
-            <circle cx="44.5" cy="374.5" r="4.5" style="fill: var(--arrow-emphasis)"/><path d="M 49 374.5 L 58 374.5" class="a-emphasis" stroke-width="1.4"/><path d="M 57 371 L 64 374.5 L 57 378 Z" style="fill: var(--arrow-emphasis)"/>
-            <text x="74" y="378" class="t-muted" font-size="10" font-weight="500">起点</text>
+          <text x="40" y="352" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="start" data-legend-kind="start" data-legend-label="起点" data-legend-x="40" data-legend-baseline="372" data-legend-width="80">
+            <circle cx="44.5" cy="368.5" r="4.5" style="fill: var(--arrow-emphasis)"/><path d="M 49 368.5 L 58 368.5" class="a-emphasis" stroke-width="1.4"/><path d="M 57 365 L 64 368.5 L 57 372 Z" style="fill: var(--arrow-emphasis)"/>
+            <text x="74" y="372" class="t-muted" font-size="10" font-weight="500">起点</text>
           </g>
-          <g data-legend-semantic-kind="active" data-legend-kind="active" data-legend-label="进行中" data-legend-x="142" data-legend-baseline="378" data-legend-width="81">
-            <rect x="142" y="370" width="14" height="9" rx="2" class="c-frontend" stroke-width="1"/>
-            <text x="164" y="378" class="t-muted" font-size="10" font-weight="500">进行中</text>
+          <g data-legend-semantic-kind="active" data-legend-kind="active" data-legend-label="进行中" data-legend-x="142" data-legend-baseline="372" data-legend-width="81">
+            <rect x="142" y="364" width="14" height="9" rx="2" class="c-frontend" stroke-width="1"/>
+            <text x="164" y="372" class="t-muted" font-size="10" font-weight="500">进行中</text>
           </g>
-          <g data-legend-semantic-kind="waiting" data-legend-kind="waiting" data-legend-label="等待" data-legend-x="245" data-legend-baseline="378" data-legend-width="68">
-            <rect x="245" y="370" width="14" height="9" rx="2" class="c-cloud" stroke-width="1"/>
-            <text x="267" y="378" class="t-muted" font-size="10" font-weight="500">等待</text>
+          <g data-legend-semantic-kind="waiting" data-legend-kind="waiting" data-legend-label="等待" data-legend-x="245" data-legend-baseline="372" data-legend-width="68">
+            <rect x="245" y="364" width="14" height="9" rx="2" class="c-cloud" stroke-width="1"/>
+            <text x="267" y="372" class="t-muted" font-size="10" font-weight="500">等待</text>
           </g>
-          <g data-legend-semantic-kind="decision" data-legend-kind="decision" data-legend-label="决策" data-legend-x="335" data-legend-baseline="378" data-legend-width="68">
-            <rect x="335" y="370" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
-            <text x="357" y="378" class="t-muted" font-size="10" font-weight="500">决策</text>
+          <g data-legend-semantic-kind="decision" data-legend-kind="decision" data-legend-label="决策" data-legend-x="335" data-legend-baseline="372" data-legend-width="68">
+            <rect x="335" y="364" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="357" y="372" class="t-muted" font-size="10" font-weight="500">决策</text>
           </g>
-          <g data-legend-semantic-kind="success" data-legend-kind="success" data-legend-label="成功" data-legend-x="425" data-legend-baseline="378" data-legend-width="68">
-            <rect x="425" y="370" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
-            <text x="447" y="378" class="t-muted" font-size="10" font-weight="500">成功</text>
+          <g data-legend-semantic-kind="success" data-legend-kind="success" data-legend-label="成功" data-legend-x="425" data-legend-baseline="372" data-legend-width="68">
+            <rect x="425" y="364" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="447" y="372" class="t-muted" font-size="10" font-weight="500">成功</text>
           </g>
-          <g data-legend-semantic-kind="neutral" data-legend-kind="neutral" data-legend-label="中性状态" data-legend-x="515" data-legend-baseline="378" data-legend-width="93">
-            <rect x="515" y="370" width="14" height="9" rx="2" class="c-external" stroke-width="1"/>
-            <text x="537" y="378" class="t-muted" font-size="10" font-weight="500">中性状态</text>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部状态" data-legend-x="515" data-legend-baseline="372" data-legend-width="93">
+            <rect x="515" y="364" width="14" height="9" rx="2" class="c-external" stroke-width="1"/>
+            <text x="537" y="372" class="t-muted" font-size="10" font-weight="500">外部状态</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部状态" data-legend-x="630" data-legend-baseline="378" data-legend-width="93">
-            <rect x="630" y="370" width="14" height="9" rx="2" class="c-external" stroke-width="1"/>
-            <text x="652" y="378" class="t-muted" font-size="10" font-weight="500">外部状态</text>
-          </g>
-          <g data-legend-semantic-kind="final" data-legend-x="745" data-legend-baseline="378" data-legend-width="49">
-            <rect x="745" y="370" width="14" height="9" rx="2" class="c-external" stroke-width="1"/><rect x="747.5" y="372.5" width="9" height="4" rx="1" class="c-external" style="fill: none" stroke-width="0.8"/>
-            <text x="769" y="378" class="t-muted" font-size="10" font-weight="500">终态</text>
+          <g data-legend-semantic-kind="final" data-legend-x="630" data-legend-baseline="372" data-legend-width="49">
+            <rect x="630" y="364" width="14" height="9" rx="2" class="c-external" stroke-width="1"/><rect x="632.5" y="366.5" width="9" height="4" rx="1" class="c-external" style="fill: none" stroke-width="0.8"/>
+            <text x="654" y="372" class="t-muted" font-size="10" font-weight="500">终态</text>
           </g>
         </g>
       </svg>
@@ -6630,33 +6660,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>两个 org，两份登录</h3>
+          <h3>Paseo（首选通道）</h3>
         </div>
         <ul>
-          <li>每个 org 在自己的配置目录里登录</li>
-          <li>启动器不读任何凭据</li>
+          <li>ZeroSub 自动 fork 开启或未知：守望只通知，不新建 GPT 主控；fork 的 Claude -&gt; GPT 方向和触发时间是协议假设，待实测</li>
+          <li>发现实际 fork 后才检查能否手动认领：takeover 开、当前单元同意有效、用户在场点名唯一会话、已恢复的 Claude 主控核验归属，再走两轮</li>
+          <li>守望与主控异家（Claude auto / Codex auto-review；agy 不能当守望）；GPT -&gt; agy 须守望在 Claude、旧 Codex 主控在 auto-review；agy 主控的 Paseo 动作交用户</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>还是同一段对话</h3>
+          <h3>T3 Code 与终端一致</h3>
         </div>
         <ul>
-          <li>会话 id 交过去并续上</li>
-          <li>-- 之后的参数原样保留</li>
+          <li>统一顺序：Claude org1 -&gt; org2 -&gt; Codex -&gt; agy Gemini；自动接棒默认关（安装时 --enable-takeover）</li>
+          <li>T3：明确限额失败、本单元同意、排除原生恢复冲突；有 agy 实例才有链尾</li>
+          <li>终端 claude-org：开关 on 即常设同意；codex exec，Codex 限额退出才交 agy -p；改动留工作树不提交</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>同一时刻只有一个在跑</h3>
+          <h3>85%/98% 与接棒边界</h3>
         </div>
         <ul>
-          <li>Claude 不在跑时 Codex 才跑</li>
-          <li>它的改动等 Claude 审过才提交</li>
+          <li>自动新建 GPT 主控须同时满足：takeover 开、当前单元同意有效、守望可用且有额度、本任务所有已配置且可用的 Claude 池均受限、ZeroSub 未安装或已确认关闭自动 fork</li>
+          <li>quota-status --json：过期读数仍在未重置窗口时，保留 saving / limited 下界</li>
+          <li>Paseo 与 T3：一次同意一单元一遍链；异家审过才本地提交；只在单元间换回首选</li>
         </ul>
       </div>
     </div>

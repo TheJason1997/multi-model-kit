@@ -2,7 +2,7 @@
   "schema_version": 3,
   "diagram_type": "lifecycle",
   "meta": {
-    "title": "What happens when a rate limit gets close",
+    "title": "Rate limits: 85%/98% thresholds & Paseo / T3 / CLI takeover chain",
     "output": "docs/architecture/quota.html",
     "quality_profile": "showcase",
     "visual_preset": "signal-flow",
@@ -12,64 +12,73 @@
   "mainPath": [
     "working",
     "saving",
-    "switch",
+    "paseo-watch",
     "resumed"
   ],
   "states": [
     {
       "id": "working",
       "type": "start",
-      "label": "Working",
-      "sublabel": "window under 80%",
+      "label": "Running",
+      "sublabel": "quota-status --json",
       "step": "01"
     },
     {
       "id": "saving",
       "type": "active",
-      "label": "Saving quota",
-      "sublabel": "one effort level lower",
-      "tag": "80%",
+      "label": "Saving mode",
+      "sublabel": "drop effort; delegate",
+      "tag": "85%",
       "step": "02"
     },
     {
-      "id": "switch",
+      "id": "paseo-watch",
       "type": "decision",
-      "label": "Pick an org",
-      "sublabel": "launcher exits Claude",
-      "tag": "95%",
+      "label": "Paseo: watcher",
+      "sublabel": "other vendor; new GPT / agy lead",
+      "tag": "Paseo",
       "step": "03"
     },
     {
       "id": "resumed",
       "type": "success",
       "label": "Resumed",
-      "sublabel": "same session, other org",
+      "sublabel": "local commit; unit return",
       "step": "04"
     },
     {
-      "id": "waiting",
-      "type": "waiting",
-      "label": "Waiting",
-      "sublabel": "reset under 20 min away"
+      "id": "paseo-zerosub",
+      "type": "decision",
+      "label": "Paseo: ZeroSub",
+      "sublabel": "watcher only notifies",
+      "tag": "Paseo"
+    },
+    {
+      "id": "t3-watch",
+      "type": "decision",
+      "label": "T3: watcher",
+      "sublabel": "switch org / Codex / agy",
+      "tag": "T3 Code"
+    },
+    {
+      "id": "cli-switch",
+      "type": "decision",
+      "label": "CLI: claude-org",
+      "sublabel": "98% --resume",
+      "tag": "Terminal"
     },
     {
       "id": "codex",
       "type": "external",
-      "label": "Codex takes over",
-      "sublabel": "edits files, no commit",
-      "tag": "foreground"
+      "label": "CLI: Codex -> agy",
+      "sublabel": "codex exec; agy on limit exit",
+      "tag": "Terminal"
     },
     {
-      "id": "review",
-      "type": "active",
-      "label": "Review Codex edits",
-      "sublabel": "Claude commits or reverts"
-    },
-    {
-      "id": "opus",
-      "type": "neutral",
-      "label": "Opus for now",
-      "sublabel": "only Fable is limited"
+      "id": "cli-wait",
+      "type": "waiting",
+      "label": "Pause / wait",
+      "sublabel": "off, <=20m, or chain end"
     }
   ],
   "transitions": [
@@ -77,96 +86,116 @@
       "id": "soft",
       "from": "working",
       "to": "saving",
-      "label": "80% used"
+      "label": "85%"
     },
     {
-      "id": "hard",
+      "id": "paseo-direct",
       "from": "saving",
-      "to": "switch",
-      "label": "95% used"
-    },
-    {
-      "id": "other-free",
-      "from": "switch",
-      "to": "resumed",
-      "label": "other org free",
-      "variant": "emphasis"
-    },
-    {
-      "id": "reset",
-      "from": "saving",
-      "to": "working",
-      "label": "window resets"
-    },
-    {
-      "id": "all-short",
-      "from": "switch",
-      "to": "waiting",
-      "label": "all limited",
-      "variant": "dashed"
-    },
-    {
-      "id": "freed",
-      "from": "waiting",
-      "to": "resumed",
-      "label": "an org frees"
-    },
-    {
-      "id": "all-long",
-      "from": "switch",
-      "to": "codex",
-      "label": "over 20 min",
+      "to": "paseo-watch",
+      "label": "no auto-fork",
       "variant": "security"
     },
     {
-      "id": "codex-done",
-      "from": "codex",
-      "to": "review",
-      "label": "Codex exits"
+      "id": "paseo-hit",
+      "from": "saving",
+      "to": "paseo-zerosub",
+      "label": "auto-fork on / unknown",
+      "variant": "emphasis"
     },
     {
-      "id": "reviewed",
-      "from": "review",
+      "id": "paseo-claim",
+      "from": "paseo-zerosub",
       "to": "resumed",
-      "label": "committed"
-    },
-    {
-      "id": "fable-limit",
-      "from": "working",
-      "to": "opus",
-      "label": "Fable limit",
+      "label": "real fork: claim",
       "variant": "dashed"
     },
     {
-      "id": "fable-back",
-      "from": "opus",
-      "to": "working",
-      "label": "hold ends"
+      "id": "paseo-go",
+      "from": "paseo-watch",
+      "to": "resumed",
+      "label": "handoff",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t3-mid",
+      "from": "saving",
+      "to": "t3-watch",
+      "label": "T3 limit",
+      "variant": "security"
+    },
+    {
+      "id": "t3-wake",
+      "from": "t3-watch",
+      "to": "resumed",
+      "label": "1 continue",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-hard",
+      "from": "saving",
+      "to": "cli-switch",
+      "label": "CLI 98%"
+    },
+    {
+      "id": "cli-org-free",
+      "from": "cli-switch",
+      "to": "resumed",
+      "label": "org free",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-short",
+      "from": "cli-switch",
+      "to": "cli-wait",
+      "label": "off / <=20m",
+      "variant": "dashed"
+    },
+    {
+      "id": "cli-long",
+      "from": "cli-switch",
+      "to": "codex",
+      "label": "on & >20m",
+      "variant": "security"
+    },
+    {
+      "id": "codex-back",
+      "from": "codex",
+      "to": "resumed",
+      "label": "Claude reviews"
+    },
+    {
+      "id": "cli-freed",
+      "from": "cli-wait",
+      "to": "resumed",
+      "label": "reset"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Two orgs, two logins",
+      "title": "Paseo (preferred)",
       "items": [
-        "Each org signs in to its own config directory",
-        "The launcher never reads a credential"
+        "ZeroSub auto-fork on or unknown: the watcher only notifies and never spawns a GPT lead; the fork's Claude -> GPT direction and timing are assumed, untested",
+        "Manual claim only after a real fork exists: takeover on, valid unit consent, you are present and name one fork, the restored Claude lead verifies ownership, then 2 rounds",
+        "Watcher sits on the other vendor (Claude auto / Codex auto-review; agy cannot watch); GPT -> agy only from a Claude watcher with an auto-review Codex lead; an agy lead hands Paseo actions to you"
       ]
     },
     {
       "dot": "amber",
-      "title": "Same conversation",
+      "title": "T3 Code & Terminal",
       "items": [
-        "The session id is handed over and resumed",
-        "Flags after -- are passed on untouched"
+        "Order: Claude org1 -> org2 -> Codex -> agy Gemini; takeover is off by default (install --enable-takeover)",
+        "T3: clear limit failure, this unit's consent, no native auto-resume clash; agy needs an agy instance",
+        "claude-org: switch on = standing consent; codex exec, agy -p only after a Codex limit exit; edits stay uncommitted"
       ]
     },
     {
       "dot": "rose",
-      "title": "One at a time",
+      "title": "85%/98% & takeover rules",
       "items": [
-        "Codex runs only while Claude is not running",
-        "Its edits stay uncommitted until Claude reviews them"
+        "Auto GPT lead needs all of: takeover on, valid unit consent, watcher up with quota, every configured, usable Claude pool limited, ZeroSub absent or auto-fork confirmed off",
+        "quota-status --json: a stale reading inside an unreset window keeps its saving / limited floor",
+        "Paseo & T3: 1 consent = 1 unit, one pass; cross-review before local commit; return between units only"
       ]
     }
   ]

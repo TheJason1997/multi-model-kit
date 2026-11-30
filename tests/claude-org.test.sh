@@ -17,15 +17,18 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 tmp=$(CDPATH= cd -P "$tmp" && pwd)
 HOME=$tmp/fake\ home
-export HOME
+XDG_CONFIG_HOME="$HOME/.config"
+export HOME XDG_CONFIG_HOME
+unset CLAUDE_ORG_SOFT_PCT
 fake_repo=$tmp/repo
 FAKE=$tmp/fake
 export FAKE
 SID=a1b2c3d4-0000-4000-8000-000000000001
 two=$HOME/.claude-two
 
-mkdir -p "$HOME/.claude" "$fake_repo/bin" "$tmp/bin" "$FAKE"
+mkdir -p "$HOME/.claude" "$fake_repo/bin" "$fake_repo/config" "$tmp/bin" "$FAKE"
 cp "$repo/bin/claude-org" "$fake_repo/bin/claude-org"
+cp "$repo/config/defaults.json" "$fake_repo/config/defaults.json"
 cat > "$fake_repo/orgs.json" <<'EOF'
 { "orgs": [
   { "key": "one", "name": "Org One", "configDir": "~/.claude", "environmentId": "env_one" },
@@ -35,8 +38,8 @@ EOF
 
 # The fake claude: logs its environment and arguments, and on call N copies
 # $FAKE/handoff.N (when there is one) to the handoff file the launcher gave it,
-# then runs $FAKE/hook.N (when there is one). CLAUDE_ORG_CODEX_EXIT, when set,
-# is logged on a line of its own.
+# then runs $FAKE/hook.N (when there is one). Each takeover exit code is logged
+# on a line of its own.
 cat > "$tmp/bin/claude" <<'EOF'
 #!/bin/sh
 n=$(( $(cat "$FAKE/count" 2>/dev/null || echo 0) + 1 ))
@@ -46,12 +49,15 @@ echo "$n" > "$FAKE/count"
     for a in "$@"; do printf 'arg %s\n' "$a"; done
 } >> "$FAKE/log"
 [ -z "${CLAUDE_ORG_CODEX_EXIT-}" ] || printf 'codex-exit %s\n' "$CLAUDE_ORG_CODEX_EXIT" >> "$FAKE/log"
+[ -z "${CLAUDE_ORG_AGY_EXIT-}" ] || printf 'agy-exit %s\n' "$CLAUDE_ORG_AGY_EXIT" >> "$FAKE/log"
 if [ -f "$FAKE/handoff.$n" ]; then cp "$FAKE/handoff.$n" "$CLAUDE_ORG_HANDOFF"; fi
 if [ -f "$FAKE/hook.$n" ]; then sh "$FAKE/hook.$n"; fi
 exit 0
 EOF
 chmod +x "$tmp/bin/claude"
-PATH=$tmp/bin:$PATH
+ln -s "$(command -v python3)" "$tmp/bin/python3"
+# Use only fixtures and system tools, even when Paseo is installed locally.
+PATH=$tmp/bin:/usr/bin:/bin
 export PATH
 
 reset() { rm -f "$FAKE"/*; }
@@ -235,6 +241,28 @@ launch
 rm -f "$HOME/.claude/plugins/store/org-switch_dangling.json" "$HOME/.claude/plugins/store/org-switch_badwin.json"
 pass "$label"
 
+reset
+label='no org named: 97% is available by default, but a 97% user switch threshold skips it'
+python3 -I - "$HOME/.claude/plugins/store/org-switch_local.json" <<'PYTEST'
+import json, sys, time
+from datetime import datetime, timezone
+
+now = time.time()
+with open(sys.argv[1], 'w') as out:
+    json.dump({'ledger:one': {'seenAt': now * 1000, 'windows': {
+        'five_hour': {'percentUsed': 97, 'resetsAt': datetime.fromtimestamp(now + 3600, timezone.utc).isoformat()},
+    }}}, out)
+PYTEST
+launch
+grep -q '^call 1 org=one ' "$FAKE/log" || fail "$label: default"
+reset
+mkdir -p "$XDG_CONFIG_HOME/multi-model-kit"
+printf '%s\n' '{"quota":{"switchPct":97}}' > "$XDG_CONFIG_HOME/multi-model-kit/config.json"
+launch
+grep -q '^call 1 org=two ' "$FAKE/log" || fail "$label: override"
+rm "$XDG_CONFIG_HOME/multi-model-kit/config.json"
+pass "$label"
+
 printf '# quota-status\n'
 qs() { (unset CLAUDE_ORG; sh "$repo/bin/quota-status") > "$tmp/out" 2>&1; }
 store=$HOME/.claude/plugins/store
@@ -258,7 +286,8 @@ d = {
     'ledger:two': {'seenAt': now - 10 * 60000, 'windows': {'five_hour': {'percentUsed': 12, 'resetsAt': iso(now + 50 * 60000 + 30000)}}},
 }
 if sys.argv[2] == 'saving':
-    d['saving:one'] = {'since': now, 'softAt': 80}
+    d['ledger:one']['windows']['five_hour']['percentUsed'] = 85
+    d['saving:one'] = {'since': now, 'softAt': 85}
 json.dump(d, open(sys.argv[1], 'w'))
 PY
 }
@@ -306,9 +335,11 @@ pass "$label"
 # A checkout of its own: bin/quota-status beside an orgs.json that names T3 instances,
 # reached through a link from another directory; and one with no orgs.json at all.
 qrepo=$tmp/qrepo
-mkdir -p "$qrepo/bin" "$tmp/qnoorgs/bin" "$tmp/qlink"
+mkdir -p "$qrepo/bin" "$qrepo/config" "$tmp/qnoorgs/bin" "$tmp/qnoorgs/config" "$tmp/qlink"
 cp "$repo/bin/quota-status" "$qrepo/bin/quota-status"
 cp "$repo/bin/quota-status" "$tmp/qnoorgs/bin/quota-status"
+cp "$repo/config/defaults.json" "$qrepo/config/defaults.json"
+cp "$repo/config/defaults.json" "$tmp/qnoorgs/config/defaults.json"
 ln -s "$qrepo/bin/quota-status" "$tmp/qlink/quota-status"
 cat > "$qrepo/orgs.json" <<'EOF'
 { "orgs": [
@@ -337,7 +368,7 @@ PY
 }
 qrun() { (CLAUDE_ORG=one sh "$1") > "$tmp/out" 2>&1; }
 
-label="quota-status reads every store file and takes each org's newest reading, with its saving mark"
+label="quota-status derives saving mode from each org's newest reading across every store file"
 blank_store
 put plugindir one 81 2 90
 put plugindir two 70 60 50
@@ -402,12 +433,12 @@ sed -n '$p' "$tmp/out" | grep -q '^建议换到: 无（都受限，最早 10 min
 pass "$label"
 
 label='quota-status, current org under the hard threshold: no suggestion line'
-put a one 94 1 120
+put a one 97 1 120
 qrun "$tmp/qlink/quota-status" || fail "$label: exit code"
 ! grep -q '建议换到' "$tmp/out" && [ "$(wc -l < "$tmp/out" | tr -d ' ')" = 4 ] || { cat "$tmp/out" >&2; fail "$label"; }
 pass "$label"
 
-printf '# Codex takeover\n'
+printf '# Terminal takeover\n'
 # The fake codex and sleep live in their own directory, on PATH only here.
 cbin=$tmp/cbin
 mkdir -p "$cbin"
@@ -418,10 +449,16 @@ cat > "$cbin/codex" <<'CODEX'
 # $FAKE/codex.rc (default 0). With $FAKE/codex.int it is "Ctrl-C'd": the
 # launcher gets SIGINT too, as from the terminal, and codex exits 130.
 { printf 'codex arg %s\n' "$@"; printf 'codex cwd %s\n' "$(pwd -P)"; printf 'codex claude-calls %s\n' "$(cat "$FAKE/count")"; } >> "$FAKE/log"
+cd "$3" || exit 1
 [ ! -f "$FAKE/codex.do" ] || . "$FAKE/codex.do"
 if [ -f "$FAKE/codex.int" ]; then kill -INT "$PPID"; exit 130; fi
 exit "$(cat "$FAKE/codex.rc" 2>/dev/null || echo 0)"
 CODEX
+cat > "$cbin/agy" <<'AGY'
+#!/bin/sh
+{ printf 'agy cwd %s\n' "$(pwd -P)"; printf 'agy arg %s\n' "$@"; } >> "$FAKE/log"
+exit 7
+AGY
 cat > "$cbin/sleep" <<'SLEEP'
 #!/bin/sh
 # Fake sleep: records how long it was asked to wait; with $FAKE/sleep.int the person presses Ctrl-C.
@@ -429,19 +466,39 @@ echo sleep >> "$FAKE/log"
 echo "$1" > "$FAKE/slept"
 [ ! -f "$FAKE/sleep.int" ] || kill -INT "$PPID"
 SLEEP
-chmod +x "$cbin/codex" "$cbin/sleep"
+chmod +x "$cbin/codex" "$cbin/agy" "$cbin/sleep"
 work="$tmp/it's a repo"
 git init -q "$work"
 gitw() { git -C "$work" -c user.name=t -c user.email=t@example.invalid "$@"; }
 echo notes > "$work/.handoff.md"; gitw add .handoff.md; gitw commit -qm handoff
 work=$(CDPATH= cd -P "$work" && pwd)
-launch_codex() { (cd "$work" && PATH=$cbin:$PATH sh "$fake_repo/bin/claude-org" "$@") > "$tmp/out" 2>&1; }
+launch_codex() {
+    (mkdir -p "$work/subdir" && cd "$work/subdir" &&
+        PATH=$cbin:$tmp/bin:/usr/bin:/bin sh "$fake_repo/bin/claude-org" "$@") > "$tmp/out" 2>&1
+}
 # The handoff the mod writes when it hands the time to Codex; $1: resume time, seconds from now.
 codex_handoff() {
     printf 'next=two\nsession=%s\ncodex=1\nuntil=%s\nreason=every org limited\n' "$SID" "$(( $(date +%s) + $1 ))" > "$FAKE/handoff.1"
 }
 reset_codex() { reset; git -C "$work" checkout -q -- . && git -C "$work" clean -qfd; }
-prompt='读 .handoff.md，只做其中标为非界面的单元。只改文件：不要 git add、不要提交、不要推送。做完把做了什么追加写进仓库根目录的 .codex-takeover-notes.md。'
+prompt='读 .handoff.md，只做其中标为非界面的单元。只改文件：不要 git add、不要提交、不要推送。做完把做了什么追加写进仓库根目录的 .takeover-notes.md。'
+takeover_config="$XDG_CONFIG_HOME/multi-model-kit/config.json"
+
+for disabled in off missing invalid; do
+    reset_codex
+    label="takeover config $disabled: skips Codex and agy, explains how to enable and waits"
+    case "$disabled" in
+        off) printf '%s\n' '{"takeover":"off"}' > "$takeover_config" ;;
+        missing) rm "$takeover_config" ;;
+        invalid) printf '%s\n' '{"takeover":true}' > "$takeover_config" ;;
+    esac
+    codex_handoff 120
+    launch_codex one
+    [ "$(calls)" = 2 ] && [ -f "$FAKE/slept" ] && ! grep -Eq '^(codex|agy)' "$FAKE/log" &&
+        grep -q '"takeover": "on"' "$tmp/out" || { cat "$tmp/out" >&2; fail "$label"; }
+    pass "$label"
+done
+printf '%s\n' '{"takeover":"on"}' > "$takeover_config"
 
 reset_codex
 label='Codex runs in the foreground here before Claude is started again; the launcher waits for the reset, then resumes with the exit code'
@@ -451,13 +508,91 @@ launch_codex one --model opus -- 'keep this'
 expect_log \
     'call 1 org=one orgs=one,two resumed= config=<unset>' "arg --plugin-dir" "arg $mod" 'arg --settings' "arg $off" 'arg --model' 'arg opus' 'arg --' 'arg keep this' \
     'codex arg exec' 'codex arg -C' "codex arg $work" 'codex arg -s' 'codex arg workspace-write' 'codex arg -m' 'codex arg gpt-6.2-astra' "codex arg $prompt" \
-    "codex cwd $work" 'codex claude-calls 1' \
+    "codex cwd $work/subdir" 'codex claude-calls 1' \
     'sleep' \
     "call 2 org=two orgs=one,two resumed=1 config=$two" "arg --plugin-dir" "arg $mod" 'arg --settings' "arg $off" \
     'arg --resume' "arg $SID" 'arg --model' 'arg opus' 'arg --' 'arg keep this' 'codex-exit 3'
 slept=$(cat "$FAKE/slept")
 [ "$slept" -ge 115 ] && [ "$slept" -le 120 ] || fail "waited $slept s, not until the reset"
 pass 'the wait lasts until the resume time'
+
+reset_codex
+label='Codex limit hands off once to agy in the repo root, even with uncommitted edits'
+codex_handoff 120
+cat > "$FAKE/codex.do" <<'EOF'
+echo 'Codex stdout'
+echo 'error: HTTP 429 Too Many Requests' >&2
+echo 'unfinished change' >> .handoff.md
+EOF
+echo 1 > "$FAKE/codex.rc"
+launch_codex one
+[ "$(calls)" = 2 ] && [ -f "$FAKE/slept" ] || fail "$label: no wait or resume"
+grep -xF "agy cwd $work" "$FAKE/log" >/dev/null || fail "$label: agy cwd"
+printf 'agy arg %s\n' -p "$prompt" --mode accept-edits --effort medium --model gemini-4-neon > "$tmp/want"
+sed -n '/^agy arg /p' "$FAKE/log" | cmp -s "$tmp/want" - || fail "$label: agy arguments"
+grep -qx 'Codex stdout' "$tmp/out" && grep -q 'HTTP 429' "$tmp/out" || fail "$label: Codex output not shown"
+grep -qx 'codex-exit 1' "$FAKE/log" && grep -qx 'agy-exit 7' "$FAKE/log" || fail "$label: missing exit status"
+grep -qx 'Codex 退出码 1' "$work/.takeover-notes.md" &&
+    grep -qx 'agy 退出码 7' "$work/.takeover-notes.md" || fail "$label: missing notes"
+pass "$label"
+
+reset_codex
+label='ordinary Codex failure skips agy and waits'
+codex_handoff 120
+echo 'echo "error: invalid model in quota configuration" >&2' > "$FAKE/codex.do"
+echo 1 > "$FAKE/codex.rc"
+launch_codex one
+[ "$(calls)" = 2 ] && [ -f "$FAKE/slept" ] && ! grep -q '^agy' "$FAKE/log" || fail "$label"
+pass "$label"
+
+reset_codex
+label='Codex echoing repository rate limit text skips agy and waits'
+codex_handoff 120
+cat > "$FAKE/codex.do" <<'EOF'
+echo 'error: the repository documents a rate limit'
+echo 'const description = "rate limit reached"' >&2
+echo 'error: invalid model' >&2
+EOF
+echo 1 > "$FAKE/codex.rc"
+launch_codex one
+[ "$(calls)" = 2 ] && [ -f "$FAKE/slept" ] && ! grep -q '^agy' "$FAKE/log" || fail "$label"
+grep -q 'repository documents a rate limit' "$tmp/out" || fail "$label: Codex output not shown"
+pass "$label"
+
+reset_codex
+label='ANSI-colored Codex limit triggers agy and preserves terminal colors'
+codex_handoff 120
+cat > "$FAKE/codex.do" <<'EOF'
+printf '\033[1;31merror:\033[0m \033[33mHTTP\033[0m 429 Too Many Requests\n' >&2
+EOF
+echo 1 > "$FAKE/codex.rc"
+launch_codex one
+[ "$(grep -c '^agy cwd ' "$FAKE/log")" = 1 ] || fail "$label: agy did not run once"
+grep -F "$(printf '\033[1;31merror:\033[0m')" "$tmp/out" >/dev/null ||
+    fail "$label: Codex color codes were lost"
+pass "$label"
+
+reset_codex
+label='missing agy logs the reason and waits after a Codex limit'
+codex_handoff 120
+echo 'echo "ERROR: You have reached your USAGE LIMIT" >&2' > "$FAKE/codex.do"
+echo 1 > "$FAKE/codex.rc"
+mv "$cbin/agy" "$tmp/agy"
+launch_codex one
+mv "$tmp/agy" "$cbin/agy"
+[ "$(calls)" = 2 ] && [ -f "$FAKE/slept" ] && ! grep -q '^agy' "$FAKE/log" &&
+    grep -q 'agy command is not installed' "$work/.takeover-notes.md" || fail "$label"
+pass "$label"
+
+reset_codex
+label='agy needs .handoff.md even after Codex hits a limit'
+codex_handoff 120
+printf '%s\n' 'rm .handoff.md' 'echo "error: insufficient_quota" >&2' > "$FAKE/codex.do"
+echo 1 > "$FAKE/codex.rc"
+launch_codex one
+[ "$(calls)" = 2 ] && [ -f "$FAKE/slept" ] && ! grep -q '^agy' "$FAKE/log" &&
+    grep -q 'repository has no .handoff.md' "$work/.takeover-notes.md" || fail "$label"
+pass "$label"
 
 reset_codex
 label='the resume time has passed when Codex exits: no wait'
@@ -471,7 +606,7 @@ label='Codex leaves the tree dirty even when it changes nothing (the notes file)
 codex_handoff -60
 launch_codex one
 [ -n "$(git -C "$work" status --porcelain)" ] || fail "$label: tree clean"
-grep -qx 'Codex 退出码 0' "$work/.codex-takeover-notes.md" || fail "$label: no exit code in the notes"
+grep -qx 'Codex 退出码 0' "$work/.takeover-notes.md" || fail "$label: no exit code in the notes"
 pass "$label"
 
 reset_codex
@@ -502,7 +637,7 @@ reset_codex
 label='an ordinary switch never runs Codex and never sets the exit code'
 printf 'next=two\nsession=%s\n' "$SID" > "$FAKE/handoff.1"
 launch_codex one
-[ "$(calls)" = 2 ] && ! grep -q '^codex' "$FAKE/log" && [ ! -e "$work/.codex-takeover-notes.md" ] || { cat "$tmp/out" >&2; fail "$label"; }
+[ "$(calls)" = 2 ] && ! grep -q '^codex' "$FAKE/log" && [ ! -e "$work/.takeover-notes.md" ] || { cat "$tmp/out" >&2; fail "$label"; }
 pass "$label"
 
 printf '# when Codex may take over (the mod check, run against real git)\n'

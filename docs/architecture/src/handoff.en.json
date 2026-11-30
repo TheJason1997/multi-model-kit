@@ -2,7 +2,7 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "Handing a task to the cloud and back",
+    "title": "Handoff: checkpoints, Paseo & T3 takeover, and cloud round-trips",
     "output": "docs/architecture/handoff.html",
     "quality_profile": "showcase",
     "visual_preset": "signal-flow",
@@ -15,74 +15,90 @@
   "lanes": [
     {
       "id": "local",
-      "label": "Your machine"
+      "label": "Lead, Paseo takeover & workspaces"
     },
     {
       "id": "git",
-      "label": "Feature branch"
+      "label": ".handoff.md and git"
     },
     {
-      "id": "cloud",
-      "label": "Cloud session (or phone)"
+      "id": "remote",
+      "label": "T3 subtask takeover / Cloud"
     }
   ],
   "mainPath": [
-    "unit",
+    "checkpoint",
     "board",
-    "takeover",
-    "work",
+    "cloud",
     "signal",
-    "stop",
     "resume"
   ],
   "nodes": [
     {
-      "id": "unit",
+      "id": "checkpoint",
       "lane": "local",
       "col": 0,
       "type": "frontend",
-      "label": "Finish a unit",
-      "sublabel": "orchestrator commits"
+      "label": "Event checkpoint",
+      "sublabel": "quotes, currentLead, IDs"
     },
     {
       "id": "board",
       "lane": "git",
-      "col": 0,
+      "col": 1,
       "type": "database",
       "label": ".handoff.md",
-      "sublabel": "board + nine handoff notes"
+      "sublabel": "disk first (+ claude-mem)",
+      "tag": "same commit"
+    },
+    {
+      "id": "compact",
+      "lane": "local",
+      "col": 1,
+      "type": "frontend",
+      "label": "After compaction",
+      "sublabel": "verify HEAD, currentLead, tasks",
+      "tag": "compact hook"
+    },
+    {
+      "id": "paseo-takeover",
+      "lane": "local",
+      "col": 2,
+      "type": "security",
+      "label": "Paseo 2-round takeover",
+      "sublabel": "mmk.superseded -> prompt -> continue"
     },
     {
       "id": "takeover",
-      "lane": "cloud",
-      "col": 1,
-      "type": "cloud",
-      "label": "Take over",
-      "sublabel": "logs its start commit"
+      "lane": "remote",
+      "col": 2,
+      "type": "security",
+      "label": "T3 subtask takeover",
+      "sublabel": "cancel failed, save on sub-branch"
     },
     {
-      "id": "work",
-      "lane": "cloud",
-      "col": 2,
+      "id": "fresh",
+      "lane": "local",
+      "col": 3,
       "type": "backend",
-      "label": "Keep working",
-      "sublabel": "pushes after every unit"
+      "label": "Verify & local commit",
+      "sublabel": "cross-review first, no push"
+    },
+    {
+      "id": "cloud",
+      "lane": "remote",
+      "col": 3,
+      "type": "cloud",
+      "label": "Cloud or phone",
+      "sublabel": "pushes each unit, checks signal"
     },
     {
       "id": "signal",
       "lane": "git",
-      "col": 3,
+      "col": 4,
       "type": "messagebus",
       "label": "Handback signal",
       "sublabel": "<branch>-handback"
-    },
-    {
-      "id": "stop",
-      "lane": "cloud",
-      "col": 4,
-      "type": "security",
-      "label": "Stop record",
-      "sublabel": "same start commit"
     },
     {
       "id": "resume",
@@ -90,74 +106,105 @@
       "col": 5,
       "type": "frontend",
       "label": "Resume locally",
-      "sublabel": "reviews what cloud did"
+      "sublabel": "stop record + catch-up review"
     }
   ],
   "edges": [
     {
-      "id": "push-unit",
-      "from": "unit",
+      "id": "write-cp",
+      "from": "checkpoint",
       "to": "board",
-      "label": "one commit",
+      "label": "write + commit",
       "variant": "emphasis"
     },
     {
-      "id": "pull",
+      "id": "read-cp",
       "from": "board",
-      "to": "takeover",
-      "label": "read",
+      "to": "compact",
+      "label": "read back",
       "variant": "emphasis"
     },
     {
-      "id": "continue",
-      "from": "takeover",
-      "to": "work"
-    },
-    {
-      "id": "see-signal",
-      "from": "work",
-      "to": "signal",
-      "label": "checks",
-      "variant": "dashed"
-    },
-    {
-      "id": "obey",
-      "from": "signal",
-      "to": "stop",
-      "label": "stop",
+      "id": "to-paseo",
+      "from": "board",
+      "to": "paseo-takeover",
+      "label": "limit + consent",
       "variant": "security"
     },
     {
-      "id": "back",
-      "from": "stop",
+      "id": "paseo-to-fresh",
+      "from": "paseo-takeover",
+      "to": "fresh",
+      "label": "single writer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "to-takeover",
+      "from": "board",
+      "to": "takeover",
+      "label": "T3 task limit",
+      "variant": "security"
+    },
+    {
+      "id": "to-fresh",
+      "from": "takeover",
+      "to": "fresh",
+      "label": "sub-branch SHA",
+      "variant": "emphasis"
+    },
+    {
+      "id": "accepted",
+      "from": "fresh",
+      "to": "board",
+      "label": "commit on pass",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "to-cloud",
+      "from": "board",
+      "to": "cloud",
+      "label": "hand to cloud",
+      "variant": "dashed"
+    },
+    {
+      "id": "check-sig",
+      "from": "cloud",
+      "to": "signal",
+      "label": "each unit",
+      "variant": "dashed"
+    },
+    {
+      "id": "back-local",
+      "from": "signal",
       "to": "resume",
-      "label": "fetch",
+      "label": "stop + fetch",
       "variant": "emphasis"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "State lives in git",
+      "title": "Board as single source of truth",
       "items": [
-        "Code and .handoff.md go in the same commit",
-        "Any session can pick up from the branch alone"
+        "Records user quotes, currentLead, authors, and Paseo mmk.* tags",
+        "Self-contained takeover prompt works even on uninstalled hosts"
       ]
     },
     {
       "dot": "amber",
-      "title": "Calling it back",
+      "title": "Single writer & local commit",
       "items": [
-        "Push the signal branch from anywhere",
-        "The cloud stops at the next unit boundary"
+        "Intent first; old writer stopped, prep round read-only until continue",
+        "Takeover leads commit locally after cross-review (no push); no reviewer = edits stay in tree"
       ]
     },
     {
       "dot": "rose",
-      "title": "No silent overlap",
+      "title": "Cloud and phone handoff",
       "items": [
-        "Local work resumes only after a matching stop record",
-        "No signal for 30 minutes: ask the human"
+        "Normal units land code and .handoff.md in the same commit",
+        "Push <branch>-handback to stop cloud at a unit boundary"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 # 路由表
 
-模型分工是默认值，不是硬规则。主控按任务类型、风险和额度改选；用户或项目指令里点名的模型优先于本表。
+模型分工是默认值，不是硬规则。具体型号、档位、深度和备选顺序一律由 `model-route <角色>` 按用户配置解析，流程槽位由 `model-route --settings` 读取。有注入的命令路径就用它，没有就用 `PATH` 里的 `model-route`；命令不存在时退回下方“主执行者专长”并告诉用户。用户或项目指令里点名的模型优先于配置默认值。
 
 ## 一、走哪条路
 
@@ -10,10 +10,10 @@
 |---|---|---|---|
 | 直接答或直接做 | 主控自己 | 派活单、看板、计划文档、交接说明、圆桌；审查只在碰钱、权限、数据、对外消息或用户点名时做 | 自己答、自己改 |
 | 交给主执行者 | 一份派活单（用户原话和相关结论直接写进单子）、一个工作树 | 计划文档、看板、交接说明、逐单元推送、圆桌；审查只在碰钱、权限、数据、对外消息或用户点名时做 | 只转交用户原话和材料、核实结果，不按自己的口味改写；GPT 的结论转述成好读的话 |
-| 只用流程的一部分 | 选中的 CE 环节（如 `ce-plan`、`ce-doc-review`、`ce-code-review`）及其自带的轻重分档 | 看板、交接说明、逐单元推送；审查规则同上 | 编排这几个环节，验收结果 |
-| 完整流程 | `ce-brainstorm`（可选）、`ce-plan`、`ce-doc-review`、`ce-work`；看板（`.handoff.md` 前半部分）；交接说明；每个单元提交并推送；完成前审查；必要时圆桌 | — | 调度、验收、提交和推送；唯一写看板的人 |
+| 只用流程的一部分 | `workflow` 里启用的部分槽位（如 `plan`、`doc-review`）及审查环节 | 看板、交接说明、逐单元推送；审查规则同上 | 编排这几个环节，验收结果 |
+| 完整流程 | `workflow` 的 `brainstorm`（可选）、`plan`、`doc-review`、`work`（空槽跳过，全空直接做）；看板（`.handoff.md` 前半部分）；交接说明；每个单元提交并推送；完成前审查；必要时圆桌 | — | 调度、验收、提交和推送；唯一写看板的人 |
 
-### 主执行者专长
+### 主执行者专长（默认首选与 `model-route` 缺失时的兜底）
 
 | 领域 | 主执行者 |
 |---|---|
@@ -21,36 +21,63 @@
 | 审代码、难 Bug、后端、算法、数据处理、性能、运维排查、浏览器多步操作、跨多来源的大调研 | GPT |
 | 界面、视觉、动效、读懂代码库、架构取舍 | Claude |
 
-## 二、子任务表
+## 二、角色与档位
 
-模型简称：Fable = `claude-fable-5-2`，Opus = `claude-opus-5-5`，GPT Astra = `gpt-6.2-astra`，GPT Sol = `gpt-6.2-sol`，Gemini = `gemini-4-neon`。
+本表列出 `model-route` 支持的全部角色。实际型号由命令按用户启用的供应商和型号表解析，不在这里写死具体型号。
 
-执行的默认档是 Opus、GPT Sol、Gemini，深度 medium。升到 Fable 或 GPT Astra 只在两种情况：主控判断这个单元难或风险高；默认档第一次没做对。升档时用一句话告诉用户。主控自己用什么模型不受这条限制。
+- **升档**：证据不足或第一次没做对，说明原因后自动升一档（小档升中档，中档升大档），只升一次；仍不行交回主控。升档用一句话告诉用户。
+- **深度**：以 `model-route` 返回值为准，子任务最高 `high`（返回里的 `effortCap`）；xhigh 只在用户点名时给主控，max 与 ultra 不用；审查碰到钱、权限、数据、对外消息时升到 `high`；大档做方案和文档可用 `high`，写代码用 `medium`。
+- **备选**：限额或报错时按 `alternatives` 顺序换家，试过的不循环；全部不可用交回主控。
+- **审查**：调用 `model-route review --author <家> --author-model <型号>`，单元有多个作者时每个作者各传一对，审查者从未参与的家里选。多家启用时异家审（`cross-provider`）；两家互审且第二轮无第三家时保留分歧交主控或用户。只有一家时由命令返回 `same-provider`（同家复核，不降小档）或 `same-model`（同型号二读），高风险变更交用户终审。
+- 有 API Key 时，可从仓库或安装目录运行 `bin/byok-review` 对选定的 diff 做只读审查。命令在发送前剔除识别到的密钥并请求确认。这算外部审查，回执写明协议、实际型号与计费方。
 
-深度规则：默认 medium；查找调研可降到 low；审查碰到钱、权限、数据、对外消息的文件升到 high；GPT Astra 写方案和文档用 high，写代码用 medium。
+| 角色 | 适用任务 | 默认档位与深度 | 升档或调档时机 |
+|---|---|---|---|
+| `fetch` | web-fetch、opencli 读已知页面（同目标成批派） | 小档 low | 证据不足或首次没取全：升一档一次 |
+| `search` | Notion、Slack、anysearch 批量检索（同目标成批派） | 小档 low | 跨来源论证直接升 `research`；首次没查准升一档一次 |
+| `locate` | 定位代码文件与行号 | 小档 low | 首次没找准：升一档一次 |
+| `triage` | system-one 初判、问题归类 | 小档 low | 证据不足或首次误判：升一档一次 |
+| `format` | 整理格式 | 小档 low | 首次没做对：升一档一次 |
+| `receipt` | 整理回执、汇总原始输出 | 小档 low | 首次没做对：升一档一次 |
+| `test` | 跑既有测试并回报结果 | 小档 low | 首次没做对：升一档一次 |
+| `translate` | 翻译 | 小档 low | 首次没译对：升一档一次或按备选换家 |
+| `mechanical` | 跨文件机械替换 | 小档 medium | 首次没做对：升一档一次 |
+| `visual` | 截图或界面视觉核对、简单浏览器或 opencli 步骤 | 小档 low | 首次没核准：升一档一次；多步浏览器操作改查 `debug` |
+| `research` | 跨多来源的大调研、查证论证 | 中档 medium | 需要深入判断或首次没查清：升一档一次 |
+| `write` | 文档、界面文案、润色、点子 | 中档 medium | 首次没写对：按备选换家或升一档一次 |
+| `write-long` | 整份 README 重写、双语长文、正式报告或方案 | 中档，深度 low–high 按难度 | 主控在派活单写明深度理由；首次没写对按备选换家 |
+| `implement` | 界面、一般实现、数据处理 | 中档 medium | 单元难、风险高或首次没做对：升大档（写代码用 medium） |
+| `backend` | 后端实现 | 中档 medium | 同 `implement` |
+| `design` | 架构取舍、跨模块方案、大方案的第二份意见 | 中档 medium | 做错了难以撤回、跨多模块共用接口或首次不满意：升大档（方案可用 high） |
+| `debug` | 难查的 Bug、运维排查、性能排查、浏览器多步操作 | 中档 medium | 复现不稳定、跨系统故障或首次没找到根因：升大档 |
+| `review` | 代码审查、计划评审、完成前审查 | 中档 medium | 碰钱、权限、数据、对外消息升深度到 `high`；传 `--author` 和 `--author-model`，多个作者全部传入 |
+| `lead` | 主控决策与调度 | 按配置（默认大档 high） | 谁直接收到用户任务谁是主控 |
 
-写的和审的不是同一家：默认模型和备选链上遇到作者那一家都跳过。作者是 GPT 时，评审和审查一律按 Opus → Gemini 取，深度照原行。
+## 三、小活型号
 
-备选链在限额或报错时用。“什么时候升档”一列写着改派备选链的行，默认档正常返回但验收不过时，也改派给备选链的下一个。
+`model-route` 按下表解析小档角色；首选不可用，或它的额度池进入省额度模式，按次选顺序换。
 
-| 任务类型 | 默认模型和深度 | 什么时候升档 | 备选链 | 理由 |
-|---|---|---|---|---|
-| 查找调研 | GPT Sol，low | 不升；第一次没查对就升到 medium | Gemini low → Opus low | 跨来源调研归 GPT；查找不需要深想 |
-| 大方案的第二份 | GPT Sol，medium | 做错了难以撤回的方案，或默认档给出的第二份方案没有实质不同的意见：GPT Astra high | Gemini medium（只读）→ Opus medium | 另一家给独立方案，避免主控自说自话 |
-| 评审计划 | GPT Sol，medium | 不升模型；碰钱、权限、数据、对外消息时深度升到 high | Gemini medium → Opus medium | 作者多为 Claude，审的换一家 |
-| 界面 | Opus，medium | 整套视觉或动效重做、跨多个页面的交互，或第一次没做对：Fable | GPT Sol medium → Gemini medium | 界面、视觉、动效归 Claude |
-| 界面文案 | Gemini，medium | 不升；第一次没写对就改派备选链 | Opus medium → GPT Sol medium | 文案归 Gemini |
-| 跨模块难单元 | Opus，medium | 要做架构取舍、改三个以上模块的共用接口，或第一次没做对：Fable（风险大时 high） | GPT Sol medium → Gemini medium | 要读懂代码库 |
-| 一般实现 | Opus，medium | 第一次没做对：Fable | GPT Sol medium → Gemini medium | 方案已定，不必用最重的模型 |
-| 接口已定的硬后端 | GPT Sol，medium | 并发、事务、算法复杂，碰钱或数据，或第一次没做对：GPT Astra | Opus medium → Gemini medium | 后端、算法归 GPT |
-| 难查的Bug | GPT Sol，medium | 复现不稳定、跨多个模块，或第一次没找到根因：GPT Astra | Opus medium → Gemini medium | 难 Bug 归 GPT |
-| 完成前审查 | GPT Sol，medium（碰钱、权限、数据、对外消息时 high） | 不升模型，只升深度 | Opus 同档 → Gemini 同档；GPT 写的部分由 Claude 审：Opus → Gemini | 写的和审的不是同一家 |
-| 文档 | Gemini，medium（主笔，交全文） | 不升；第一次没写对就改派备选链 | Opus medium → GPT Sol medium | 写文档归 Gemini |
-| 文案润色 | Gemini，medium | 不升；第一次没写对就改派备选链 | Opus medium → GPT Sol medium | 润色归 Gemini |
-| 翻译 | Gemini，medium | 不升；第一次没译对就改派备选链 | Opus medium → GPT Sol medium | 翻译归 Gemini |
-| 点子 | Gemini，medium | 不升 | GPT Sol medium → Opus medium | 点子归 Gemini |
-| 单点审代码 | GPT Sol，medium | 不升模型；碰钱、权限、数据、对外消息时深度升到 high | Opus medium → Gemini medium | 审代码归 GPT；作者是 GPT 时按 Opus → Gemini |
-| 运维排查 | GPT Sol，medium | 线上故障、原因跨多个系统，或第一次没找到原因：GPT Astra | Opus medium → Gemini medium | 运维排查归 GPT |
-| 浏览器多步操作 | GPT Sol，medium | 第一次没做成：GPT Astra | Opus medium → Gemini medium | 浏览器多步操作归 GPT |
-| 数据处理 | GPT Sol，medium | 会改写或删除数据、数据量大到要设计分批，或第一次没做对：GPT Astra | Opus medium → Gemini medium | 数据处理归 GPT |
-| 性能 | GPT Sol，medium | 瓶颈不明、要改架构才能解决，或第一次没见效：GPT Astra | Opus medium → Gemini medium | 性能归 GPT |
+| 小活 | 角色 | 首选 | 次选 |
+|---|---|---|---|
+| 取资料、搜索、网页抓取 | `search`、`fetch` | gpt-6.1-terra | gemini-4-hydrogen → Sonnet 5.5 |
+| 分诊、跑测试并汇报 | `triage`、`test` | gpt-6.1-terra | Sonnet 5.5 → gemini-4-hydrogen |
+| 读代码、查找定位 | `locate` | Sonnet 5.5 | gpt-6.1-terra |
+| 机械改动（medium） | `mechanical` | Sonnet 5.5 | gpt-6.1-terra |
+| 整理格式、回执、结构化材料 | `format`、`receipt` | gpt-6.1-terra | Sonnet 5.5 → gemini-4-hydrogen |
+| 截图或界面视觉核对、简单浏览器或 opencli 步骤 | `visual` | gpt-6.1-terra | Sonnet 5.5 |
+| 翻译、文本摘要 | `translate` | gemini-4-hydrogen | Sonnet 5.5 |
+
+- GPT Luna 与 Claude Haiku 不进默认；用户配置里点名才用。
+- 有难度的实现不给小档。Claude 吃紧时交 GPT 6.2 Sol 或 Gemini Neon。
+- Claude 进入省额度模式时，表里的 Sonnet 改派 Paseo 的 `antigravity/claude-sonnet-5-5`（同型号，计费走 agy 额度池）。
+
+## 四、Gemini 的两个型号
+
+- **Carbon**（`write-long`）：整份 README 重写、双语长文、正式报告或方案。深度按难度取 low、medium 或 high，主控在派活单里写明理由。其他文案交 Neon（`write`）。
+- **Neon 当顾问**：较大的界面或交互任务开工前，先请 Neon 出只读的方案、交互和文案意见。
+- **Neon 写前端**：出现以下任一情况时，Neon 也可以写前端，由 Claude 或 GPT 审：
+  1. Claude 与 GPT 都没有额度。
+  2. Claude 进入省额度模式。
+  3. 已有 2 个或以上 Claude 实现子任务在运行。
+
+  默认 `implement` 仍先选 Claude。命中条件并决定由 Neon 写时，显式派 `antigravity/gemini-4-neon`。

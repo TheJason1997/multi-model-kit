@@ -1,137 +1,148 @@
 # multi-model-kit
 
-让 Claude 当主控，带着 Claude、GPT、Gemini 一起干活：按专长分派，换一家模型来审，跨会话和跨机器接着做，撞到限额也不停。
-
 [English](README.md) | 简体中文
 
 <p align="center">
   <a href="https://thejason1997.github.io/multi-model-kit/architecture/story.zh.html">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/story.zh-dark.svg">
-      <img src="docs/architecture/story.zh-light.svg" alt="动画演示：主控把活分给三家模型，换一家来审，撞限额时启动器换 org，进度保存在 git 里" width="100%">
+      <img src="docs/architecture/story.zh-light.svg" alt="动画演示：npx 安装向导与共享配置、Paseo 工作区优先派活与小档分工、独立复核、85%/98% 阈值与延伸到 agy 的接棒链、磁盘优先检查点" width="100%">
     </picture>
   </a>
 </p>
 
 <p align="center">
   <a href="https://thejason1997.github.io/multi-model-kit/architecture/story.zh.html"><b>打开可交互的版本</b></a>
-  （可以拖动进度、点任意节点、搜索、切换深浅色）
+  （可拖动进度、点任意节点、搜索、切换深浅色）
 </p>
 
-它只是一组文件，挂在 [Claude Code](https://claude.com/claude-code)、T3 Code 和 compound-engineering 插件之上：一段全局规则、三个 skill、一个启动器、一个 Claude Code mod。没有服务端，除了你已经在用的工具，不需要装别的。
+`multi-model-kit` 是一套面向多模型协作编码的规则、skill、本地路由脚本与插件清单，支持 Paseo、T3 Code、[Claude Code](https://claude.com/claude-code)、Codex、Gemini CLI 与 Antigravity（`agy`），无需部署服务端或数据库。无论你订阅了 1 家、2 家还是全部 3 家模型供应商，它都能按任务难度分档派活、在独立 Git 工作树中隔离子任务改动、安排独立模型交叉审查，并在上下文压缩、触发限额或跨机切换时保持进度可恢复。
 
-## 解决什么问题
+## 能做什么
 
-| 问题 | 这套工具怎么做 |
-|---|---|
-| 一个模型包办所有事，包括它不擅长的 | 主控按专长分派。界面、架构、读懂代码库归 Claude；后端、难 Bug、调研归 GPT；文档、文案、点子归 Gemini。 |
-| 模型自己审自己 | 审的和写的不是同一家。只有说得出怎么出事才挡，最多两轮，两轮不过交给你定。 |
-| 撞到限额任务就停 | 窗口用到 80% 开始省着用。到 95% 启动器换第二个 org 重启 Claude，续上同一段对话。所有 org 都受限时，Codex 在前台接着做。 |
-| 新会话或换机器要从头讲一遍 | 代码和 `.handoff.md` 放进同一个提交，云端会话、手机、明天的会话只凭分支就能接着做。 |
+- **适配实际订阅组合**：通过一份 `config.json` 协调已启用的供应商（支持 `claude`、`codex`、`gemini` 中的任意 1 至 3 家），按已启用账号自动推导备选顺序。
+- **灵活接入开发流程**：可将脑暴、规划、方案评审与执行槽位映射到你常用的自定义 skill，也可直接跳过流程环节按需执行。
+- **按任务难度分档派活**：将检索、跑测试、格式整理、翻译与机械修改交给轻量小档模型处理，把核心编码、疑难排障、长文档与架构权衡留给中大档模型。
+- **隔离工作树与单一提交**：子任务在独立的 Git 工作树分支中运行，不直接改动主工作区；统一由主控核验回执并完成集成与提交。
+- **独立模型交叉审查**：优先选择未参与本单元编写的其他供应商执行代码审查；单家订阅时自动退回同家其他中大档型号或干净上下文复核。
+- **平滑应对额度限制**：用量达到 85% 时进入省额度模式，达到 98% 时按预设路径切换账号、改派子任务或执行接棒，避免长任务中途中断。
+- **抗上下文压缩与跨机续跑**：关键节点优先将任务看板与压缩前检查点写入本地 `.handoff.md`，在上下文压缩、会话重启或云端与本机切换后均可准确恢复状态。
 
-## 怎么运作
+## 架构
 
-每张图都能交互：点一个节点，看它的上游和下游。
+以下五张架构图均支持交互浏览，点击任意节点即可查看上下游链路：
 
-1. **[总览](https://thejason1997.github.io/multi-model-kit/architecture/overview.zh.html)。** 你只说一次。主控读共用规则，选一条够用的最轻的路：直接答、交给一个执行者、只用流程的一部分，或走完整流程。
-2. **[一个单元](https://thejason1997.github.io/multi-model-kit/architecture/dispatch.zh.html)。** 一份六项的派活单交给一个执行者，它在自己的 git 工作树里做，交回时不提交。主控重跑检查、提交，再把改动交给另一家模型审。
-3. **[限额处理](https://thejason1997.github.io/multi-model-kit/architecture/quota.zh.html)。** `claude-org` 让每个 org 在自己的配置目录里登录，不读任何凭据。mod 把会话 id 交给启动器，启动器换另一个 org 重启 Claude。
-4. **[交接](https://thejason1997.github.io/multi-model-kit/architecture/handoff.zh.html)。** `.handoff.md` 里有看板（你的原话、已定决策、各执行者的结论）和九条交接说明。推一个信号分支就能把云端会话叫回来。
+- **[总览（Overview）](https://thejason1997.github.io/multi-model-kit/architecture/overview.zh.html)**：展示同一份 `config.json` 如何驱动 `model-route`，打通 Paseo、T3 Code 与终端三条通道，并由收到请求的已启用模型担任主控。
 
-## 里面有什么
+- **[派活与复核（Dispatch & review）](https://thejason1997.github.io/multi-model-kit/architecture/dispatch.zh.html)**：展示常规查询如何成批派给小档模型并抽查出处，以及开发单元如何在隔离工作树中完成后送交独立审查。
 
-| 路径 | 是什么 |
-|---|---|
-| `rules/multi-model.md` | 全局规则，约 15 行。`install.sh` 把它写在一对标记之间。 |
-| `skills/dispatch/` | 路由表、派活单模板、回执格式、备选链、圆桌做法。 |
-| `skills/task-handoff/` | `.handoff.md` 模板，以及每单元、转云端、回本机的步骤。 |
-| `skills/prompt-library/` | 12 条提示词和选用表。 |
-| `bin/claude-org` | 启动器：在某个 org 下启动 Claude，mod 要求时换另一个 org 重启。 |
-| `bin/quota-status` | 打印最近的额度读数，以及是否处在省额度模式。 |
-| `mods/org-switch/` | Claude Code mod：盯着额度窗口，80% 降思考深度，95% 交接，提供 `/org` 命令。 |
-| `docs/architecture/` | 上面这些图、它们的 JSON 源文件，以及重建用的 `build.sh`。 |
+- **[限额处理（Rate limits）](https://thejason1997.github.io/multi-model-kit/architecture/quota.zh.html)**：展示 `quota-status` 如何统一 85% / 98% 用量阈值，在 Paseo、T3 Code 与终端会话间协调备选与接棒路径。
+
+- **[交接与恢复（Handoff & recovery）](https://thejason1997.github.io/multi-model-kit/architecture/handoff.zh.html)**：展示磁盘优先的 `.handoff.md` 检查点如何支撑上下文压缩恢复、主控移交、子任务隔离分支续做以及云端与手机端交接信号。
+
+- **[完整流程演示（Interactive story）](https://thejason1997.github.io/multi-model-kit/architecture/story.zh.html)**：以分步动画串联安装配置、隔离派活、独立复核、限额恢复与检查点续跑的完整闭环。
+
+在实际运行中，接收你任务的已启用模型担任**主控**，负责任务拆解、结果核验与 Git 提交。派发工作前，主控通过离线的 **`model-route`** 解析目标角色的首选模型与备选顺序，并结合 `quota-status` 选择额度健康的通道。**子任务**在独立的工作区或工作树分支中执行调研、编码、测试或审查，只回传结构化回执而不直接提交。单元进度、工作区引用与压缩前检查点保存在本地**看板**（`.handoff.md`）中；在 Paseo 和 T3 Code 通道下，还会配备一个跨供应商的轻量**守望**会话，在后台巡检额度与会话状态并协助完成恢复与交接。完整的协作细则、各宿主调用方式与边界情况均说明在 [skills/dispatch/](skills/dispatch/) 与 [skills/task-handoff/](skills/task-handoff/) 中。
 
 ## 安装
 
+### 快速安装
+
+核心脚本依赖 POSIX `sh` 与 `python3`（3.8+）；通过 `npx` / `npm` 安装以及启用可选的 `agy` 状态栏快照采集另需 Node.js。请确保 `~/.local/bin` 已加入 `PATH`。
+
 ```sh
+# 直接通过 npx 启动交互向导：
+npx @jaxonshaw/multi-model-kit
+
+# 或全局安装命令行工具：
+npm i -g @jaxonshaw/multi-model-kit
+multi-model-kit
+
+# 或从源码克隆安装：
 git clone https://github.com/TheJason1997/multi-model-kit.git
 cd multi-model-kit
-sh install.sh --check   # 只报告现状，不改任何文件
-sh install.sh           # 链接 skill 和 quota-status，写入规则
+sh install.sh
 ```
 
-`install.sh` 覆盖三个工具，配置目录不存在的会跳过：
+在交互终端无参数运行时会打开五步向导，依次选择目标宿主、已订阅供应商、角色分工与开发流程，先预览全部变更，确认后将命令与 skill 软链持久化到 `~/.local/share/multi-model-kit/current`。
 
-| 工具 | 规则写进 | skill 链接到 |
-|---|---|---|
-| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` |
-| Codex | `~/.codex/AGENTS.md` | `~/.agents/skills/` |
-| Gemini CLI | `~/.gemini/GEMINI.md` | `~/.gemini/skills/` |
+### Agent 辅助安装与卸载
 
-安装脚本会把 `~/.local/bin/quota-status` 链接到本仓库的 `bin/quota-status`。删除这个符号链接即可卸载该命令。
+- **非交互规划与执行**：AI Agent 可先运行无副作用的 `--plan --json` 生成安装计划与 `digest`，交用户确认后用 `--apply --digest "$digest" --yes` 执行写入；完整契约与退出码见 [INSTALL-AGENT.md](INSTALL-AGENT.md)。
 
-重复执行结果不变。标记之外的内容逐字节保留，指令文件是符号链接时写到链接指向的真实文件。任何一个目标有冲突，整次安装在写入之前就退出。冲突包括：同名但不属于本仓库的 skill、只读文件或悬空链接、不可写的目录、不成对的标记、带 CRLF 的标记行。
+  ```sh
+  npx @jaxonshaw/multi-model-kit --plan --json
+  npx @jaxonshaw/multi-model-kit --apply --digest "$digest" --yes
+  ```
 
-已知限制：存在 `~/.codex/AGENTS.override.md` 时，Codex 可能只读那个文件，安装脚本不处理这种情况。
+- **显式开启自动接棒（`--enable-takeover`）**：跨供应商自动接棒默认关闭，仅在 `--plan` 与 `--apply` 中同时显式传入 `--enable-takeover` 时才会开启。
+- **卸载**：运行 `npx @jaxonshaw/multi-model-kit --uninstall`（或 `sh install.sh --uninstall`，Agent 可用 `--uninstall --plan --json` 与 `--apply`）即可移除已注册插件、规则标记块和命令软链，并保留 `~/.config/multi-model-kit/config.json`。
 
-要移除，删掉各指令文件里 `<!-- BEGIN multi-model-kit -->` 到 `<!-- END multi-model-kit -->` 这一段，再移除指向本仓库的 skill 链接。
+### 宿主接入
 
-## 两个 org，一段对话
+- **Paseo（首选通道）**：在 Paseo 会话内运行向导，或指定 `--host paseo --provider <claude|codex|gemini>`。Paseo 原生支持在隔离工作树与不同供应商会话间派发子任务，无需额外派活插件。
+- **T3 Code**：传入 `--host t3 --provider <claude|codex|gemini>` 为当前内层供应商安装规则、skill 与路由命令。T3 Code 通过原生工作树委派与线程切换机制协调多模型协作。
+- **终端（Claude Code / Codex / Gemini CLI）**：按需传入 `--host claude`、`--host codex`、`--host gemini`、`--host antigravity` 或 `--host terminal`。Claude Code 与 Codex 默认注册原生插件（加 `--global` 改为写入全局指令文件标记块与 skill 软链），Gemini CLI 与 Antigravity 共用 `~/.gemini/GEMINI.md` 和 `~/.gemini/skills/`（也可通过 `npx skills add TheJason1997/multi-model-kit` 仅安装 skill，或配合 Compound Engineering 实现普通终端跨模型派活）。
 
-这部分给有两个 Claude org 或席位的人用。没有的话可以跳过，规则和 skill 不依赖它。
+### 可选组件
+
+- **[ZeroSub](https://github.com/kapybara-org/zerosub)**：配合 Paseo 管理多个 Claude 组织账号，并在触发限额时支持会话自动分支切换。
+- **[Paseo 用量插件](plugins/paseo-usage/README.md)**：只读守护进程插件（`--quota-plugin`，需 Paseo 0.18.1+），将 ZeroSub 管理的账号与可选的 `agy` 状态栏额度快照（`--agy-snapshot`）接入 `paseo usage`。
+- **`claude-org`**：面向双 Claude 账号终端用户的启动器（`bin/claude-org` 配合 `mods/org-switch`），支持 98% 用量自动切换账号及可选的前台接棒。
+- **`byok-review`**：只读命令行工具（`bin/byok-review`），自动剔除 UTF-8 diff 文件中的常见敏感凭据后发送至已配置的 BYOK HTTP 接口进行代码审查。
+
+## 配置
+
+用户配置文件位于 `~/.config/multi-model-kit/config.json`（或 `$XDG_CONFIG_HOME/multi-model-kit/config.json`）。如果你同时订阅了 `claude`、`codex`、`gemini` 三家并沿用默认角色映射，无需创建配置文件，`model-route` 会自动回退读取 `config/defaults.json`。你可以通过向导或手动创建 `config.json`，按需设置启用供应商（`enabled`）与备选顺序（`fallback`）、覆盖角色分工（`roles`）或三档型号（`models`）、调整额度阈值（`quota`，默认 `85` / `98`）、控制自动接棒开关（`takeover`）、替换开发流程槽位（`workflow`：`brainstorm`、`plan`、`doc-review`、`work`）、设置终端派活方式（`terminalDispatch`）、开关规则自动注入（`autoload`）或配置 BYOK 审查连接（`connections`）。
+
+`model-route` 全程离线运行，不发起网络请求也不写入文件。修改配置后，运行 `model-route --preview` 即可一次性预览全部角色的首选模型与备选序列，也可单独查询某个角色、流程配置或当前额度快照：
+
+```json
+{
+  "enabled": ["claude", "codex"],
+  "fallback": ["codex", "claude"],
+  "roles": {
+    "lead": { "provider": "claude", "tier": "large", "effort": "high" },
+    "implement": { "provider": "claude", "tier": "medium", "effort": "medium" },
+    "review": { "provider": "codex", "tier": "medium", "effort": "medium" }
+  },
+  "quota": { "softPct": 85, "switchPct": 98 },
+  "workflow": {},
+  "terminalDispatch": "none"
+}
+```
 
 ```sh
-cp orgs.example.json orgs.json          # 填你的 org 名和配置目录
-sh bin/claude-org setup org2            # 建第二个配置目录
-CLAUDE_CONFIG_DIR=~/.claude-org2 claude auth login
-sh bin/claude-org                       # 在还有额度的 org 下启动
+model-route --preview
+model-route implement
+model-route --settings
+quota-status --json
 ```
 
-会话里用 `/org` 看各 org 的窗口，用 `/org switch` 手动切换。`orgs.json` 只留在你的电脑上，已写进 `.gitignore`。
+## 目录说明
 
-| 什么时候 | 会发生什么 |
+| 路径 | 说明 |
 |---|---|
-| 某个窗口到 80%（`CLAUDE_ORG_SOFT_PCT`） | 思考深度降一档，最低到 medium。`quota-status` 显示省额度模式，规则要求主控只做调度，执行改派给别人。 |
-| 某个窗口到 95%，另一个 org 有额度 | Claude 退出，启动器用 `--resume` 在另一个 org 下重启，对话接着走。`--` 之后的参数原样保留。 |
-| 所有 org 都受限，20 分钟内恢复 | 会话等待，到时自己继续。 |
-| 所有 org 都受限，时间更长 | 启动器在同一个终端、同一个目录里运行 `codex exec`。Codex 只改文件，不提交。它退出且额度恢复后，Claude 回来，先看 `git diff` 和 `.codex-takeover-notes.md`，审过再提交。 |
+| `package.json`、`bin/multi-model-kit`、`install.sh` | npm 启动器、交互式向导、`--plan`/`--apply` Agent 安装器、`--check` 与 `--uninstall`。 |
+| `INSTALL-AGENT.md` | Agent 非交互安装、升级、卸载契约与退出码说明。 |
+| `config/defaults.json` | 默认角色分工、模型三档映射、`roleModels`、85% / 98% 额度阈值、流程槽位与备选顺序。 |
+| `bin/model-route` | 离线 POSIX `sh` + `python3` 路由命令（支持 `<角色>`、`--preview`、`--settings` 与 `review` 解析）。 |
+| `bin/quota-status` | 额度查询命令，汇总 `org-switch` 记录、`paseo usage --json` 与 `agy` 快照（支持 `--json` 与文本输出）。 |
+| `bin/claude-org`、`mods/org-switch/` | 可选的双 org Claude Code 终端启动器、窗口用量记录插件与前台接棒辅助脚本。 |
+| `bin/byok-review` | 可选的 BYOK 只读 diff 审查命令，发送前自动脱敏常见凭据。 |
+| `plugins/paseo-usage/` | 可选的只读 Paseo 用量插件（`multi-model-kit-usage`），接入 ZeroSub 账号与 `agy` 快照。 |
+| `rules/multi-model.md` | 共享全局协作规则，由原生插件 `SessionStart` 钩子或 `--global` 标记块加载。 |
+| `skills/dispatch/` | 路由表、Paseo / T3 / 终端通道指南、守望机制、派活单模板与圆桌讨论细则。 |
+| `skills/task-handoff/` | `.handoff.md` 看板模板、压缩前检查点、接棒提示词与跨机/云端交接指南。 |
+| `skills/prompt-library/` | 12 条思考提示词及按任务类型的选用指南。 |
+| `hooks/`、`.claude-plugin/`、`.codex-plugin/`、`.agents/plugins/` | Claude Code 与 Codex 原生插件清单、本地市场配置及 `SessionStart` 钩子。 |
+| `docs/architecture/` | 可交互 HTML 架构图、深浅色动画 SVG、JSON 源文件与构建脚本 `build.sh`。 |
 
-Codex 接手有四个条件：当前目录是 git 仓库、有 `.handoff.md`、工作目录干净、装了 `codex`。不满足就只等待。
+规则与 skill 以中文编写，模型在任何对话语言下均可照常遵循。
 
-**没有防住的情况。** 在 `claude-org` 所在的终端里，Claude 和 Codex 不会同时运行。但你自己在同一个目录另开的会话，没有任何东西拦着它改同一批文件。
+## 重建架构图
 
-## 在 T3 Code 里
-
-| 问题 | 结论 |
-|---|---|
-| 怎么用第二个 org？ | 在 T3 设置里再加一个 Claude 实例，`CLAUDE_CONFIG_DIR` 指向那个 org 的配置目录，模型选择器里马上就能选到。 |
-| 会自己换 org 吗？ | 两个单元之间会，一轮对话中途不会。给每个 Claude 实例加 `CLAUDE_ORG`、`CLAUDE_ORGS` 和 `CLAUDE_CODE_PLUGIN_DIRS=<仓库>/mods/org-switch`，并在 `orgs.json` 里写上实例名（`t3Instance`）。这样 mod 在 T3 会话里只记录额度，不做任何切换。主控每个单元开始前运行 `quota-status`，看到“建议换到: <org>（T3 实例 <实例名>）”就把自己的线程切到那个实例。一轮中途撞满时仍要你手动切。 |
-| 换过去后对话还在吗？ | 还没验证。 |
-| 能看到额度百分比吗？ | 能，在 **Usage → Limits** 里，或输入 `/usage-limits`。模型通过 `quota-status` 读取。 |
-| 所有 Claude org 都受限时，Codex 会自己接手吗？ | 不会，T3 没有这样的触发器。手动把线程切到 GPT；同一份规则已经装给 Codex，它可以当主控。 |
-| 本机能给运行中的云端会话发消息吗？ | 能：`claude -p "消息" --cloud "<会话 id 或链接>"`。依据是官方文档和命令行帮助，这里没有真的发过。 |
-
-## 现状
-
-自动检查全部通过：
-
-```sh
-sh tests/install.test.sh                    # 106 项
-sh tests/claude-org.test.sh                 # 49 项
-claude plugin validate mods/org-switch
-claude plugin test mods/org-switch          # 44 项
-```
-
-下面这些还没有真实跑过：
-
-- 在两个已登录的 org 之间切换并续上同一段对话。
-- 真实的 `codex exec` 接手。
-- 转到云端会话再回本机的完整往返。
-- Gemini CLI 加载规则和 skill。路径来自它的官方文档。
-
-## 重建图
-
-图用 [Archify](https://github.com/tt-a1i/archify) 生成，源文件在 `docs/architecture/src/`。
+架构图由 [Archify](https://github.com/tt-a1i/archify) 根据 `docs/architecture/src/*.json` 生成：
 
 ```sh
 sh docs/architecture/build.sh /path/to/archify/bin/archify.mjs
