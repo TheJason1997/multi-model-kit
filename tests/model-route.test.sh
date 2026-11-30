@@ -122,12 +122,21 @@ check 'user role-model override wins' 'r["primary"]["model"] == "custom-carbon"'
 configure '{}'
 
 check 'default workflow and settings' \
-    'r == {"workflow": {"brainstorm": "ce-brainstorm", "plan": "ce-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": True, "terminalDispatch": "ce"}' --settings
+    'r == {"workflow": {"brainstorm": "ce-brainstorm", "plan": "ce-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": True, "terminalDispatch": "ce", "takeover": "off", "zerosub": None}' --settings
 configure '{"workflow": {}}'
 check 'empty workflow disables all slots' 'r["workflow"] == {}' --settings
 configure '{"workflow":{"brainstorm":"","plan":"my-plan"},"autoload":false,"terminalDispatch":"none"}'
 check 'empty slot skips only that slot and omitted slots inherit' \
-    'r == {"workflow": {"brainstorm": "", "plan": "my-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": False, "terminalDispatch": "none"}' --settings
+    'r == {"workflow": {"brainstorm": "", "plan": "my-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": False, "terminalDispatch": "none", "takeover": "off", "zerosub": None}' --settings
+for state in absent fork-off fork-on; do
+    configure "{\"takeover\":\"on\",\"zerosub\":\"$state\"}"
+    check "settings expose takeover and ZeroSub $state" "r['takeover'] == 'on' and r['zerosub'] == '$state'" --settings
+done
+for value in '"unknown"' true null '[]' '{}'; do
+    configure "{\"zerosub\":$value}"
+    check "settings report invalid ZeroSub $value as null" 'r["zerosub"] is None' --settings
+done
+check 'invalid saved ZeroSub state leaves role routing available' 'r["primary"]["provider"] == "claude"' lead
 
 configure '{"enabled":["claude","codex","gemini"]}'
 check 'all three enabled and author excluded from review' \

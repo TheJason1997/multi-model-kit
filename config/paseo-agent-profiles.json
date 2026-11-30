@@ -1,0 +1,63 @@
+[
+  {
+    "id": "mmk-implement-design",
+    "name": "Implement & Design",
+    "notes": "Roles: implement, design. Use for feature code, UI, visual and motion work, reading a codebase, and architecture trade-offs, in an isolated worktree. Not for reviewing Claude-authored changes. If this conflicts with `model-route <role>`, follow model-route."
+  },
+  {
+    "id": "mmk-backend-debug-research",
+    "name": "Backend, Debug & Research",
+    "notes": "Roles: backend, debug, research. Use for backend and data logic, algorithms, hard bugs, performance, operations triage, and broad research. Not for UI work or long-form writing. If this conflicts with `model-route <role>`, follow model-route."
+  },
+  {
+    "id": "mmk-review-codex",
+    "name": "Review (Codex)",
+    "notes": "Role: review. Use to independently review diffs authored by Claude or Gemini; read-only, report blocking issues with how they happen. Never use to review Codex-authored changes; use Review (Claude) instead. If this conflicts with `model-route review --author <provider>`, follow model-route."
+  },
+  {
+    "id": "mmk-review-claude",
+    "name": "Review (Claude)",
+    "notes": "Role: review. Use only to independently review diffs authored by Codex; read-only, report blocking issues with how they happen. For Claude- or Gemini-authored changes use Review (Codex). If this conflicts with `model-route review --author <provider>`, follow model-route."
+  },
+  {
+    "id": "mmk-writing",
+    "name": "Writing",
+    "notes": "Role: write. Use for documentation, copy, polishing, and ideas. Return the full text; the lead saves it and verifies facts. Cannot call Paseo tools, so never use for dispatch, watching, or takeover. If this conflicts with `model-route write`, follow model-route."
+  },
+  {
+    "id": "mmk-quick-tasks",
+    "name": "Quick Tasks",
+    "notes": "Roles: fetch, search, triage, format, receipt, test, visual. Use for batch lookups, reading known pages, first-pass triage, formatting, running existing tests, and visual checks. Receipts must list sources, read scope, and anything not retrieved; the lead spot-checks. Not for design decisions or multi-file changes. If this conflicts with `model-route <role>`, follow model-route.",
+    "systemPrompt": "Keep reports short. Always state exact sources or file paths with line ranges, what you actually read, commands you ran, and anything you could not retrieve."
+  },
+  {
+    "id": "mmk-long-form-writing",
+    "name": "Long-form Writing",
+    "notes": "Role: write-long. Use for long documents such as READMEs, guides, and full rewrites. Return the full text; the lead verifies facts. Cannot call Paseo tools. If this conflicts with `model-route write-long`, follow model-route."
+  },
+  {
+    "id": "mmk-locate-mechanical",
+    "name": "Locate & Mechanical",
+    "notes": "Roles: locate, mechanical. Use to find code by file and line, and for cross-file mechanical edits that follow an explicit rule; re-run tests after edits. Not for open-ended design or root-cause debugging. If this conflicts with `model-route <role>`, follow model-route."
+  },
+  {
+    "id": "mmk-translation",
+    "name": "Translation",
+    "notes": "Role: translate. Use for translating existing text while keeping facts, code, and links unchanged. Cannot call Paseo tools. If this conflicts with `model-route translate`, follow model-route."
+  },
+  {
+    "id": "mmk-lead-claude",
+    "name": "Lead · Claude",
+    "notes": "Top-level lead session, selected manually by the user only. Never dispatch subtasks or reviews to this profile."
+  },
+  {
+    "id": "mmk-lead-codex",
+    "name": "Lead · Codex",
+    "notes": "Top-level lead session, selected manually by the user only. Never dispatch subtasks or reviews to this profile."
+  },
+  {
+    "id": "mmk-lead-gemini",
+    "name": "Lead · Gemini",
+    "notes": "Top-level lead session, selected manually by the user only. Never dispatch subtasks or reviews to this profile."
+  }
+]

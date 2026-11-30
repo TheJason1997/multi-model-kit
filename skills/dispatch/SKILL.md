@@ -92,7 +92,7 @@ description: 主控派子任务时用：按配置解析角色和流程、分档�
 
 阈值取配置 `quota`：用量到 `softPct`（默认 85%）进省额度模式，到 `switchPct`（默认 98%）换 org 或接棒。读额度的入口是 `quota-status --json`：每行是一个额度池的一个窗口，给出 `source`、`sourceId`、`pool`、`window`、`seenAt`、`resetsAt`、`usedPct`、`state`（`ok`、`saving`、`limited`、`unknown`）和 `availableForReturn`。
 
-- **认池**：用 `source` + `sourceId` + `pool` 认一个池，值照抄输出，不自己编名字。Claude org 账本是 `org-switch` / `claude-orgs` / <org 名>；agy 快照是 `agy` / `antigravity` / `gemini`（Gemini 型号）或 `3p`（agy 上的 Claude、GPT 型号）；Paseo 来源是 `paseo` / <报告的 sourceId> / <报告里的原始 `id`>，Codex 的池也从这里读，以实际输出为准。看板里的“计费额度池”写这三项。
+- **认池**：用 `source` + `sourceId` + `pool` 认一个池，值照抄输出，不自己编名字。Claude org 账本是 `org-switch` / `claude-orgs` / <org 名>；agy 快照是 `agy` / `antigravity` / `gemini`（Gemini 型号）或 `3p`（agy 上的 Claude、GPT 型号）；Paseo 来源（含 Codex）的账号池可能使用稳定短名，以 `quota-status --json` 的 `pool` 为准。看板里的“计费额度池”写这三项。
 - **按池汇总，不按家合并**：每个候选（一个 Claude org、Codex、agy 的 `gemini` 池、agy 的 `3p` 池）各对应一个池，分开判断。只把同一个池在不同来源、不同窗口里的行合并，例如 agy 快照的 `gemini` 池和 Paseo `mmk-antigravity` 报告里的 `gemini-5h`、`gemini-weekly` 窗口是同一个池；Claude org 账本和 Paseo 报告里的同一账号，只有能确认是同一账号才合并，确认不了就各算各的、都要满足。同一个池任一行 `limited` 就跳过这个候选；全部不是 `limited` 才算可用。不同池互不影响：org1 受限、org2 可用时，org2 照样可选。
 - **没有读数**：某个候选池找不到可归属的行，按 `unknown` 处理。
 - **换回首选**：首选池汇总后至少有一行，且每一行 `availableForReturn` 都为真，才换回；`unknown` 不算可换回。`availableForReturn` 只说明单条读数，不单独作换回依据。
@@ -106,7 +106,7 @@ description: 主控派子任务时用：按配置解析角色和流程、分档�
 
 T3 任务需要在一轮中途撞限后自动恢复时，趁主线程还能用，按 [守望线程](references/watch.md) 建立异家守望。每一新轮开工前（含用户手动换家、原生恢复和守望唤醒），以主线程当前配置核对登记，并读守望最近的回复补记标“请补记”的内容。若同家，确认新异家日程已启用并登记后再停旧日程；无法覆盖就保留旧日程，如实报告缺口。终端中途撞限仍由启动器换 org。
 
-在 Paseo 里，主控在单元开始时按 [Paseo 守望](references/watch-paseo.md) 建守望。撞限时谁接棒按其中的负责方表：ZeroSub 管同家换账号和它 fork 出的会话，本套守望补上其余步骤；交接步骤按 `task-handoff` 的“换主控的两轮”。子任务撞限、主控正常时仍按本节开头换家。
+在 Paseo 里，主控在单元开始时按 [Paseo 守望](references/watch-paseo.md) 建守望（`zerosub` 是 `fork-on` 且装了 fork 插件时不建，fork 会话按 `task-handoff`“ZeroSub fork self-claim”自认领；只有已核实 `absent` 或 `fork-off` 时守望可动手，其余守望只通知）。撞限时谁接棒按其中的负责方表：ZeroSub 管同家换账号和它 fork 出的会话，本套守望补上其余步骤；交接步骤按 `task-handoff` 的“换主控的两轮”。子任务撞限、主控正常时仍按本节开头换家。
 
 ## 7. 首次派单预览
 
@@ -119,7 +119,8 @@ T3 任务需要在一轮中途撞限后自动恢复时，趁主线程还能用�
 
 - 只用只读查询：`model-route <角色>`、`model-route review --author …`、`quota-status --json`，Paseo 里加 `list_providers`、`list_models`、`inspect_provider`、`list_agents`。`quota-status --json` 会调用 `paseo usage --json` 读额度，不是模型推理调用；读不到或超时就填“未知”。
 - 不发起任何付费调用，不建工作区或 agent。
-- Paseo 里还要定看板“接棒信息”的 ZeroSub 一行：用 `paseo plugin ls --json` 看是否装了 ZeroSub，再看 `list_agents` 返回的任一 agent 元数据里有没有 `zerosub.agent`，有就算“已安装”（`plugin ls` 没列出也一样）。两处都查成功且都没有才记“未安装”；一处查询失败、另一处没命中就记“未知”。装了时自动 fork 开关读不到，就问用户一次，按回答记“已安装且自动 fork 关闭”或“打开”；用户没答记“已安装、自动 fork 未知”（按“未知”处理：守望只等 ZeroSub fork，不自建）。不读 ZeroSub 的状态文件。安装向导写过这一行就沿用，配置变化后重新确认。
+- Paseo 里还要定看板“接棒信息”的 ZeroSub 一行：先读 `model-route --settings` 的 `zerosub` 字段，有值就按 `task-handoff`“ZeroSub 状态来源”写入；没配置才往下探测：用 `paseo plugin ls --json` 看是否装了 ZeroSub，再看 `list_agents` 返回的任一 agent 元数据里有没有 `zerosub.agent`，有就算“已安装”（`plugin ls` 没列出也一样）。两处都查成功且都没有才记“未安装”；一处查询失败、另一处没命中就记“未知”。装了时自动 fork 开关读不到，就问用户一次，按回答记“已安装且自动 fork 关闭”或“打开”；用户没答记“已安装、自动 fork 未知”（按“未知”处理：守望只等 ZeroSub fork，不自建）。不读 ZeroSub 的状态文件。安装向导写过这一行就沿用，配置变化后重新确认。
+- Paseo 里同时定看板“接棒方式”一行：`zerosub` 是 `fork-on` 且 `paseo plugin ls --json` 列出已启用的 `multi-model-kit-fork` 时，写“接棒方式：ZeroSub fork + 自认领”，预览里写明本任务不建守望；其余按 `task-handoff`“ZeroSub 状态来源”的对照写。
 - 查不到的格子写“未知”和原因，不猜。
 
 ## 8. 故障处理

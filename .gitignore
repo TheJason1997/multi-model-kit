@@ -2,8 +2,4 @@ orgs.json
 .DS_Store
 .archify/
 docs/architecture/*.delivery.json
-
-# Private working files (kept only on feature branches)
-.handoff.md
-docs/plans/
-docs/sources/
+.mmk-claims/

@@ -25,21 +25,22 @@
   看板写者：从写“准备中”到发出“继续（第 N 轮）”之前只有交接方写；发出后只有新主控写，交接方和守望只打标签（交接方决定暂停交接时可写一条暂停记录）。守望重派的子任务带 `mmk.replaces=<旧子任务>`，由主控每轮开工时查到后补登记。
   深度：宿主不支持新主控自调时，交接方用 `update_agent` 改回原角色深度，记在这里：<无 / 已由交接方改回 <深度>>。
 - 当前单元：<单元名> | 工作树：`<绝对路径>` | 分支：`<分支名>`
-- 自动接棒：<关闭 / 打开> | 同意：单元 <单元名> | “<逐字原话>” | <日期>
-  同意只对记下的单元有效，换单元一律失效，要用户重新同意。终端里没有按单元同意，开关打开就写“终端常设同意（开关 on）”，见 `task-handoff` skill 的“自动接棒的边界”。
+- 自动接棒：<关闭 / 打开> | 同意：<Paseo 常设同意（开关 on） / 终端常设同意（开关 on） / T3：单元 <单元名> | “<逐字原话>” | <日期>>
+  Paseo 和终端开关打开就是常设同意，跨单元有效；只有 T3 的同意绑定记下的单元，换单元失效，要用户重新同意。见 `task-handoff` skill 的“自动接棒的边界”。
 - T3 原生自动恢复（`autoResumeLimitedThreads`）：<已关闭 / 用户确认不冲突 / 未确认>（只在 T3 填；未确认时守望只通知、不切换）
 - 已核对的推送目标：<远端 / 分支 / 可见性 / 用户授权原话出处>（见 `task-handoff` skill 的“推送前检查”）
-- 本单元已走过的链步（链：Claude org1 → Claude org2 → Codex → agy Gemini；一次同意只覆盖本单元走一遍）：<例如 Claude org1 → Claude org2>
+- 本单元已走过的链步（链：Claude org1 → Claude org2 → Codex → agy Gemini；每个单元只走一遍）：<例如 Claude org1 → Claude org2>
 - 本轮继续：第 <N> 轮 | <尚未发送/已尝试、结果不明/已确认送达> | <YYYY-MM-DD HH:MM>（正文“继续（第 <N> 轮）”，标签 `mmk.continued=<N>` 打在接收方上；N 在整个任务内单调递增，换单元、换会话都不归零；“已确认送达”由新主控第一次写看板时改）
-- 守望：agentId `<ID>` | 心跳 ID `<ID>` | 所在家 <家>（Paseo 里按 `model-route watcher --author <主控所在家>` 选，与主控不同家；模式取候选的 `paseoMode`）
+- 守望：agentId `<ID>` | 心跳 ID `<ID>` | 所在家 <家>（Paseo 里按 `model-route watcher --author <主控所在家>` 选，与主控不同家；模式取候选的 `paseoMode`；接棒方式是“ZeroSub fork + 自认领”时写“无（ZeroSub fork + 自认领）”）
 - 交接：<无 / 进行中> | 交接方 <ID> | 旧主控 <ID> | 新主控 <ID 或“待定”> | 阶段 <准备中/准备轮已发/已就绪/继续已尝试> | 第 <N> 轮（交接方先在自己身上打 `mmk.handoff-intent=<takeover 或 return>:<旧主控>:<N>:<时间>`，旧主控停稳空闲后才写这一行；新主控第一次写看板时改回“无”；进行中时守望心跳先续办，见 `task-handoff` skill 的“中断后续办”）
-- ZeroSub：<未安装 / 已安装且自动 fork 关闭 / 已安装且自动 fork 打开 / 已安装、自动 fork 未知 / 未知>（安装向导和首次派单预览写入；只有“未安装”或“已安装且自动 fork 关闭”时守望才新建 GPT 主控；守望从不接管 fork 出的会话，认领由在场的 Claude 主控做；任一 agent 元数据里有 `zerosub.agent` 就不能写“未安装”）
+- ZeroSub：<未安装 / 已安装且自动 fork 关闭 / 已安装且自动 fork 打开 / 已安装、自动 fork 未知 / 未知>（安装向导和首次派单预览按配置 `zerosub` 写入，未配置时探测，见 `task-handoff` skill 的“ZeroSub 状态来源”；只有“未安装”或“已安装且自动 fork 关闭”时守望才新建 GPT 主控；守望从不接管 fork 出的会话；任一 agent 元数据里有 `zerosub.agent` 就不能写“未安装”）
+- 接棒方式：<守望接棒 / ZeroSub fork，用户在场认领 / ZeroSub fork + 自认领>（`fork-off`、`absent` 是守望接棒；`fork-on` 没装或没启用 fork 插件、或状态未知是用户在场认领，守望只通知；`fork-on` 且 `multi-model-kit-fork` 已装并启用是自认领，不建守望，fork 会话按 `task-handoff` skill 的“ZeroSub fork self-claim”做；只有已核实 `absent`、`fork-off` 的守望可动手）
 
 写者登记（主控和子任务分开写；同一工作树同一时间只有一个写者）：
 
 | 单元 | 工作树 | 写者 | 身份（主控/子任务） | 状态 |
 |---|---|---|---|---|
-| <单元> | `<绝对路径>` | <agentId> | <主控/子任务> | <在写/已停/待验收> |
+| <单元> | `<绝对路径>` | <agentId> | <主控/子任务> | <在写/已停/待验收>；被替代的子任务另记 `替代 <agentId> \| 候选已登记 / 已验收`（`task-handoff` skill 的“替代写者处理入口”，记了不清） |
 
 每单元作者（只有实际改了代码、文档、测试的才算；只验收、只更新看板不算；审查排除全部作者）：
 
@@ -47,7 +48,7 @@
 |---|---|---|---|
 | <单元> | <Claude / claude-opus-5-5；GPT / gpt-6.2-sol> | <未参与本单元的另一家> | <待审/通过/挡住> |
 
-Paseo agent 登记（同一型号经不同宿主运行算同型号）。计费额度池写 `quota-status --json` 里的 `source/sourceId/pool`，照抄输出，按池判断、不按家合并，规则见 `dispatch` skill 第 6 节：Claude org 写 `org-switch/claude-orgs/<org 名>`，agy 的 Gemini 写 `agy/antigravity/gemini`，agy 的 Claude/GPT 写 `agy/antigravity/3p`，Paseo 来源（含 Codex）写 `paseo/<sourceId>/<原始 id>`。
+Paseo agent 登记（同一型号经不同宿主运行算同型号）。计费额度池写 `quota-status --json` 里的 `source/sourceId/pool`，照抄输出，按池判断、不按家合并，规则见 `dispatch` skill 第 6 节：Claude org 写 `org-switch/claude-orgs/<org 名>`，agy 的 Gemini 写 `agy/antigravity/gemini`，agy 的 Claude/GPT 写 `agy/antigravity/3p`，Paseo 来源（含 Codex）写 `paseo/<sourceId>/<pool>`，账号池可能使用稳定短名。
 
 | agentId | workspaceId | 角色（`mmk.role`） | 单元 | 启动宿主 | 计费额度池 | 实际型号 | 深度 | 写者 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|

@@ -13,7 +13,7 @@ set -u
 
 store=$HOME/.claude/plugins/store
 exec python3 -I - "$store" "${CLAUDE_ORG-}" "$0" "$@" <<'PY'
-import argparse, glob, json, os, re, shutil, subprocess, sys, time
+import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -129,23 +129,26 @@ def paseo_reports():
     if not paseo:
         return []
     try:
-        result = subprocess.run([paseo, 'usage', '--json'], capture_output=True, check=True, timeout=3)
+        # A live Antigravity fetch can take 25 seconds before falling back to its snapshot.
+        result = subprocess.run([paseo, 'usage', '--json'], capture_output=True, check=True, timeout=30)
         reports = json.loads(result.stdout)
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
     return reports if isinstance(reports, list) else None
 
 def paseo_rows(reports):
-    if reports is None:
-        yield quota_row('paseo', None, None, None, None, None, None)
-        return
     for entry in reports:
         if not isinstance(entry, dict):
             continue
         source_id, pool, report = entry.get('sourceId'), entry.get('id'), entry.get('report')
         if not isinstance(source_id, str) or not isinstance(pool, str) or not isinstance(report, dict):
             continue
-        # Paseo's ZeroSub IDs are hashed; org-switch stores independent org aliases.
+        # Custom sources may use account identifiers as keys. Keep public local
+        # pools and existing SHA-256 keys, and alias other IDs across queries.
+        key = pool[len(source_id) + 1:] if pool.startswith(source_id + ':') else pool
+        if pool != source_id + ':local' and not re.fullmatch(r'[0-9a-f]{64}', key):
+            digest = hashlib.sha256(pool.encode('utf-8', errors='surrogatepass')).hexdigest()
+            pool = f'{source_id}:account-{digest[:8]}'
         usable = report.get('status') == 'available'
         observed = ts(report.get('observedAt'))
         if observed is None:
@@ -171,6 +174,10 @@ def agy_rows():
         yield from external_rows('agy', 'antigravity', pool, matching, observed)
 
 reports = paseo_reports()
+paseo = list(paseo_rows(reports or []))
+paseo_failed = reports != [] and not paseo
+if paseo_failed:
+    paseo.append(quota_row('paseo', None, None, None, None, None, None))
 if args.json:
     rows = []
     for name in sorted(ledgers.keys() | blocks.keys()):
@@ -182,12 +189,12 @@ if args.json:
         if name in blocks:
             rows.append(quota_row('org-switch', 'claude-orgs', name, 'block', None,
                                   blocks[name], None, blocked=blocks[name] > now))
-    rows.extend(paseo_rows(reports))
+    rows.extend(paseo)
     rows.extend(agy_rows())
     print(json.dumps(rows))
     sys.exit(0)
 
-if reports is None:
+if paseo_failed:
     print('Paseo 额度: 未知（查询失败）')
 if not ledgers:
     print('读数文件读不出来（空文件或不是 JSON）' if broken else '还没有读数')

@@ -32,5 +32,5 @@ jobs:
             sh "tests/$t.test.sh" < /dev/null
             echo "::endgroup::"
           done
-      - name: Paseo usage plugin
-        run: node --test plugins/paseo-usage/test/usage.test.mjs
+      - name: Paseo plugin tests
+        run: node --test plugins/*/test/*.mjs

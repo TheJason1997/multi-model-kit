@@ -40,8 +40,9 @@
 | `codex` | `auto`（workspace-write，默认审批）、`auto-review`、`full-access` | `auto-review`：主控、子任务、守望都用。`auto` 下 Paseo 工具调用的审批不弹出、会超时，本套不再新建 `auto` 的 Codex 会话，见 `task-handoff`“Paseo 标签、历史与各家能力” |
 | `claude` | `plan`、`default`、`acceptEdits`、`auto`、`bypassPermissions` | `acceptEdits` |
 | `claude`（守望、新建主控） | 同上 | `auto`：由宿主的分类器放行 Paseo 工具调用；`acceptEdits` 下每次 Paseo 调用都要人批准，无人值守会卡住。见 `watch-paseo.md` 第 1、6 节 |
+| `antigravity` | `default`、`accept-edits`、`auto`、`plan`、`full-access` | `auto`：子任务和主控都用，必须显式传；不传时 Paseo 可能落到 `plan`，子任务只出计划不动手。agy 调不了 Paseo 工具，不能当守望 |
 
-- 守望和新建主控的模式取 `model-route` 每个候选的 `paseoMode`（Claude `auto`、Codex `auto-review`；Gemini 为空），不写死。agy 主控用 `accept-edits`，它调不了 Paseo 工具，在任时 Paseo 里没有自动交接，规则见 `task-handoff` 的“Paseo 标签、历史与各家能力”。
+- 守望和新建主控的模式取 `model-route` 每个候选的 `paseoMode`（Claude `auto`、Codex `auto-review`；Gemini 为空），不写死。agy 主控和子任务都用 `auto`，它调不了 Paseo 工具，在任时 Paseo 里没有自动交接，规则见 `task-handoff` 的“Paseo 标签、历史与各家能力”。
 - 从不用 `bypassPermissions`、`full-access` 一类模式。宿主没有合适模式时停下，通知用户。
 - 子任务的权限请求由主控看过具体命令后逐次处理：用 `respond_to_permission`，带通知里的 `agentId` 和 `requestId`，只批这一次，不加常驻放行规则。主控只批两类：只读命令；在该子任务自己的工作区内、且在派活单范围内的编辑和测试。联网、写工作区外、装包、升级沙箱或权限模式、碰禁读文件的请求，默认拒绝或交用户。用户可以在使用中明说放宽（例如“本任务里本机回环测试服务可以直接批”）：主控按用户原话的范围执行，把原话记进看板“用户原话”，只对本任务有效；碰禁读文件和密钥的请求不在可放宽之列。守望和接棒者从不代批。
 
@@ -68,6 +69,8 @@
 
 换主控时，“继续”只按 `task-handoff` skill“撞限接棒”里的交接步骤发送；交接方、目标 agent、轮次和 `currentLead` 都在那里校验。本页只管标签与去重：
 
+- 子任务的 `mmk.role`、`mmk.unit`、`mmk.lead=<主控>` 必打：ZeroSub fork 了子任务时，fork 会话和主控靠它们认归属（`task-handoff`“ZeroSub fork self-claim”第 1、9 步和“替代写者处理入口”）；派活单“归属”一行同时写明原任务、主控和主控工作区。
+- 交接占位是主工作树 git 公共目录下 `mmk-claims/<旧主控>-<N>` 的原子符号链接，由自认领、守望、手动认领和换回首选共用；`mmk.claim` 只作诊断。规则见 `task-handoff`“交接占位”。
 - 正文写“继续（第 N 轮）”，发送后在接收方打 `mmk.continued=<N>`；被接替的主控打 `mmk.superseded=true`。
 - 标签删不掉：撤销时把值设为空字符串、`done` 或 `off`。各标签的有效值（例如 `mmk.superseded` 只有 `true` 算）以 `task-handoff` 的“Paseo 标签、历史与各家能力”为准。
 - `send_agent_prompt` 不幂等：发送前先查接收方的标签。
@@ -84,4 +87,4 @@
 
 ## 9. 守望与接棒
 
-守望怎么建、撞限时谁接棒、交接每一步调哪个工具，见同目录 `watch-paseo.md`。
+守望怎么建、撞限时谁接棒、交接每一步调哪个工具，见同目录 `watch-paseo.md`。Paseo 里接棒开关 on 即常设同意，ZeroSub 状态读配置 `zerosub`，正文见 `task-handoff` 的“自动接棒的边界”和“ZeroSub 状态来源”。`zerosub` 是 `fork-on` 且 `paseo plugin ls --json` 列出已启用的 `multi-model-kit-fork` 时不建守望，fork 出的会话按 `task-handoff`“ZeroSub fork self-claim”自认领。

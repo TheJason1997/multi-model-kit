@@ -13,6 +13,7 @@
 - 备选顺序：<alternatives 列表；无则写“无”>
 - 执行通道：<Paseo create_agent（工作区 <workspaceId>） / T3 delegate_task / 终端 CE / 用户接力>
 - 身份：启动宿主 <宿主>；计费额度池 <额度池>；实际型号 <型号>
+- 归属：原任务 <feature 分支> | 主控 <agentId> | 主控工作区 <workspaceId>（ZeroSub 把你 fork 到别家时，fork 出的会话据此只读通知主控，不自己接手；见 `task-handoff`“ZeroSub fork self-claim”第 9 步）
 
 ## 1. 目标
 <一两句，做成什么样>

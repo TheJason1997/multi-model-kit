@@ -12,7 +12,8 @@ from urllib.parse import urlsplit
 
 TIERS = ("small", "medium", "large")
 EFFORTS = ("low", "medium", "high")
-SETTINGS = ("autoload", "workflow", "terminalDispatch")
+SETTINGS = ("autoload", "workflow", "terminalDispatch", "takeover")
+ZEROSUB_STATES = ("absent", "fork-off", "fork-on")
 PASEO_MODES = {"claude": "auto", "codex": "auto-review", "gemini": None}
 
 
@@ -100,8 +101,10 @@ def validate(config, defaults):
     providers = defaults["models"]
     roles = defaults["roles"]
     allowed_fields = ("enabled", "fallback", "roles", "models", "roleModels", "smallModels",
-                      "quota", "takeover", "connections", *SETTINGS)
+                      "quota", "zerosub", "connections", *SETTINGS)
     for key, value, path in fields(config, allowed_fields):
+        if key == "zerosub":
+            continue  # Unknown or stale attestations must not prevent routing.
         if key in ("enabled", "fallback"):
             choices(value, providers, path)
             require(key != "enabled" or value, path, "must enable at least one provider")
@@ -277,6 +280,8 @@ def main():
                 and args.tier is None,
                 "--settings", "cannot be combined with a role or author options")
         result = {key: config.get(key, defaults[key]) for key in SETTINGS}
+        zerosub = config.get("zerosub")
+        result["zerosub"] = zerosub if zerosub in ZEROSUB_STATES else None
         if result["workflow"]:
             result["workflow"] = {**defaults["workflow"], **result["workflow"]}
     else:

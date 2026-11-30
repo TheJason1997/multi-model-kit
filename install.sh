@@ -30,6 +30,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 ERROR, DECISION, CONFLICT = 1, 2, 3
 NAME = "multi-model-kit"
@@ -50,8 +51,14 @@ RECEIPT = CONFIG.with_name("install-receipt.json")
 STORE = HOME / ".local/share" / NAME
 CURRENT = STORE / "current"
 AGY = GEMINI / "antigravity-cli/settings.json"
+PASEO_CONFIG = Path(os.environ.get("PASEO_HOME") or HOME / ".paseo").expanduser() / "config.json"
+PROFILE_TEMPLATES = ROOT / "config/paseo-agent-profiles.json"
+PASEO_RELOAD_MINIMUM = (0, 5, 0)  # Paseo CHANGELOG.md, PR #3365
+PASEO_PROFILE_PROMPT_MINIMUM = (0, 18, 0)  # Paseo CHANGELOG.md, PR #10996
 QUOTA_ID = "multi-model-kit-usage"
+FORK_ID = "multi-model-kit-fork"
 ZERO_SUB_URL = "https://github.com/kapybara-org/zerosub"
+ZEROSUB_STATES = ("absent", "fork-off", "fork-on")
 PATHS = {
     "claude": (CLAUDE / "CLAUDE.md", CLAUDE / "skills"),
     "codex": (CODEX / "AGENTS.md", HOME / ".agents/skills"),
@@ -356,12 +363,168 @@ def connection_info():
             "gemini": bool(shutil.which("agy") or shutil.which("gemini"))}
 
 
-def role_preview(config):
-    output = checked([str(ROOT / "bin/model-route"), "--preview", "--config-stdin"],
+def model_route(config, *args):
+    output = checked([str(ROOT / "bin/model-route"), *args, "--config-stdin"],
                      capture=True, input_text=json.dumps(config))
-    routes = json.loads(output)
+    return json.loads(output)
+
+
+def role_preview(config):
+    routes = model_route(config, "--preview")
     return {role: {key: route[key] for key in ("primary", "alternatives")}
             for role, route in routes.items()}
+
+
+def agent_profiles(config, routes):
+    enabled = config.get("enabled", DEFAULTS["enabled"])
+    roles = {
+        "implement-design": "implement", "backend-debug-research": "backend",
+        "writing": "write", "long-form-writing": "write-long", "quick-tasks": "search",
+        "locate-mechanical": "mechanical", "translation": "translate",
+    }
+    candidates = {key: routes[role]["primary"] for key, role in roles.items()}
+    leads = {}
+    for provider in enabled:
+        # Lead profiles use provider tiers, independent of the routed lead's role overrides.
+        lead_config = {**config,
+                       "roles": {**config.get("roles", {}), "lead": {
+                           "provider": provider, "effort": "high", "fallback": []}},
+                       "roleModels": {**config.get("roleModels", {}), "lead": {}}}
+        leads[provider] = model_route(lead_config, "lead", "--tier", "large")["primary"]
+        candidates[f"lead-{provider}"] = leads[provider]
+
+    reviews = []
+    for slot, author in (("review-codex", "claude"), ("review-claude", "codex")):
+        # The actual author model is unavailable at install time. Use the lead
+        # model to resolve the second read if the author and reviewer share a provider.
+        author_model = (leads.get(author) or next(iter(leads.values())))["model"]
+        review = model_route(config, "review", "--author", author, "--author-model", author_model)
+        if review["primary"]:
+            reviews.append((slot, author, review["primary"], review["reviewMode"]))
+    distinct_reviewers = {(route["provider"], route["model"]) for _, _, route, _ in reviews}
+    collapsed = len(reviews) > 1 and (len(leads) == 1 or len(distinct_reviewers) == 1)
+    template_reviewers = len(reviews) == 2 and all(slot == f"review-{route['provider']}"
+                                                  for slot, _, route, _ in reviews)
+    authors = dict.fromkeys(author for _, author, _, _ in reviews)
+    if len(leads) == 1:
+        authors.update(dict.fromkeys(leads))
+    if collapsed:
+        reviews = [next((review for review in reviews if review[3] in ("same-provider", "same-model")),
+                        reviews[0])]
+    review_notes = {}
+    for slot, author, route, mode in reviews:
+        candidates[slot] = route
+        provider = route["provider"]
+        if not template_reviewers:
+            who = ", ".join(LABELS[name] for name in authors) if collapsed else LABELS[author]
+            notes = f"Role: review. Use to review diffs authored by {who}; read-only, report blocking issues with how they happen."
+            if collapsed or mode in ("same-provider", "same-model"):
+                notes += " For a same-provider second read, use a different model when available; otherwise this is a same-model second read."
+            review_notes[slot] = notes + " If this conflicts with `model-route review --author <provider>`, follow model-route."
+
+    profiles = []
+    for template in json.loads(PROFILE_TEMPLATES.read_text(encoding="utf-8")):
+        key = template["id"][len("mmk-"):]
+        route = candidates.get(key)
+        if not route or route["provider"] not in enabled:
+            continue
+        provider = route["provider"]
+        mode = {"claude": "auto", "codex": "auto-review", "gemini": "auto"}[provider]
+        profile = {**template, "provider": "antigravity" if provider == "gemini" else provider,
+                   "model": route["model"], "modeId": mode, "thinkingOptionId": route["effort"]}
+        if key in review_notes:
+            profile.update(name=f"Review ({LABELS[provider]})", notes=review_notes[key])
+        profiles.append(profile)
+    return profiles
+
+
+def is_mmk_profile(profile):
+    return profile["id"].startswith("mmk-")
+
+
+def read_paseo_profiles():
+    try:
+        config = read_object(PASEO_CONFIG)
+        daemon = config.get("daemon", {})
+        profiles = daemon.get("agentProfiles", []) if isinstance(daemon, dict) else None
+        if isinstance(profiles, list) and all(isinstance(item, dict) and isinstance(item.get("id"), str)
+                                              for item in profiles):
+            return config, profiles
+    except (InstallError, ValueError, OSError):
+        pass
+    # Never surface parser errors or values from the Paseo config.
+    raise InstallError(f"Cannot read Paseo agent profiles from {PASEO_CONFIG}.", CONFLICT)
+
+
+def paseo_profile_conflict(profiles=()):
+    if not shutil.which("paseo"):
+        return "Paseo CLI is required to change agent profiles."
+    needs_prompt = any("systemPrompt" in profile for profile in profiles)
+    unknown = "Cannot determine Paseo version." if needs_prompt else None
+    try:
+        result = run(["paseo", "--version"], capture=True, timeout=5)
+        if result.returncode != 0:
+            return unknown
+        version = re.fullmatch(r"(?:paseo\s+)?v?(\d+)\.(\d+)\.(\d+)(?:([-+])[^\s]+)?", result.stdout.strip())
+        if not version:
+            return unknown
+        release = tuple(int(part) for part in version.groups()[:3])
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return unknown
+    minimum = PASEO_PROFILE_PROMPT_MINIMUM if needs_prompt else PASEO_RELOAD_MINIMUM
+    if release < minimum or (release == minimum and version[4] == "-"):
+        supported = ".".join(map(str, minimum))
+        return f"Paseo {supported} or later is required to change these agent profiles."
+    return None
+
+
+def update_paseo_profiles(profiles, approved_config):
+    config, existing = read_paseo_profiles()
+    if fingerprint(PASEO_CONFIG) != approved_config:
+        raise InstallError("Paseo config changed after planning. Request a fresh plan.", CONFLICT)
+    desired = [profile for profile in existing if not is_mmk_profile(profile)] + profiles
+    backup = None
+    if approved_config is not None:
+        candidate = PASEO_CONFIG.with_name(f"config.json.mmk-backup-{time.time_ns()}")
+        try:
+            original = PASEO_CONFIG.read_bytes()
+            with os.fdopen(os.open(candidate, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+                backup = candidate
+                stream.write(original)
+                os.fchmod(stream.fileno(), 0o600)
+        except OSError:
+            if backup is not None:
+                backup.unlink(missing_ok=True)
+            raise InstallError(f"Cannot back up Paseo config to {candidate}.") from None
+    if fingerprint(PASEO_CONFIG) != approved_config:
+        raise InstallError("Paseo config changed before writing. Request a fresh plan.", CONFLICT)
+    config.setdefault("daemon", {})["agentProfiles"] = desired
+    recovery = f"Backup: {backup}." if backup else "No original config was available to back up."
+    try:
+        atomic_json(PASEO_CONFIG, config)
+    except (OSError, ValueError):
+        raise InstallError(f"Cannot write Paseo agent profiles to {PASEO_CONFIG}. {recovery}") from None
+    try:
+        subprocess.run(["paseo", "reload"], stdin=subprocess.DEVNULL,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, check=True)
+    except (OSError, subprocess.SubprocessError):
+        raise InstallError(f"paseo reload failed; profiles are written. Start Paseo and run `paseo reload`. {recovery}") from None
+    try:
+        persisted, reloaded = read_paseo_profiles()
+        retained = "agentProfiles" in persisted.get("daemon", {}) and reloaded == desired
+    except InstallError:
+        retained = False
+    if not retained:
+        raise InstallError(f"Paseo did not retain the updated agent profiles after reload. {recovery}")
+    backups = []
+    for path in PASEO_CONFIG.parent.glob("config.json.mmk-backup-*"):
+        stamp = re.fullmatch(r"config\.json\.mmk-backup-([0-9]+)", path.name)
+        if stamp and not path.is_symlink() and path.is_file():
+            backups.append((int(stamp[1]), path))
+    for _, path in sorted(backups, reverse=True)[3:]:
+        path.unlink(missing_ok=True)
+    if backup is not None:
+        print(backup, file=sys.stderr)
 
 
 def configured(args, config):
@@ -391,6 +554,8 @@ def configured(args, config):
         proposal.update(workflow=workflow)
     if args.enable_takeover:
         proposal["takeover"] = "on"
+    if args.zerosub is not None:
+        proposal["zerosub"] = args.zerosub
     routes = role_preview(proposal)
     enabled = proposal.get("enabled", DEFAULTS["enabled"])
     suggestions = {}
@@ -458,7 +623,7 @@ def catalog_conflict(path, manifest):
 
 
 def uses_store(args, native):
-    return (PACKAGED or native or args.quota_plugin or args.agy_snapshot) and bool(PACKAGE)
+    return (PACKAGED or native or args.quota_plugin or args.fork_plugin or args.agy_snapshot) and bool(PACKAGE)
 
 
 def matches_payload(target, files, expected):
@@ -589,12 +754,25 @@ def make_plan(args):
 
     if args.quota_plugin and not shutil.which("paseo"):
         conflicts.append("Paseo CLI is required to install the optional quota plugin.")
+    if args.fork_plugin and not shutil.which("paseo"):
+        conflicts.append("Paseo CLI is required to install the optional fork plugin.")
     if args.agy_snapshot:
         paths.append(AGY)
         inspect_agy(receipt)
-    if args.quota_plugin or args.agy_snapshot:
+    if args.quota_plugin or args.fork_plugin or args.agy_snapshot or args.agent_profiles:
         if host not in ("paseo", "all"):
             conflicts.append("Paseo options require --host paseo or --host all.")
+    profiles, paseo_before = None, None
+    if args.agent_profiles and host in ("paseo", "all"):
+        paseo_before = fingerprint(PASEO_CONFIG)
+        try:
+            read_paseo_profiles()
+        except InstallError as error:
+            conflicts.append(str(error))
+        profiles = agent_profiles(proposal, routes)
+        conflict = paseo_profile_conflict(profiles)
+        if conflict:
+            conflicts.append(conflict)
 
     files = list(payload_files()) if uses_store(args, native) else []
     package_hash = payload_digest(ROOT, files) if files else None
@@ -625,9 +803,15 @@ def make_plan(args):
         actions.append({"action": "updateConfig", "path": str(CONFIG), "changes": changes})
     if args.quota_plugin:
         actions.append({"action": "installPaseoQuotaPlugin"})
+    if args.fork_plugin:
+        actions.append({"action": "installPaseoForkPlugin", "plugin": FORK_ID})
     if args.agy_snapshot:
         actions.append({"action": "captureAgyQuota", "path": str(AGY),
                         "preserveExistingStatusLine": True})
+    if profiles is not None:
+        actions.append({"action": "installAgentProfiles", "path": str(PASEO_CONFIG),
+                        "profiles": [profile["name"] for profile in profiles],
+                        "backup": paseo_before is not None, "reload": "paseo reload"})
 
     previous_version = CURRENT.resolve().name if CURRENT.is_symlink() and CURRENT.is_dir() else None
     native_upgrade = any(receipt.get("native", {}).get(target, {}).get("version", VERSION) != VERSION
@@ -636,7 +820,8 @@ def make_plan(args):
                or bool(files and previous_version and previous_version != VERSION))
     if upgrade:
         actions.insert(0, {"action": "reviewActivePaseoSessions"})
-    takeover = proposal.get("takeover", DEFAULTS["takeover"])
+    settings = model_route(proposal, "--settings")
+    takeover = settings["takeover"]
     result = {
         "host": host,
         "targets": targets,
@@ -654,6 +839,7 @@ def make_plan(args):
         },
         "fallbackSuggestions": suggestions,
         "rolePreview": routes,
+        "settings": settings,
         "takeover": {
             "setting": takeover,
             "missingHosts": [provider for provider in PROVIDERS
@@ -661,15 +847,22 @@ def make_plan(args):
                             if takeover == "on" else [],
         },
     }
+    if args.fork_plugin and args.zerosub is None:
+        result["zeroSubRecommendation"] = (
+            "Enable automatic forks in ZeroSub, then pass --zerosub fork-on to record the setting."
+        )
     digest_input = {"plan": result, "destinations": snapshot(paths), "package": package_hash,
                     "source": snapshot([ROOT / "install.sh", ROOT / "bin/model-route",
                                         ROOT / "config/defaults.json", ROOT / "rules/multi-model.md"])}
     # Source inode numbers differ when the same archive is unpacked again.
     digest_input["source"] = {Path(path).name: value[-1] if value else None
                               for path, value in digest_input["source"].items()}
+    if profiles is not None:
+        digest_input["destinations"][str(PASEO_CONFIG)] = paseo_before
+        digest_input["agentProfiles"] = profiles
     result["digest"] = hashlib.sha256(json.dumps(digest_input, sort_keys=True).encode()).hexdigest()
     return (result, proposal, receipt, native, global_targets, files, package_hash, upgrade,
-            owned_root, legacy_root, migrations, decision, retargets)
+            owned_root, legacy_root, migrations, decision, retargets, profiles, paseo_before)
 
 
 def tty():
@@ -721,12 +914,24 @@ def wizard(args, terminal):
     config = read_object(CONFIG)
     if args.providers is None:
         args.providers = ask(terminal, "Enter subscribed providers (claude,codex,gemini), or Enter to keep current settings") or None
+    if args.host in ("paseo", "all"):
+        args.agent_profiles = args.agent_profiles or confirm(terminal, "Install Multi-Model Kit agent profiles in Paseo?")
+        has_zerosub = zerosub_detected()
+        if has_zerosub and not args.fork_plugin:
+            args.fork_plugin = choose(terminal, "Install the bundled Paseo fork plugin?", ("y", "n"), "y") == "y"
     if args.host == "paseo":
         print(f"ZeroSub is optional for Claude accounts and Claude↔GPT forks. See ZeroSub’s installation guide: {ZERO_SUB_URL}",
               file=sys.stderr)
+        if args.zerosub is None and has_zerosub:
+            answer = choose(terminal,
+                            "ZeroSub 的 ‘When every account is out, fork the chat to the other provider’ 是否打开？",
+                            ("关", "开", "不确定"), "不确定")
+            args.zerosub = {"关": "fork-off", "开": "fork-on"}.get(answer)
         args.quota_plugin = args.quota_plugin or confirm(terminal, "Install the bundled Paseo quota plugin?")
         args.agy_snapshot = args.agy_snapshot or confirm(terminal, "Change agy settings to capture status-line quota?")
         if config.get("takeover", "off") == "off":
+            print("In Paseo, enabling automatic takeover grants standing consent. T3 still requires consent for each unit.",
+                  file=sys.stderr)
             args.enable_takeover = args.enable_takeover or confirm(terminal, "Enable automatic cross-provider takeover?")
     print("3/5 Role assignments.", file=sys.stderr)
     _, _, suggestions = configured(args, config)
@@ -839,27 +1044,48 @@ def install_native(host, receipt, upgrade):
         atomic_json(RECEIPT, receipt)
 
 
-def quota_plugin_installed():
-    data = json.loads(checked(["paseo", "plugin", "ls", "--json"], capture=True))
-    entries = data.get("plugins", data.get("data")) if isinstance(data, dict) else data
+def paseo_plugins(*, timeout=25):
+    data = json.loads(checked(["paseo", "plugin", "ls", "--json"], capture=True, timeout=timeout))
+    if isinstance(data, dict):
+        data = data.get("plugins", data.get("data"))
+    entries = data.get("plugins") if isinstance(data, dict) else data
     if not isinstance(entries, list):
         raise InstallError("Paseo returned an unrecognized plugin list.")
-    return next((entry for entry in entries if isinstance(entry, dict) and entry.get("id") == QUOTA_ID), None)
+    return [entry for entry in entries if isinstance(entry, dict)]
+
+
+def zerosub_detected():
+    if not shutil.which("paseo"):
+        return False
+    try:
+        return any(entry.get("id") == "zerosub" for entry in paseo_plugins(timeout=5))
+    except (InstallError, OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+def installed_paseo_plugin(plugin_id, *, timeout=25):
+    return next((entry for entry in paseo_plugins(timeout=timeout) if entry.get("id") == plugin_id), None)
 
 
 def install_optional(args, receipt, upgrade):
-    if args.quota_plugin:
-        plugin = quota_plugin_installed()
+    for enabled, name, plugin_id, directory in (
+        (args.quota_plugin, "quota", QUOTA_ID, "paseo-usage"),
+        (args.fork_plugin, "fork", FORK_ID, "paseo-fork"),
+    ):
+        if not enabled:
+            continue
+        key = f"{name}Plugin"
+        plugin = installed_paseo_plugin(plugin_id)
         if not plugin:
-            checked(["paseo", "plugin", "install", str(CURRENT / "plugins/paseo-usage"),
-                     "--id", QUOTA_ID], timeout=60)
-            plugin = quota_plugin_installed()
+            checked(["paseo", "plugin", "install", str(CURRENT / "plugins" / directory),
+                     "--id", plugin_id], timeout=60)
+            plugin = installed_paseo_plugin(plugin_id)
             if not plugin or not plugin.get("path"):
-                raise InstallError("Paseo did not report the quota plugin path after installation.")
-            receipt["quotaPlugin"] = plugin["path"]
+                raise InstallError(f"Paseo did not report the {name} plugin path after installation.")
+            receipt[key] = plugin["path"]
             atomic_json(RECEIPT, receipt)
-        elif upgrade and plugin.get("path") == receipt.get("quotaPlugin"):
-            checked(["paseo", "plugin", "reload", QUOTA_ID], timeout=60)
+        elif upgrade and plugin.get("path") == receipt.get(key):
+            checked(["paseo", "plugin", "reload", plugin_id], timeout=60)
     if args.agy_snapshot:
         settings, installed = inspect_agy(receipt)
         if settings.get("statusLine") != installed:
@@ -871,7 +1097,7 @@ def install_optional(args, receipt, upgrade):
 
 def apply_plan(args, terminal, details):
     (plan, proposal, receipt, native, global_targets, files, package_hash, upgrade,
-     owned_root, legacy_root, migrations, decision, retargets) = details
+     owned_root, legacy_root, migrations, decision, retargets, profiles, paseo_before) = details
     if args.apply and args.digest != plan["digest"]:
         raise InstallError("Install plan has changed. Request a fresh --plan --json.", CONFLICT)
     if plan["conflicts"]:
@@ -901,6 +1127,8 @@ def apply_plan(args, terminal, details):
         if config_before != fingerprint(CONFIG):
             raise InstallError("Routing config changed during installation. Request a fresh plan.", CONFLICT)
         atomic_json(CONFIG, proposal)
+    if profiles is not None:
+        update_paseo_profiles(profiles, paseo_before)
 
 
 def installed_root():
@@ -922,6 +1150,8 @@ def make_uninstall_plan(args):
     actions = []
     conflicts = []
     global_targets = []
+    paseo_before = None
+    remove_profiles = False
     for target in targets:
         if has_global_install(target, (ROOT, owned_root, legacy_root)):
             result = global_removals(target, owned_root, legacy_root)
@@ -943,8 +1173,24 @@ def make_uninstall_plan(args):
                 actions.append({"action": "removeLocalMarketplace", "host": target, "marketplace": NAME})
 
     if args.host in (None, "all", "paseo"):
+        paseo_before = fingerprint(PASEO_CONFIG)
+        try:
+            _, existing = read_paseo_profiles()
+        except InstallError as error:
+            conflicts.append(str(error))
+        else:
+            owned_profiles = [profile for profile in existing if is_mmk_profile(profile)]
+            if owned_profiles:
+                conflict = paseo_profile_conflict()
+                if conflict:
+                    conflicts.append(conflict)
+                remove_profiles = True
+                actions.append({"action": "removeAgentProfiles", "path": str(PASEO_CONFIG),
+                                "count": len(owned_profiles), "backup": True, "reload": "paseo reload"})
         if receipt.get("quotaPlugin"):
             actions.append({"action": "removeOwnedPaseoQuotaPlugin", "plugin": QUOTA_ID})
+        if receipt.get("forkPlugin"):
+            actions.append({"action": "removeOwnedPaseoForkPlugin", "plugin": FORK_ID})
         if receipt.get("agy"):
             paths.append(AGY)
             if read_object(AGY).get("statusLine") == receipt["agy"]["installed"]:
@@ -960,12 +1206,16 @@ def make_uninstall_plan(args):
 
     plan = {"operation": "uninstall", "host": host, "actions": actions,
             "conflicts": conflicts, "sessions": args.sessions, "needsDecision": decision}
-    plan["digest"] = identity({"plan": plan, "destinations": snapshot(paths)})
-    return plan, receipt, targets, global_targets, owned_root, legacy_root
+    destinations = snapshot(paths)
+    if remove_profiles:
+        destinations[str(PASEO_CONFIG)] = paseo_before
+    plan["digest"] = identity({"plan": plan, "destinations": destinations})
+    return plan, receipt, targets, global_targets, owned_root, legacy_root, remove_profiles, paseo_before
 
 
 def uninstall(args, terminal):
-    plan, receipt, targets, global_targets, owned_root, legacy_root = make_uninstall_plan(args)
+    (plan, receipt, targets, global_targets, owned_root, legacy_root,
+     remove_profiles, paseo_before) = make_uninstall_plan(args)
     if args.plan:
         dump(plan)
         return 0
@@ -1006,11 +1256,13 @@ def uninstall(args, terminal):
             print_global(global_command(ROOT, "--remove-target", LABELS[host],
                                         existing=owned_root, legacy=legacy_root))
     if args.host in (None, "all", "paseo"):
-        if receipt.get("quotaPlugin"):
-            plugin = quota_plugin_installed()
-            if plugin and plugin.get("path") == receipt["quotaPlugin"]:
-                checked(["paseo", "plugin", "remove", QUOTA_ID])
-            receipt.pop("quotaPlugin")
+        for key, plugin_id in (("quotaPlugin", QUOTA_ID), ("forkPlugin", FORK_ID)):
+            if not receipt.get(key):
+                continue
+            plugin = installed_paseo_plugin(plugin_id)
+            if plugin and plugin.get("path") == receipt[key]:
+                checked(["paseo", "plugin", "remove", plugin_id])
+            receipt.pop(key)
             atomic_json(RECEIPT, receipt)
         if receipt.get("agy"):
             settings = read_object(AGY)
@@ -1028,11 +1280,15 @@ def uninstall(args, terminal):
         atomic_json(RECEIPT, receipt)
     if RECEIPT.is_file() and not any(receipt.values()):
         RECEIPT.unlink()
+    if remove_profiles:
+        update_paseo_profiles([], paseo_before)
     return 0
 
 
 def check_installation(args):
     host, targets, detected, decision = target_hosts(args)
+    if (args.agent_profiles or args.fork_plugin) and host not in ("paseo", "all"):
+        raise InstallError("Paseo options require --host paseo or --host all.", CONFLICT)
     reachable = None
     if shutil.which("paseo"):
         try:
@@ -1056,6 +1312,23 @@ def check_installation(args):
         "skills": {target: visible_skills(target) for target in targets},
         "commands": legacy_status(None, existing=installed_root(), legacy=legacy_checkout()),
     }
+    if host in ("paseo", "all") or (not args.host and ("paseo" in detected or PASEO_CONFIG.is_file())):
+        _, profiles = read_paseo_profiles()
+        managed = [profile for profile in profiles if is_mmk_profile(profile)]
+        status = "missing"
+        if managed:
+            config = read_object(CONFIG)
+            expected = agent_profiles(config, role_preview(config))
+            status = "installed" if managed == expected else "outdated"
+        result["paseoAgentProfiles"] = status
+        result["paseoForkPlugin"] = "missing"
+        if shutil.which("paseo"):
+            try:
+                plugin = installed_paseo_plugin(FORK_ID, timeout=5)
+                if plugin:
+                    result["paseoForkPlugin"] = "installed" if plugin.get("enabled", True) else "disabled"
+            except (InstallError, OSError, ValueError, subprocess.SubprocessError):
+                result["paseoForkPlugin"] = "unknown"
     if args.json:
         dump(result)
     else:
@@ -1065,6 +1338,10 @@ def check_installation(args):
                 print(f"{target} skill {name}: {'installed' if visible else 'missing'}")
         for name, status in result["commands"].items():
             print(f"{name}: {status}")
+        if "paseoAgentProfiles" in result:
+            print(f"paseo agent profiles: {result['paseoAgentProfiles']}")
+        if "paseoForkPlugin" in result:
+            print(f"paseo fork plugin: {result['paseoForkPlugin']}")
     return DECISION if decision else 0
 
 
@@ -1088,8 +1365,13 @@ def arguments():
     parser.add_argument("--workflow", choices=("keep", "ce", "custom", "direct"))
     parser.add_argument("--workflow-skill", action="append", default=[], metavar="STAGE=SKILL")
     parser.add_argument("--enable-takeover", action="store_true")
+    parser.add_argument("--zerosub", choices=ZEROSUB_STATES, help="Record the verified ZeroSub fork setting")
     parser.add_argument("--quota-plugin", action="store_true")
+    parser.add_argument("--fork-plugin", action="store_true",
+                        help="Install the bundled ZeroSub fork companion in Paseo")
     parser.add_argument("--agy-snapshot", action="store_true")
+    parser.add_argument("--agent-profiles", action="store_true",
+                        help="Install model-route agent profiles into Paseo")
     parser.add_argument("--upgrade", action="store_true")
     parser.add_argument("--sessions", choices=("keep", "stop"))
     args = parser.parse_args(sys.argv[2:])
@@ -1100,8 +1382,9 @@ def arguments():
     if args.yes and not args.apply:
         raise InstallError("Use --plan --json and --apply --digest for unattended changes.", DECISION)
     if args.uninstall and (args.check or args.global_install or args.providers or args.role
-                           or args.use_fallbacks or args.workflow or args.enable_takeover
-                           or args.agy_snapshot or args.quota_plugin or args.upgrade):
+                           or args.use_fallbacks or args.workflow or args.enable_takeover or args.zerosub
+                           or args.agy_snapshot or args.quota_plugin or args.fork_plugin
+                           or args.agent_profiles or args.upgrade):
         parser.error("--uninstall accepts host, plan, approval, and session options")
     if args.workflow_skill and args.workflow != "custom":
         parser.error("--workflow-skill requires --workflow custom")
@@ -1173,6 +1456,7 @@ case ${1-} in
         case "$*" in
             --check)
                 if [ "${MMK_PACKAGED-}" = 1 ] ||
+                    [ -f "${PASEO_HOME:-$HOME/.paseo}/config.json" ] ||
                     [ -e "$HOME/.local/share/multi-model-kit/current" ] ||
                     [ -L "$HOME/.local/share/multi-model-kit/current" ]; then
                     run_wizard "$@"; exit $?

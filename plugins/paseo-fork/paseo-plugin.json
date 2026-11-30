@@ -1,0 +1,8 @@
+{
+  "id": "paseo-fork",
+  "name": "Multi Model Kit Fork",
+  "description": "Prepares ZeroSub Codex forks to claim a Multi-Model Kit handoff.",
+  "requirements": {
+    "paseo": ">=0.18.1"
+  }
+}

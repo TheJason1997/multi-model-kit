@@ -63,28 +63,31 @@ mkdir -p "$tmp/paseo bin"
 cat > "$tmp/paseo bin/paseo" <<'FAKE'
 #!/bin/sh
 [ "$*" = 'usage --json' ] || exit 2
+sleep "${PASEO_FIXTURE_DELAY:-0}"
 exec python3 -I - <<'PY'
 import hashlib, json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-now = datetime.now(timezone.utc).isoformat()
-def report(source, key, source_label, account_label, window, pct):
+now = datetime.now(timezone.utc)
+reset = (now + timedelta(hours=1)).isoformat()
+
+def report(source, key, source_label, account_label, readings, observed=True):
     return {'sourceId': source, 'id': f'{source}:{key}', 'sourceLabel': source_label,
-            'account': {'label': account_label}, 'fetchedAt': now, 'successfulAt': now,
-            'report': {'status': 'available', 'observedAt': now, 'windows': [
-                {'id': window, 'label': window, 'usedPct': pct, 'remainingPct': 100 - pct, 'resetsAt': None},
+            'account': {'label': account_label} if account_label else {},
+            'fetchedAt': now.isoformat(), 'successfulAt': now.isoformat(),
+            'report': {'status': 'available', **({'observedAt': now.isoformat()} if observed else {}), 'windows': [
+                {'id': window, 'label': window, 'usedPct': pct, 'remainingPct': 100 - pct, 'resetsAt': reset}
+                for window, pct in readings
             ]}}
 
-def claude(account_id, label, pct):
-    account_key = hashlib.sha256(account_id.encode()).hexdigest()
-    return report('mmk-claude-orgs', account_key, 'Claude orgs (ZeroSub)', label, 'five_hour', pct)
-
 print(json.dumps([
-    claude('zerosub-alpha', 'alpha', 2),
-    claude('zerosub-gamma', 'gamma', 25),
-    report('claude', 'alpha', 'Claude', 'Another account', 'five_hour', 33),
-    report('codex', 'local', 'Codex', None, 'session', 85),
-    report('mmk-antigravity', 'local', 'Google Antigravity (agy)', None, 'gemini-5h', 12),
+    report('claude', 'alpha@example.invalid', 'Claude', 'Fictional Name', [('five_hour', 84), ('weekly', 98)], False),
+    report('claude-orgs', 'acct-one', 'Claude', 'one@example.invalid', [('five_hour', 85), ('weekly', 97)]),
+    report('claude-orgs', 'acct-two', 'Claude', 'two@example.invalid', [('five_hour', 12), ('weekly', 40)]),
+    report('codex', '00000000-0000-4000-8000-000000000000', 'Codex', 'Fictional Codex', [('session', 85)], False),
+    report('antigravity', 'local', 'Google Antigravity', None, [('gemini-5h', 12), ('3p-5h', 98)]),
+    report('mmk-claude-orgs', hashlib.sha256(b'zerosub-alpha').hexdigest(), 'Claude orgs (ZeroSub)', 'alpha',
+           [('five_hour', 2)]),
 ]))
 PY
 FAKE
@@ -105,7 +108,7 @@ with open(sys.argv[1], 'w') as out:
 PY
 
 with_paseo() { PATH="$tmp/paseo bin:$tmp/bin:/usr/bin:/bin" sh "$repo/bin/quota-status" "$@"; }
-with_paseo --json > "$tmp/with"
+PASEO_FIXTURE_DELAY=4 with_paseo --json > "$tmp/with"
 python3 -I - "$tmp/without" "$tmp/with" <<'PY'
 import hashlib, json, sys
 
@@ -114,24 +117,37 @@ assert {row['source'] for row in without} == {'org-switch'}, without
 assert {row['source'] for row in with_paseo} == {'org-switch', 'paseo', 'agy'}, with_paseo
 rows = {(row['source'], row['pool'], row['window']): row for row in with_paseo}
 assert rows['org-switch', 'alpha', 'five_hour']['state'] == 'limited', rows
-for account_id, used in [('zerosub-alpha', 2), ('zerosub-gamma', 25)]:
-    key = hashlib.sha256(account_id.encode()).hexdigest()
-    row = rows['paseo', f'mmk-claude-orgs:{key}', 'five_hour']
-    assert row['sourceId'] == 'mmk-claude-orgs' and row['usedPct'] == used, row
-assert rows['paseo', 'claude:alpha', 'five_hour']['usedPct'] == 33, rows
-assert rows['paseo', 'codex:local', 'session']['state'] == 'saving', rows
-assert rows['paseo', 'mmk-antigravity:local', 'gemini-5h']['state'] == 'ok', rows
+assert len([row for row in with_paseo if row['source'] == 'paseo']) == 10, rows
+for source, account, expected in [
+    ('claude', 'alpha@example.invalid', [('five_hour', 84, 'ok'), ('weekly', 98, 'limited')]),
+    ('claude-orgs', 'acct-one', [('five_hour', 85, 'saving'), ('weekly', 97, 'saving')]),
+    ('claude-orgs', 'acct-two', [('five_hour', 12, 'ok'), ('weekly', 40, 'ok')]),
+    ('codex', '00000000-0000-4000-8000-000000000000', [('session', 85, 'saving')]),
+]:
+    key = hashlib.sha256(f'{source}:{account}'.encode()).hexdigest()[:8]
+    for window, used, state in expected:
+        row = rows['paseo', f'{source}:account-{key}', window]
+        assert (row['sourceId'], row['usedPct'], row['state']) == (source, used, state), row
+        assert row['seenAt'] and row['resetsAt'], row
+assert 'example.invalid' not in json.dumps(with_paseo) and 'Fictional' not in json.dumps(with_paseo)
+key = hashlib.sha256(b'zerosub-alpha').hexdigest()
+assert rows['paseo', f'mmk-claude-orgs:{key}', 'five_hour']['usedPct'] == 2, rows
+assert rows['paseo', 'antigravity:local', 'gemini-5h']['state'] == 'ok', rows
+assert rows['paseo', 'antigravity:local', '3p-5h']['state'] == 'limited', rows
 for window, can_return in [('3p-5h', True), ('3p-weekly', False)]:
     row = rows['agy', '3p', window]
     assert row['state'] == 'unknown' and row['availableForReturn'] is can_return, row
     assert row['seenAt'] and 'resetsAt' in row and 'usedPct' in row, row
 PY
-printf '%s\n' 'ok - JSON preserves separate Claude sources and stale agy resets'
+printf '%s\n' 'ok - delayed Paseo reports retain provider windows and thresholds without exposing accounts'
 
 quota --json > "$tmp/local"
-for action in 'exit 3' 'exec sleep 15' 'printf garbage' 'printf "{}"'; do
+for action in 'exit 3' 'exec sleep 40' 'printf garbage' 'printf "{}"' 'printf "[{}]"'; do
     printf '#!/bin/sh\n%s\n' "$action" > "$tmp/paseo bin/paseo"
+    with_paseo > "$tmp/text" &
+    text_pid=$!
     with_paseo --json > "$tmp/failed"
+    wait "$text_pid"
     python3 -I - "$tmp/local" "$tmp/failed" <<'PY'
 import json, sys
 
@@ -143,7 +159,6 @@ assert [row for row in failed if row['source'] == 'paseo'] == [{
     'availableForReturn': False,
 }], failed
 PY
-    with_paseo > "$tmp/text"
     grep -qx 'Paseo 额度: 未知（查询失败）' "$tmp/text"
     grep -qx '建议换到: beta' "$tmp/text"
 done

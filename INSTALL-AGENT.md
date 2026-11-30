@@ -7,7 +7,7 @@ same arguments work with `multi-model-kit` after a global npm install. Python 3.
 
 1. Run the installer with `--plan --json`. The plan reads local files and CLI
    availability, then prints the selected host, actions, conflicts, routing and
-   fallback suggestions, takeover setting, and digest. It writes no files and
+   fallback suggestions, effective settings, and digest. It writes no files and
    contacts no provider or daemon. npm itself may have to fetch the package
    before it can run the installer.
 2. Show the user the plan. Resolve host choices and conflicts, then rerun the
@@ -56,16 +56,38 @@ earlier global links and rule blocks after a manual native plugin install.
   words to automatic cross-provider takeover. Include it separately in both
   plan and apply. General install approval is insufficient. The default is
   off and a repeat install keeps the existing setting. Enabling this switch
-  acts as standing consent in the plain terminal (`claude-org`), whereas Paseo
-  and T3 Code still require explicit user consent for the current unit at
-  runtime. When `takeover.setting` is `"on"`, the plan lists any non-target
-  provider host lacking all three installed skills in `takeover.missingHosts`
-  (`[]` when `"off"`).
+  grants standing consent in Paseo and the plain terminal (`claude-org`). T3
+  Code still requires explicit consent for each unit. When `takeover.setting`
+  is `"on"`, the plan lists any non-target provider host lacking all three
+  installed skills in `takeover.missingHosts` (`[]` when `"off"`).
 - Paseo can optionally install the bundled quota plugin with `--quota-plugin`
   and capture agy quota with `--agy-snapshot`. Show the settings change and
   get approval before adding `--agy-snapshot` to plan and apply. ZeroSub is a
   separate, optional plugin for Claude accounts and Claude↔GPT forks. See
   [ZeroSub’s installation guide](https://github.com/kapybara-org/zerosub).
+- Use `--zerosub absent|fork-off|fork-on` in both plan and apply to record
+  whether ZeroSub is absent or its automatic fork is off or on. The plan shows
+  the recorded value under `settings.zerosub`. Omit the option if unsure or
+  to keep an existing answer.
+- Pass `--fork-plugin` with `--host paseo` or `--host all` in both plan and
+  apply to install `multi-model-kit-fork`. The wizard defaults to Yes when
+  it detects ZeroSub. The plugin requires Paseo 0.18.1+ and was verified
+  against ZeroSub 1.35.0 installed as `zerosub`. For matching Codex forks
+  with a workspace-root `.handoff.md`, it sets `auto-review` and adds the
+  self-claim instructions before the first turn. Make the `task-handoff`
+  skill available to Codex by including Codex in the install. To use
+  automatic forks, enable them in ZeroSub and pass `--zerosub fork-on`
+  to record your choice.
+  `--check --host paseo` reports plugin registration, and uninstall removes
+  the registration owned by the installer.
+- If the user opts into Paseo agent profiles, pass `--agent-profiles` with
+  `--host paseo` or `--host all` in both plan and apply. The interactive wizard
+  defaults to No. The plan lists the names generated from `model-route` and
+  whether the existing Paseo config will be backed up. Apply replaces the
+  `mmk-` profiles, keeps personal profiles in order, and runs `paseo reload`.
+  Quick Tasks uses a profile system prompt and requires Paseo 0.18.0 or later.
+  Use `--check --host paseo` to see the profile status. An uninstall that
+  includes Paseo removes the `mmk-` profiles and reloads the daemon.
 
 ## Upgrade or uninstall
 

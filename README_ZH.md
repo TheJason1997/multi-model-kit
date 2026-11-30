@@ -93,7 +93,7 @@ sh install.sh
 
 ## 配置
 
-用户配置文件位于 `~/.config/multi-model-kit/config.json`（或 `$XDG_CONFIG_HOME/multi-model-kit/config.json`）。如果你同时订阅了 `claude`、`codex`、`gemini` 三家并沿用默认角色映射，无需创建配置文件，`model-route` 会自动回退读取 `config/defaults.json`。你可以通过向导或手动创建 `config.json`，按需设置启用供应商（`enabled`）与备选顺序（`fallback`）、覆盖角色分工（`roles`）或三档型号（`models`）、调整额度阈值（`quota`，默认 `85` / `98`）、控制自动接棒开关（`takeover`）、替换开发流程槽位（`workflow`：`brainstorm`、`plan`、`doc-review`、`work`）、设置终端派活方式（`terminalDispatch`）、开关规则自动注入（`autoload`）或配置 BYOK 审查连接（`connections`）。
+用户配置文件位于 `~/.config/multi-model-kit/config.json`（或 `$XDG_CONFIG_HOME/multi-model-kit/config.json`）。如果你同时订阅了 `claude`、`codex`、`gemini` 三家并沿用默认角色映射，无需创建配置文件，`model-route` 会自动回退读取 `config/defaults.json`。你可以通过向导或手动创建 `config.json`，按需设置启用供应商（`enabled`）与备选顺序（`fallback`）、覆盖角色分工（`roles`）或三档型号（`models`）、调整额度阈值（`quota`，默认 `85` / `98`）、控制自动接棒开关（`takeover`）、替换开发流程槽位（`workflow`：`brainstorm`、`plan`、`doc-review`、`work`）、设置终端派活方式（`terminalDispatch`）、开关规则自动注入（`autoload`）或配置 BYOK 审查连接（`connections`）。在 Paseo 里 `takeover` 设为 `"on"` 即对所有单元的常设同意（与终端一致，T3 Code 仍逐单元确认）；`zerosub`（`"absent"` / `"fork-off"` / `"fork-on"`）是对 ZeroSub 状态的声明：只有已核实未安装 ZeroSub（`"absent"`）或其自身的自动 fork 确实关闭（`"fork-off"`）、本任务所有已配置且可用的 Claude 额度池都受限、且通过接棒检查时，守望才新建 `auto-review` 的 GPT 主控；`"fork-on"` 且启用了 Paseo 插件 `multi-model-kit-fork` 时不建守望，由 ZeroSub fork 出的会话切到 `auto-review` 后按看板自认领。
 
 `model-route` 全程离线运行，不发起网络请求也不写入文件。修改配置后，运行 `model-route --preview` 即可一次性预览全部角色的首选模型与备选序列，也可单独查询某个角色、流程配置或当前额度快照：
 
