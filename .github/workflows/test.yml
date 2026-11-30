@@ -33,4 +33,4 @@ jobs:
             echo "::endgroup::"
           done
       - name: Paseo usage plugin
-        run: node --test plugins/paseo-usage/test/
+        run: node --test plugins/paseo-usage/test/usage.test.mjs

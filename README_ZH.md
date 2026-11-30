@@ -16,7 +16,7 @@
   （可拖动进度、点任意节点、搜索、切换深浅色）
 </p>
 
-`multi-model-kit` 是一套面向多模型协作编码的规则、skill、本地路由脚本与插件清单，支持 Paseo、T3 Code、[Claude Code](https://claude.com/claude-code)、Codex、Gemini CLI 与 Antigravity（`agy`），无需部署服务端或数据库。无论你订阅了 1 家、2 家还是全部 3 家模型供应商，它都能按任务难度分档派活、在独立 Git 工作树中隔离子任务改动、安排独立模型交叉审查，并在上下文压缩、触发限额或跨机切换时保持进度可恢复。
+`multi-model-kit` 是一套面向多模型协作编码的规则、skill、本地路由脚本与插件清单，支持 [Paseo](https://github.com/getpaseo/paseo)、[T3 Code](https://github.com/pingdotgg/t3code)、[Claude Code](https://claude.com/claude-code)、[Codex](https://github.com/openai/codex)、[Gemini CLI](https://github.com/google-gemini/gemini-cli) 与 [Antigravity](https://antigravity.google)（`agy`），无需部署服务端或数据库。无论你订阅了 1 家、2 家还是全部 3 家模型供应商，它都能按任务难度分档派活、在独立 Git 工作树中隔离子任务改动、安排独立模型交叉审查，并在上下文压缩、触发限额或跨机切换时保持进度可恢复。
 
 ## 能做什么
 
@@ -48,7 +48,7 @@
 
 ### 快速安装
 
-核心脚本依赖 POSIX `sh` 与 `python3`（3.8+）；通过 `npx` / `npm` 安装以及启用可选的 `agy` 状态栏快照采集另需 Node.js。请确保 `~/.local/bin` 已加入 `PATH`。
+核心脚本依赖 POSIX `sh` 与 [`python3`](https://www.python.org)（3.8+）；通过 `npx` / `npm` 安装以及启用可选的 `agy` 状态栏快照采集另需 [Node.js](https://nodejs.org)。请确保 `~/.local/bin` 已加入 `PATH`。
 
 ```sh
 # 直接通过 npx 启动交互向导：
@@ -82,7 +82,7 @@ sh install.sh
 
 - **Paseo（首选通道）**：在 Paseo 会话内运行向导，或指定 `--host paseo --provider <claude|codex|gemini>`。Paseo 原生支持在隔离工作树与不同供应商会话间派发子任务，无需额外派活插件。
 - **T3 Code**：传入 `--host t3 --provider <claude|codex|gemini>` 为当前内层供应商安装规则、skill 与路由命令。T3 Code 通过原生工作树委派与线程切换机制协调多模型协作。
-- **终端（Claude Code / Codex / Gemini CLI）**：按需传入 `--host claude`、`--host codex`、`--host gemini`、`--host antigravity` 或 `--host terminal`。Claude Code 与 Codex 默认注册原生插件（加 `--global` 改为写入全局指令文件标记块与 skill 软链），Gemini CLI 与 Antigravity 共用 `~/.gemini/GEMINI.md` 和 `~/.gemini/skills/`（也可通过 `npx skills add TheJason1997/multi-model-kit` 仅安装 skill，或配合 Compound Engineering 实现普通终端跨模型派活）。
+- **终端（Claude Code / Codex / Gemini CLI）**：按需传入 `--host claude`、`--host codex`、`--host gemini`、`--host antigravity` 或 `--host terminal`。Claude Code 与 Codex 默认注册原生插件（加 `--global` 改为写入全局指令文件标记块与 skill 软链），Gemini CLI 与 Antigravity 共用 `~/.gemini/GEMINI.md` 和 `~/.gemini/skills/`（也可通过 `npx skills add TheJason1997/multi-model-kit`（[skills](https://github.com/vercel-labs/skills)） TheJason1997/multi-model-kit` 仅安装 skill，或配合 [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin) 实现普通终端跨模型派活）。
 
 ### 可选组件
 

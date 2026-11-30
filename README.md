@@ -16,7 +16,7 @@ English | [简体中文](https://github.com/TheJason1997/multi-model-kit/blob/ma
   (scrub the story, click any node, search, switch theme)
 </p>
 
-`multi-model-kit` is a lightweight toolkit of rules, skills, offline CLI scripts, and plugin manifests for coordinating AI coding models across Paseo, T3 Code, [Claude Code](https://claude.com/claude-code), Codex, Gemini CLI, and Antigravity (`agy`). Whether you subscribe to one, two, or all three model providers, it routes tasks to the right model tier, isolates subtask edits in dedicated git worktrees, pairs authors with independent reviewers, and keeps work recoverable across context compaction, rate limits, and machines—with no server or database required.
+`multi-model-kit` is a lightweight toolkit of rules, skills, offline CLI scripts, and plugin manifests for coordinating AI coding models across [Paseo](https://github.com/getpaseo/paseo), [T3 Code](https://github.com/pingdotgg/t3code), [Claude Code](https://claude.com/claude-code), [Codex](https://github.com/openai/codex), [Gemini CLI](https://github.com/google-gemini/gemini-cli), and [Antigravity](https://antigravity.google) (`agy`). Whether you subscribe to one, two, or all three model providers, it routes tasks to the right model tier, isolates subtask edits in dedicated git worktrees, pairs authors with independent reviewers, and keeps work recoverable across context compaction, rate limits, and machines—with no server or database required.
 
 ## What it does
 
@@ -48,7 +48,7 @@ At runtime, whichever enabled model receives your task acts as the **lead**, own
 
 ### Quick install
 
-Core scripts require POSIX `sh` and `python3` (3.8+); the `npx` / `npm` installer and optional `agy` snapshot capture also require Node.js. Make sure `~/.local/bin` is on your `PATH`.
+Core scripts require POSIX `sh` and [`python3`](https://www.python.org) (3.8+); the `npx` / `npm` installer and optional `agy` snapshot capture also require [Node.js](https://nodejs.org). Make sure `~/.local/bin` is on your `PATH`.
 
 ```sh
 # Run the interactive wizard directly via npx:
@@ -82,7 +82,7 @@ Running without flags in an interactive terminal launches a five-step wizard to 
 
 - **Paseo (preferred channel):** Run the wizard inside Paseo or pass `--host paseo --provider <claude|codex|gemini>`. Paseo dispatches subtasks natively across isolated worktrees and provider sessions without extra dispatch plugins.
 - **T3 Code:** Pass `--host t3 --provider <claude|codex|gemini>` to install rules, skills, and routing commands for your session provider. T3 Code coordinates subtasks and fallback switches through native worktree delegation and thread configuration.
-- **Terminal (Claude Code / Codex / Gemini CLI):** Pass `--host claude`, `--host codex`, `--host gemini`, `--host antigravity`, or `--host terminal`. Claude Code and Codex register native plugins by default (pass `--global` for instruction-file marker blocks and skill symlinks), while Gemini CLI and Antigravity share `~/.gemini/GEMINI.md` and `~/.gemini/skills/` (you can also install only the skills via `npx skills add TheJason1997/multi-model-kit`, or pair plain-terminal cross-model dispatch with Compound Engineering).
+- **Terminal (Claude Code / Codex / Gemini CLI):** Pass `--host claude`, `--host codex`, `--host gemini`, `--host antigravity`, or `--host terminal`. Claude Code and Codex register native plugins by default (pass `--global` for instruction-file marker blocks and skill symlinks), while Gemini CLI and Antigravity share `~/.gemini/GEMINI.md` and `~/.gemini/skills/` (you can also install only the skills via `npx skills add TheJason1997/multi-model-kit` ([skills](https://github.com/vercel-labs/skills)) TheJason1997/multi-model-kit`, or pair plain-terminal cross-model dispatch with [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin)).
 
 ### Optional components
 
