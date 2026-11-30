@@ -68,6 +68,18 @@ test("a missing root handoff only adds the subtask guard even when its cwd has o
   assert.deepEqual(await apply(), guardedOnly(request));
 });
 
+test("the hook preserves Full Access only when ZeroSub requested it", async (t) => {
+  const { root, request, apply } = await fixture(t);
+  await writeFile(join(root, ".handoff.md"), "");
+  const modes = [{ id: "auto-review" }, { id: "full-access" }];
+  const fullAccess = { ...request, config: { ...request.config, modeId: "full-access" } };
+  const result = await apply(fullAccess, { modes });
+  assert.equal(result.config.modeId, "full-access");
+  assert.ok(result.config.systemPrompt.endsWith(instruction));
+  assert.equal((await apply(request, { modes })).config.modeId, "auto-review");
+  assert.deepEqual(await apply(request, { modes: [{ id: "full-access" }] }), guardedOnly(request));
+});
+
 test("an ordinary session, same-provider continuation or non-Codex target stays unchanged", async (t) => {
   const { root, request, apply } = await fixture(t);
   await writeFile(join(root, ".handoff.md"), "");

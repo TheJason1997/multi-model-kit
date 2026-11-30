@@ -1624,5 +1624,19 @@ for behavior, message in (("fail", reload_failed), ("drop-profiles", "did not re
 receipt = routing.with_name("install-receipt.json")
 assert not receipt.exists() or secret not in receipt.read_text()
 print("ok - Paseo reload failures and dropped profiles report the backup with no config disclosure")
+
+config.write_bytes(original)
+unattended = (*install, "--paseo-agy-mode", "full-access")
+approval = plan(unattended)
+assert approval["settings"]["paseoAgyMode"] == "full-access" and not approval["conflicts"]
+apply(install, approval, status=3)
+apply(unattended, approval)
+assert installed_profiles()[:2] == personal
+managed = installed_profiles()[2:]
+assert {item["modeId"] for item in managed if item["provider"] == "antigravity"} == {"full-access"}
+assert {item["modeId"] for item in managed if item["provider"] == "codex"} == {"auto-review"}
+assert json.loads(routing.read_text())["paseoAgyMode"] == "full-access"
+assert "paseo agent profiles: installed" in invoke(*check).stdout
+print("ok - explicit agy Full Access is bound to approval and only changes managed agy profiles")
 PYTEST
 printf 'All install tests passed.\n'

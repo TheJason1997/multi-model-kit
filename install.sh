@@ -429,7 +429,8 @@ def agent_profiles(config, routes):
         if not route or route["provider"] not in enabled:
             continue
         provider = route["provider"]
-        mode = {"claude": "auto", "codex": "auto-review", "gemini": "auto"}[provider]
+        mode = {"claude": "auto", "codex": "auto-review",
+                "gemini": config.get("paseoAgyMode", DEFAULTS["paseoAgyMode"])}[provider]
         profile = {**template, "provider": "antigravity" if provider == "gemini" else provider,
                    "model": route["model"], "modeId": mode, "thinkingOptionId": route["effort"]}
         if key in review_notes:
@@ -556,6 +557,8 @@ def configured(args, config):
         proposal["takeover"] = "on"
     if args.zerosub is not None:
         proposal["zerosub"] = args.zerosub
+    if args.paseo_agy_mode is not None:
+        proposal["paseoAgyMode"] = args.paseo_agy_mode
     routes = role_preview(proposal)
     enabled = proposal.get("enabled", DEFAULTS["enabled"])
     suggestions = {}
@@ -759,7 +762,7 @@ def make_plan(args):
     if args.agy_snapshot:
         paths.append(AGY)
         inspect_agy(receipt)
-    if args.quota_plugin or args.fork_plugin or args.agy_snapshot or args.agent_profiles:
+    if args.quota_plugin or args.fork_plugin or args.agy_snapshot or args.agent_profiles or args.paseo_agy_mode:
         if host not in ("paseo", "all"):
             conflicts.append("Paseo options require --host paseo or --host all.")
     profiles, paseo_before = None, None
@@ -1287,7 +1290,7 @@ def uninstall(args, terminal):
 
 def check_installation(args):
     host, targets, detected, decision = target_hosts(args)
-    if (args.agent_profiles or args.fork_plugin) and host not in ("paseo", "all"):
+    if (args.agent_profiles or args.fork_plugin or args.paseo_agy_mode) and host not in ("paseo", "all"):
         raise InstallError("Paseo options require --host paseo or --host all.", CONFLICT)
     reachable = None
     if shutil.which("paseo"):
@@ -1370,6 +1373,8 @@ def arguments():
     parser.add_argument("--fork-plugin", action="store_true",
                         help="Install the bundled ZeroSub fork companion in Paseo")
     parser.add_argument("--agy-snapshot", action="store_true")
+    parser.add_argument("--paseo-agy-mode", choices=("auto", "full-access"),
+                        help="Set the mode used for Antigravity sessions launched in Paseo")
     parser.add_argument("--agent-profiles", action="store_true",
                         help="Install model-route agent profiles into Paseo")
     parser.add_argument("--upgrade", action="store_true")
@@ -1384,7 +1389,7 @@ def arguments():
     if args.uninstall and (args.check or args.global_install or args.providers or args.role
                            or args.use_fallbacks or args.workflow or args.enable_takeover or args.zerosub
                            or args.agy_snapshot or args.quota_plugin or args.fork_plugin
-                           or args.agent_profiles or args.upgrade):
+                           or args.agent_profiles or args.paseo_agy_mode or args.upgrade):
         parser.error("--uninstall accepts host, plan, approval, and session options")
     if args.workflow_skill and args.workflow != "custom":
         parser.error("--workflow-skill requires --workflow custom")

@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 TIERS = ("small", "medium", "large")
 EFFORTS = ("low", "medium", "high")
-SETTINGS = ("autoload", "workflow", "terminalDispatch", "takeover")
+SETTINGS = ("autoload", "workflow", "terminalDispatch", "takeover", "paseoAgyMode")
 ZEROSUB_STATES = ("absent", "fork-off", "fork-on")
 PASEO_MODES = {"claude": "auto", "codex": "auto-review", "gemini": None}
 
@@ -141,6 +141,8 @@ def validate(config, defaults):
             require(quota["softPct"] < quota["switchPct"], path, "softPct must be less than switchPct")
         elif key == "takeover":
             choice(value, ("on", "off"), path)
+        elif key == "paseoAgyMode":
+            choice(value, ("auto", "full-access"), path)
         elif key == "connections":
             validate_connections(value, path)
         elif key == "workflow":

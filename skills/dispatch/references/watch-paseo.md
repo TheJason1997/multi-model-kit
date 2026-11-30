@@ -116,17 +116,17 @@ fork 插件已启用时没有守望，fork 出的会话按 `task-handoff`“Zero
 
 ### 链尾 GPT → agy
 
-主控在 Codex 上受限，链尾换到 agy Gemini，型号和深度取 `model-route lead` 里 gemini 的条目。守望在 Claude 上、所在 Claude org 有额度，旧 Codex 主控在 `auto-review` 下（能读自己的 `mmk.superseded`，交接后会停），且过了“动手前的检查”时，守望按上表新建 agy 主控（`auto`）并交接。新主控调不了 Paseo 工具，所以准备轮第 4、5 步（子任务和“派发中”的核对）由守望自己用 Paseo 工具做，结果写进接棒提示词的“子任务写者”一行，并保留提示词里“你在 agy 上时”一节。agy 主控上任后，它需要的 Paseo 动作交用户，守望只通知。
+主控在 Codex 上受限，链尾换到 agy Gemini，型号和深度取 `model-route lead` 里 gemini 的条目。守望在 Claude 上、所在 Claude org 有额度，旧 Codex 主控在 `auto-review` 下（能读自己的 `mmk.superseded`，交接后会停），且过了“动手前的检查”时，守望按上表新建 agy 主控（使用 `paseoAgyMode`）并交接。新主控调不了 Paseo 工具，所以准备轮第 4、5 步（子任务和“派发中”的核对）由守望自己用 Paseo 工具做，结果写进接棒提示词的“子任务写者”一行，并保留提示词里“你在 agy 上时”一节。agy 主控上任后，它需要的 Paseo 动作交用户，守望只通知。
 
 条件不满足（守望不在 Claude 上、Claude 受限、旧主控不在 `auto-review`）就只通知用户“GPT 主控受限，链尾换到 agy Gemini 需你手动操作”，由用户决定。
 
 ### 主控自己换回首选
 
-何时换回按 `task-handoff`“自动接棒的边界”，做法见其“首选模型恢复后”。主控在 Claude 或 `auto-review` 下的 Codex 上时自动做；不受自动接棒开关约束。主控做完本单元（提交后）看到首选池按 `SKILL.md` 第 6 节汇总可以换回，自己当交接方：先按 `task-handoff`“交接占位”占住 `<自己>-<N>`（占不到就停，通知用户）；新主控会与守望同家时（例如 Codex 主控换回 Claude、守望在 Claude），占位后再按第 1 节“换守望”建新守望；再给自己打 `mmk.handoff-intent=return:<自己>:<N>:<UTC 时间>`，再拿新 agentId（首选家的已有会话用 `list_agents` 找，只复用同一任务、同一工作区、当前空闲的主控会话，排除 `mmk.superseded` 是 `true` 的；写“准备中”前用 `get_agent_status` 核对这几条和权限模式等于该家的 `paseoMode`（Claude `auto`、Codex `auto-review`），不满足就按上表 `create_agent` 新建），再写看板“交接：进行中”和“准备中”，最后用 `update_agent` 给自己打 `mmk.superseded=true`，结束本轮。停止写入就是“停稳旧主控”这一步。
+何时换回按 `task-handoff`“自动接棒的边界”，做法见其“首选模型恢复后”。由能调 Paseo 工具的主控自动做；不受自动接棒开关约束。主控做完本单元（提交后）看到首选池按 `SKILL.md` 第 6 节汇总可以换回，自己当交接方：先按 `task-handoff`“交接占位”占住 `<自己>-<N>`（占不到就停，通知用户）；新主控会与守望同家时（例如 Codex 主控换回 Claude、守望在 Claude），占位后再按第 1 节“换守望”建新守望；再给自己打 `mmk.handoff-intent=return:<自己>:<N>:<UTC 时间>`，再拿新 agentId（首选家的已有会话用 `list_agents` 找，只复用同一任务、同一工作区、当前空闲的主控会话，排除 `mmk.superseded` 是 `true` 的；写“准备中”前用 `get_agent_status` 核对这几条和权限模式等于该家的 `paseoMode`（Claude `auto`、Codex `auto-review`），不满足就按上表 `create_agent` 新建），再写看板“交接：进行中”和“准备中”，最后用 `update_agent` 给自己打 `mmk.superseded=true`，结束本轮。停止写入就是“停稳旧主控”这一步。
 
 主控还在建会话、写看板或打 `mmk.superseded` 时，守望不接手。守望下一次心跳的第 0 步读到“交接：进行中”，先用 `get_agent_status` 确认主控已空闲、没有排队的消息，再核对上一单元已完成、首选池可以换回，再按 `task-handoff`“交接占位”第 7 步转移占位（主控已打 `mmk.superseded=true` 且空闲、没有排队和待批才算停稳，否则只观察），再把交接方改成自己，按看板“交接”的阶段接着做（阶段已是“继续已尝试”就只做第 7 步的发送核对）。没有守望时通知用户，由用户按准备轮、正式轮的顺序续办。
 
-主控在 agy 上（或 Codex 不在 `auto-review`）时不发起换回，守望也不代做：只通知用户“首选可换回”，由用户操作。
+主控无法调用 Paseo 工具时不发起换回，守望也不代做：只通知用户“首选可换回”，由用户操作。
 
 ## 5. 深度
 
@@ -136,9 +136,9 @@ fork 插件已启用时没有守望，fork 出的会话按 `task-handoff`“Zero
 
 ## 6. 权限
 
-- 新建的接棒主控要能无人值守调 Paseo 工具，用 `model-route` 给该家的 `paseoMode`：Claude `auto`、Codex `auto-review`。agy 的 `paseoMode` 为空（调不了 Paseo 工具），链尾新建 agy 主控时显式传 `settings.modeId: "auto"`。建之前用 `inspect_provider` 核对；宿主没有这个模式就不建，通知用户。
+- 新建的接棒主控要能无人值守调 Paseo 工具，用 `model-route` 给该家的 `paseoMode`：Claude `auto`、Codex `auto-review`。agy 的 `paseoMode` 为空（调不了 Paseo 工具），链尾新建 agy 主控时将 `model-route --settings` 的 `paseoAgyMode` 显式传入 `settings.modeId`。建之前用 `inspect_provider` 核对；宿主没有这个模式就不建，通知用户。
 - 守望用候选的 `paseoMode`（第 1 节）。守望重派的子任务按 `paseo.md` 第 4 节（Codex 子任务也用 `auto-review`）。
-- 从不用 `bypassPermissions`、`full-access` 一类模式。
+- 守望只在创建 agy 接棒主控或重派 agy 子任务且用户已将 `paseoAgyMode` 设为 `full-access` 时使用该模式。
 - 守望和接棒者从不调用 `respond_to_permission` 批准。看到待批的请求（`get_agent_status` 或 `list_pending_permissions`），只通知用户，要记的内容留给主控补记（第 8 节）。
 
 ## 7. 子任务
@@ -189,7 +189,7 @@ fork 插件已启用时没有守望，fork 出的会话按 `task-handoff`“Zero
 全部正常：回复“正常”，结束。
 有受限：按第 3 节负责方表和第 4 节检查决定。你自动动手只限本次权限判定为可动手（已核实 absent 或 fork-off）时 task-handoff“Paseo 里自动接棒的实际范围”列的几件，且你所在额度池要有额度：主控是 Claude 或 Codex（auto-review）且受限时重派子任务；续办 return；Claude → GPT 新建 GPT 主控（auto-review）；你在 Claude 上时链尾 GPT → agy 新建 agy 主控。新主控会和你同家时先按第 1 节“换守望”换。其余（ZeroSub 自动 fork 打开或未知、fork 出的会话、主控在 agy 上的任何交接或子任务）只通知用户；fork 出的会话从不接管。发现 fork 出的子任务时给主控发“发现 fork 候选：<fork> 来自子任务 <旧子任务>，请决定是否接手”，只有看板写者登记里已是“候选已登记”的才在完成时发“请验收”，同一条只发一次。
 读历史用 get_agent_activity 不传 limit；返回不是 “Showing all” 就当作读不全，交用户。
-从不调用 respond_to_permission 批准；不传 xhigh、max、ultra；不用 bypass 或 full-access 模式；不读 .env、密钥、凭据类文件和 ~/.paseo/config.json。
+从不调用 respond_to_permission 批准；不传 xhigh、max、ultra；权限模式按第 5 节；不读 .env、密钥、凭据类文件和 ~/.paseo/config.json。
 交接窗口外一律不写看板，要记的内容写进回复并攒着留给主控补记。
 回复里写明：读到的额度、主控状态、做了什么、看板写了什么、是否通知用户。
 <<<WAKE_END>>>
@@ -199,12 +199,12 @@ fork 插件已启用时没有守望，fork 出的会话按 `task-handoff`“Zero
 
 | 情况 | 守望怎么做 | 怎样确认只有一个写者、“继续”只发一次 |
 |---|---|---|
-| ZeroSub 状态是“打开”且装了 fork 插件，Claude 两个 org 都到 98% | 没有守望。ZeroSub fork 出 Codex 会话，插件设 `auto-review`；fork 会话按 `task-handoff`“ZeroSub fork self-claim”核对后自认领，任一项不过就不改文件、告诉用户。 | 先按“交接占位”用 `ln -s` 占 `<旧主控>-<N>`，只有持有者继续；停旧主控前、写看板前各重核授权和插件，激活前过仲裁；旧主控 `mmk.superseded=true` 且空闲后才写看板，写成功才打 `mmk.continued`。 |
+| ZeroSub 状态是“打开”且装了 fork 插件，Claude 两个 org 都到 98% | 没有守望。ZeroSub fork 出 Codex 会话，插件设 `auto-review` 或保留 ZeroSub 选定的 `full-access`；fork 会话按 `task-handoff`“ZeroSub fork self-claim”核对后自认领，任一项不过就不改文件、告诉用户。 | 先按“交接占位”用 `ln -s` 占 `<旧主控>-<N>`，只有持有者继续；停旧主控前、写看板前各重核授权和插件，激活前过仲裁；旧主控 `mmk.superseded=true` 且空闲后才写看板，写成功才打 `mmk.continued`。 |
 | ZeroSub 状态是“打开”（没装插件）或未知，Claude 两个 org 都到 98% | 守望（一般在 Codex 上）只通知用户：不新建，也不接管 fork 出的会话。用户要认领时由在场的 Claude 主控按 `task-handoff`“用户认领 fork 出的会话”手动做。 | 守望不打标签、不写看板，没有第二个写者。 |
 | 同上，ZeroSub 没 fork | 同上，只通知用户。 | 没有新会话，守望也不写看板。 |
 | ZeroSub 状态是“未安装”或“关闭”，Claude 两个 org 都受限 | 守望（在 Codex 上）过了第 4 节的检查后先换守望：`model-route watcher --author codex` 选出 Claude，但 Claude 受限，选不出，就保留自己并通知用户“守望与新主控同家”。再按“换主控的两轮”新建 GPT 主控（`auto-review`）并交接。 | 不会有 ZeroSub fork；守望建前按 `mmk.replaces`、`mmk.handoff` 查重；旧主控 `mmk.superseded=true` 且空闲后才写看板。 |
-| GPT 主控受限（链尾） | 守望在 Claude 上、有额度、旧 Codex 主控在 `auto-review` 下：新建 agy 主控（`auto`）并交接，准备轮的 Paseo 核对由守望做。否则只通知用户，由用户手动换到 agy。 | 旧 Codex 主控读到自己的 `mmk.superseded` 就停；条件不满足时守望不打标签、不建会话。 |
-| agy 主控（或不在 `auto-review` 的 Codex 主控）要派子任务、找审查者或换回首选 | 主控在回复里写明要做的动作，交用户；守望看到主控在 agy 上，只通知用户。 | 没有自动建出的会话。 |
+| GPT 主控受限（链尾） | 守望在 Claude 上、有额度、旧 Codex 主控在 `auto-review` 下：新建 agy 主控（使用 `paseoAgyMode`）并交接，准备轮的 Paseo 核对由守望做。否则只通知用户，由用户手动换到 agy。 | 旧 Codex 主控读到自己的 `mmk.superseded` 就停；条件不满足时守望不打标签、不建会话。 |
+| 无法调用 Paseo 工具的主控要派子任务、找审查者或换回首选 | 主控在回复里写明要做的动作，交用户；守望看到主控在 agy 上，只通知用户。 | 没有自动建出的会话。 |
 | 守望在自己的模式下（Claude `auto`、Codex `auto-review`）仍弹出 Paseo 审批 | 当作守望不可用，通知用户，不代批。 | 没有动作。 |
 | Claude 重置后旧主控收到自动继续 | 旧主控核对 `currentLead` 和自己的 `mmk.superseded`（`true` 才算），停下，不写文件。守望不用动。 | 被接替的主控只读不写。 |
 | 自动接棒开关关闭 | 不调用 `create_agent`，只通知用户。 | 没有新会话，守望不写看板。 |

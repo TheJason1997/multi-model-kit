@@ -33,6 +33,7 @@
   "fallback": ["claude", "codex", "gemini"],
   "quota": {"softPct": 85, "switchPct": 98},
   "takeover": "off",
+  "paseoAgyMode": "auto",
   "connections": {},
   "autoload": true,
   "workflow": {

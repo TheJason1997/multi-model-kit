@@ -14,7 +14,7 @@
 - 这段提示词是准备轮，对方只读、回复“已就绪”。之后按 `task-handoff` skill“换主控的两轮”第 5–7 步：复查旧主控空闲；发“继续”前一次写好正式 `currentLead` 和“本轮继续：第 N 轮 | 已尝试、结果不明”；单独发一次“继续（第 N 轮）”，再在新主控上打 `mmk.continued=<N>`。
 - 发出“继续”后交接方不再写看板，只补打标签；只有决定暂停交接时才写一条暂停记录。轮次 N 在整个任务内单调递增，不归零。
 - 深度：宿主不支持新主控自调时，由交接方用 `update_agent` 改回原角色深度，并记看板。
-- 新主控在 agy 上时（或在 Codex 上但不是 `auto-review` 模式），它调不了 Paseo 工具（见 `task-handoff` skill 的“Paseo 标签、历史与各家能力”）：准备轮第 4、5 步由交接方自己用 Paseo 工具查，查到的写进本提示词的“子任务写者”一行；保留提示词里“你在 agy 上时”一节，否则删掉这一节。新主控在 Claude（`auto`）或 Codex（`auto-review`）上时删掉这一节，它自己调 Paseo 工具。
+- 新主控按 `task-handoff` skill 的“Paseo 标签、历史与各家能力”无法调用 Paseo 工具时：准备轮第 4、5 步由交接方自己用 Paseo 工具查，查到的写进本提示词的“子任务写者”一行；保留提示词里“你在 agy 上时”一节，否则删掉这一节。新主控能调用 Paseo 工具时删掉这一节，由它自己调用。
 
 ---
 
@@ -33,7 +33,7 @@
 - 子任务写者：见看板“写者登记”，现有 <agentId / 工作树 / 状态 列表，或“无”>；它们只在自己的工作树里改文件。
 
 ## 你在 agy 上时（不在就删掉本节）
-本机实测：agy 会话调不了 Paseo 工具（Codex 会话只在 auto-review 模式下调得通，不是这个模式时也按本节做）。所以下文凡是要调 get_agent_status、list_agents、get_agent_activity、update_agent、send_agent_prompt、create_agent 的地方，你都不调：
+本机实测：agy 会话调不了 Paseo 工具。无法调用 Paseo 工具的 Codex 会话也按本节做。下文凡是要调 get_agent_status、list_agents、get_agent_activity、update_agent、send_agent_prompt、create_agent 的地方，你都不调：
 - 判断自己是否还是主控，只看看板 currentLead 和“交接”一行，不看自己的标签。
 - 子任务和 Paseo 会话的核对，交接方已替你做完，写在“子任务写者”一行；你只核对 git。
 - 要派子任务、找审查者、打标签、发“继续”、交接或换回首选时，都不自动做，守望也不代做：在回复里写明要做的动作，交用户。找不到审查者就不提交，记“欠下的审查”。

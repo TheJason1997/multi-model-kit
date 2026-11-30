@@ -40,10 +40,10 @@
 | `codex` | `auto`（workspace-write，默认审批）、`auto-review`、`full-access` | `auto-review`：主控、子任务、守望都用。`auto` 下 Paseo 工具调用的审批不弹出、会超时，本套不再新建 `auto` 的 Codex 会话，见 `task-handoff`“Paseo 标签、历史与各家能力” |
 | `claude` | `plan`、`default`、`acceptEdits`、`auto`、`bypassPermissions` | `acceptEdits` |
 | `claude`（守望、新建主控） | 同上 | `auto`：由宿主的分类器放行 Paseo 工具调用；`acceptEdits` 下每次 Paseo 调用都要人批准，无人值守会卡住。见 `watch-paseo.md` 第 1、6 节 |
-| `antigravity` | `default`、`accept-edits`、`auto`、`plan`、`full-access` | `auto`：子任务和主控都用，必须显式传；不传时 Paseo 可能落到 `plan`，子任务只出计划不动手。agy 调不了 Paseo 工具，不能当守望 |
+| `antigravity` | `default`、`accept-edits`、`auto`、`plan`、`full-access` | 子任务和主控显式传 `model-route --settings` 的 `paseoAgyMode`。默认 `auto`，用户配置为 `full-access` 时才用 Full Access。agy 调不了 Paseo 工具，不能当守望 |
 
-- 守望和新建主控的模式取 `model-route` 每个候选的 `paseoMode`（Claude `auto`、Codex `auto-review`；Gemini 为空），不写死。agy 主控和子任务都用 `auto`，它调不了 Paseo 工具，在任时 Paseo 里没有自动交接，规则见 `task-handoff` 的“Paseo 标签、历史与各家能力”。
-- 从不用 `bypassPermissions`、`full-access` 一类模式。宿主没有合适模式时停下，通知用户。
+- 守望和新建主控的模式取 `model-route` 每个候选的 `paseoMode`（Claude `auto`、Codex `auto-review`；Gemini 为空），不写死。agy 主控和子任务用上述 `paseoAgyMode`，它调不了 Paseo 工具，在任时 Paseo 里没有自动交接，规则见 `task-handoff` 的“Paseo 标签、历史与各家能力”。
+- 用户通过 `paseoAgyMode` 明确选择 Full Access 时才给 agy 派活或新建 agy 主控传 `full-access`。主动创建其他会话时不用 `bypassPermissions` 或 `full-access`。ZeroSub fork 按来源保留权限的规则见 `task-handoff` 的“ZeroSub fork self-claim”。宿主没有合适模式时停下，通知用户。
 - 子任务的权限请求由主控看过具体命令后逐次处理：用 `respond_to_permission`，带通知里的 `agentId` 和 `requestId`，只批这一次，不加常驻放行规则。主控只批两类：只读命令；在该子任务自己的工作区内、且在派活单范围内的编辑和测试。联网、写工作区外、装包、升级沙箱或权限模式、碰禁读文件的请求，默认拒绝或交用户。用户可以在使用中明说放宽（例如“本任务里本机回环测试服务可以直接批”）：主控按用户原话的范围执行，把原话记进看板“用户原话”，只对本任务有效；碰禁读文件和密钥的请求不在可放宽之列。守望和接棒者从不代批。
 
 ## 5. 只读审查

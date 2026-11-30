@@ -122,12 +122,16 @@ check 'user role-model override wins' 'r["primary"]["model"] == "custom-carbon"'
 configure '{}'
 
 check 'default workflow and settings' \
-    'r == {"workflow": {"brainstorm": "ce-brainstorm", "plan": "ce-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": True, "terminalDispatch": "ce", "takeover": "off", "zerosub": None}' --settings
+    'r == {"workflow": {"brainstorm": "ce-brainstorm", "plan": "ce-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": True, "terminalDispatch": "ce", "takeover": "off", "paseoAgyMode": "auto", "zerosub": None}' --settings
 configure '{"workflow": {}}'
 check 'empty workflow disables all slots' 'r["workflow"] == {}' --settings
 configure '{"workflow":{"brainstorm":"","plan":"my-plan"},"autoload":false,"terminalDispatch":"none"}'
 check 'empty slot skips only that slot and omitted slots inherit' \
-    'r == {"workflow": {"brainstorm": "", "plan": "my-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": False, "terminalDispatch": "none", "takeover": "off", "zerosub": None}' --settings
+    'r == {"workflow": {"brainstorm": "", "plan": "my-plan", "doc-review": "ce-doc-review", "work": "ce-work"}, "autoload": False, "terminalDispatch": "none", "takeover": "off", "paseoAgyMode": "auto", "zerosub": None}' --settings
+configure '{"paseoAgyMode":"full-access"}'
+check 'explicit Full Access applies to agy launches' 'r["paseoAgyMode"] == "full-access"' --settings
+check 'agy Full Access does not make agy eligible for watcher' \
+    'all(x["provider"] != "gemini" for x in [r["primary"], *r["alternatives"]] if x)' watcher --author claude
 for state in absent fork-off fork-on; do
     configure "{\"takeover\":\"on\",\"zerosub\":\"$state\"}"
     check "settings expose takeover and ZeroSub $state" "r['takeover'] == 'on' and r['zerosub'] == '$state'" --settings

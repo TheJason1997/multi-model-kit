@@ -26,8 +26,11 @@ export default function contribute(server: PluginServerContext) {
       config: { ...config, systemPrompt: [config.systemPrompt, SUBTASK_GUARD].filter(Boolean).join("\n\n") },
     };
     // A throwing hook fails the whole create, so ZeroSub's fork would be lost.
+    // ZeroSub already maps an explicitly chosen Claude bypass mode to Full Access.
+    // Preserve that choice without promoting a request in any other mode.
+    const modeId = config.modeId === "full-access" ? "full-access" : "auto-review";
     const { modes = [] } = await paseo.providers.listModes("codex").catch(() => ({ modes: [] }));
-    if (!modes.some((mode) => mode.id === "auto-review")) return guarded;
+    if (!modes.some((mode) => mode.id === modeId)) return guarded;
     const workspace = await paseo.workspaces.ref(workspaceId).refresh().catch(() => null);
     if (!workspace?.workspaceDirectory) return guarded;
     const handoff = await stat(join(workspace.workspaceDirectory, ".handoff.md")).catch(() => undefined);
@@ -37,7 +40,7 @@ export default function contribute(server: PluginServerContext) {
       ...request,
       config: {
         ...config,
-        modeId: "auto-review",
+        modeId,
         systemPrompt: [config.systemPrompt, SUBTASK_GUARD, SELF_CLAIM].filter(Boolean).join("\n\n"),
       },
     };

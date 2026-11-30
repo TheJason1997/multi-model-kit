@@ -74,12 +74,20 @@ earlier global links and rule blocks after a manual native plugin install.
   it detects ZeroSub. The plugin requires Paseo 0.18.1+ and was verified
   against ZeroSub 1.35.0 installed as `zerosub`. For matching Codex forks
   with a workspace-root `.handoff.md`, it sets `auto-review` and adds the
-  self-claim instructions before the first turn. Make the `task-handoff`
+  self-claim instructions before the first turn. ZeroSub maps a Claude session
+  explicitly set to Bypass Permissions to Codex Full Access, which the plugin
+  preserves. With the default Codex provider options, Full Access disables
+  command approvals and the filesystem and network sandbox. Make the `task-handoff`
   skill available to Codex by including Codex in the install. To use
   automatic forks, enable them in ZeroSub and pass `--zerosub fork-on`
   to record your choice.
   `--check --host paseo` reports plugin registration, and uninstall removes
   the registration owned by the installer.
+- For unattended Antigravity sessions, an explicit opt-in is
+  `--paseo-agy-mode full-access` with `--host paseo` or `--host all`. Pass it in
+  both plan and apply. It changes future MMK launches and profiles generated
+  with `--agent-profiles`. Use `--paseo-agy-mode auto` to restore the default
+  and include `--agent-profiles` again to restore existing managed profiles.
 - If the user opts into Paseo agent profiles, pass `--agent-profiles` with
   `--host paseo` or `--host all` in both plan and apply. The interactive wizard
   defaults to No. The plan lists the names generated from `model-route` and

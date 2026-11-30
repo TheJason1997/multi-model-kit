@@ -88,13 +88,13 @@ description: 管理跨会话、跨模型、跨机器的任务交接，包括维�
   - `mmk.continued`、`mmk.replaces`、`mmk.handoff`：非空才算有。
   - `mmk.claim`：只用于诊断，值 `<旧主控 agentId>:<N>`，不决定谁占位。占位以“交接占位”里的原子占位路径为准。
 - `get_agent_activity` 核对历史时不传 `limit`。返回里没有 “Showing all” 就当作历史读不全，按读不全处理（交用户）。
-- 能调 Paseo 工具的是 Claude 会话和 `auto-review` 模式下的 Codex 会话：
+- 能调 Paseo 工具的是 Claude 会话、`auto-review` 模式下的 Codex 会话，以及按下文规则使用 `full-access` 的 ZeroSub 接棒主控：
   - Claude 会话先用 ToolSearch 加载要用的 Paseo 工具；`acceptEdits` 模式下每次 Paseo 调用都要人批准，所以无人值守调 Paseo 工具的 Claude 会话（守望、新建的主控）用 `auto`，不用 `bypassPermissions`。
-  - Codex 会话在 `auto` 模式下调 Paseo 工具每次超时、标签没打上：审批请求不弹出（2026-11-30 查明）；`auto-review` 模式下 `list_agents`、`update_agent` 都成功。所以本套新建的 Codex 会话（主控、子任务、守望）一律用 `auto-review`，不再用 `auto`。
+  - Codex 会话在 `auto` 模式下调 Paseo 工具每次超时、标签没打上：审批请求不弹出（2026-11-30 查明）；`auto-review` 模式下 `list_agents`、`update_agent` 都成功。所以本套直接新建的 Codex 会话（主控、子任务、守望）用 `auto-review`。
   - agy（Gemini）会话缺 `create_agent`、`update_agent`、`list_agents`、`get_agent_status`、`get_agent_activity`、`send_agent_prompt`、`respond_to_permission`，调不了 Paseo 工具。
   - 守望和新建主控用哪个模式，取 `model-route` 每个候选的 `paseoMode`（Claude `auto`、Codex `auto-review`；Gemini 为空，表示调不了 Paseo 工具），不写死。
 - `auto` 模式下 `cancel_agent` 会被宿主分类器拒绝（2026-11-30 第二次演练实测）；Codex `auto-review` 下对空闲会话调用返回 `success: false`（第三次演练实测），对正在跑的会话未实测，按同样处理。守望要停旧写者时：`cancel_agent` 不论返回成功、失败还是被拒，都用 `get_agent_status` 读回，核对旧会话已空闲（`activeTurn` 为空）、没有待批权限和排队的消息；都满足才当作已停，继续；旧会话还在跑或看不清，就不往下做，通知用户。守望不用别的办法绕开这次拒绝。
-- **能调 Paseo 的主控**：Claude 主控，和 `auto-review` 模式下的 Codex 主控，按同样的规则做：读自己的标签、派子任务、找审查者、交接、换回首选，都按本 skill 和 `dispatch` skill。Codex 主控不在 `auto-review` 模式（例如用户认领的 ZeroSub fork 是 `auto`）时，按下一条 agy 主控的做法。
+- **能调 Paseo 的主控**：Claude 主控、`auto-review` 下的 Codex 主控和已按下文规则自认领的 `full-access` 主控，按同样的规则做：读自己的标签、派子任务、找审查者、交接、换回首选，都按本 skill 和 `dispatch` skill。Codex 主控无法调用 Paseo 工具时（例如用户认领的 ZeroSub fork 是 `auto`），按下一条 agy 主控的做法。
 - **agy 当主控时**：只在自己的工作区里写代码和看板，不调用 Paseo 工具。每轮开工只按看板 `currentLead` 和“交接”一行判断自己是否还是主控，不靠自己的标签。需要任何 Paseo 动作（派子任务、找审查者、打标签、交接、换回首选）都不自动做：主控在回复里写明要做的动作，交用户。守望心跳看到主控在 agy 上，也只通知用户，不代做。找不到审查者按下文“接棒主控异家审过才提交”处理：不提交，记“欠下的审查”。
 - **Paseo 里自动接棒的实际范围**：守望可用（已建，所在额度池不是 `limited`，调 Paseo 工具没有卡在审批上），且本次心跳重读 `model-route --settings` 按下文“ZeroSub 状态来源”核实为 `absent` 或 `fork-off`（看板“接棒方式”是“守望接棒”）时，守望自动做下面几件事，其余只通知用户。`fork-on`（不论插件装没装）、状态未知或查询失败时，守望不做下面任何一件，只通知；已建的守望读到这种状态就切到只通知，直到重新核实为 `absent` 或 `fork-off`。跨家前都要过“自动接棒的边界”（开关与同意、链步），主控换家前先按 `dispatch` skill 的 `references/watch-paseo.md`“换守望”换掉与新主控同家的守望。
   - Claude org1 → org2：ZeroSub 原地切换，守望不动手。
@@ -109,7 +109,7 @@ description: 管理跨会话、跨模型、跨机器的任务交接，包括维�
 字段格式见 `references/handoff-template.md` 的“接棒信息”。
 
 1. 用户原话与决定：逐条追加，不改旧条目。
-2. `currentLead`：当前唯一主控，交接期间写成 `<新 agentId>（准备中，自 <时间>）`。每个主控每一轮开始都先核对它，并用 `get_agent_status` 看自己的标签；不是自己，或自己的 `mmk.superseded` 是 `true`，或“交接”是进行中且旧主控是自己，就停，不写文件、不发“继续”。新会话看到“<自己>（准备中）”属正常，只做只读准备。agy 主控（和不在 `auto-review` 的 Codex 主控）不查标签，只按看板判断（见上一节）。能调 Paseo 的主控还要用 `list_agents`（含后台，时间窗覆盖整个单元，不限工作区）查 `mmk.replaces` 非空、看板没登记的会话（守望重派的子任务），和 `zerosub.continued-from` 指向登记子任务的会话（fork 出的子任务，子工作树里没有看板时插件不注入，只能靠这次扫描发现），一律交给下文“替代写者处理入口”。“不是自己就停”的唯一例外是 fork 插件下 fork 会话的第一轮，按“ZeroSub fork self-claim”核对后自己认领。
+2. `currentLead`：当前唯一主控，交接期间写成 `<新 agentId>（准备中，自 <时间>）`。每个主控每一轮开始都先核对它，并用 `get_agent_status` 看自己的标签；不是自己，或自己的 `mmk.superseded` 是 `true`，或“交接”是进行中且旧主控是自己，就停，不写文件、不发“继续”。新会话看到“<自己>（准备中）”属正常，只做只读准备。agy 主控和无法调用 Paseo 工具的 Codex 主控不查标签，只按看板判断（见上一节）。能调 Paseo 的主控还要用 `list_agents`（含后台，时间窗覆盖整个单元，不限工作区）查 `mmk.replaces` 非空、看板没登记的会话（守望重派的子任务），和 `zerosub.continued-from` 指向登记子任务的会话（fork 出的子任务，子工作树里没有看板时插件不注入，只能靠这次扫描发现），一律交给下文“替代写者处理入口”。“不是自己就停”的唯一例外是 fork 插件下 fork 会话的第一轮，按“ZeroSub fork self-claim”核对后自己认领。
 3. 每单元作者：只有实际改了交付物（代码、文档、测试）的才登记为作者；只验收、只更新看板不算。提交前按完整作者名单选审查者，排除全部作者。
 4. 写者登记：按单元和工作树登记实际写者，主控和子任务分开写。
 5. Paseo agent 登记：每个 agent 的 agentId、workspaceId、启动宿主、计费额度池、实际型号、深度、是否写者。同一型号经不同宿主运行算同型号，不算异家。
@@ -125,10 +125,10 @@ description: 管理跨会话、跨模型、跨机器的任务交接，包括维�
 - 用户配置 `zerosub`，位于 `${XDG_CONFIG_HOME:-~/.config}/multi-model-kit/config.json`，取值 `"absent"`（未装）/ `"fork-off"`（装了、自动 fork 关）/ `"fork-on"`（装了、自动 fork 开）；缺失或无效视为未知。
 - 安装向导和 `dispatch` skill 第 7 节首次派单预览读 `model-route --settings` 的 `zerosub` 字段，写进看板 ZeroSub 一行：`absent` 写“未安装”，`fork-off` 写“已安装且自动 fork 关闭”，`fork-on` 写“已安装且自动 fork 打开”。配置是 `absent` 但任一 agent 元数据里有 `zerosub.agent` 时写“未知”。未配置时按 `dispatch` skill 第 7 节探测，保持现有“未知”语义（守望只通知）。
 - `fork-off` 的判断依据：ZeroSub 设置 “When every account is out, fork the chat to the other provider” 关闭（ZeroSub 默认关；关着时只在账号按钮提供手动的 “Continue on ChatGPT”，不会自动 fork）。
-- fork 插件：`paseo plugin ls --json` 列出 `multi-model-kit-fork` 且已启用，算“已装”；查询失败或没列出算“没装”。插件把 ZeroSub fork 出的 Codex 会话设为 `auto-review`，并让它按下文“ZeroSub fork self-claim”自认领。
+- fork 插件：`paseo plugin ls --json` 列出 `multi-model-kit-fork` 且已启用，算“已装”；查询失败或没列出算“没装”。插件通常把有看板的 ZeroSub Codex fork 设为 `auto-review`，保留 ZeroSub 已选定的 `full-access`，并让它按下文“ZeroSub fork self-claim”自认领。
 - 三种状态下的接棒方式（写进看板“接棒方式”一行；负责方表、守望心跳提示词都只用这三条）：
   - 已核实 `fork-on` 且插件已启用：ZeroSub fork + 自认领，不建常驻守望；已有守望只通知。
-  - `fork-on` 但插件没装、没启用或查询失败，或 ZeroSub 状态未知：ZeroSub fork，用户在场认领；守望只通知，任何交接、重派、续办都不动手（fork 出的会话是默认权限而非 `auto-review`，调 Paseo 工具会卡在审批上）。
+  - `fork-on` 但插件没装、没启用或查询失败，或 ZeroSub 状态未知：ZeroSub fork，用户在场认领；守望只通知，任何交接、重派、续办都不动手（ZeroSub 按来源会话的权限选模式，默认权限下调用 Paseo 工具可能卡在审批）。
   - 已核实 `absent` 或 `fork-off`（`null` 时按 `dispatch` skill 第 7 节探测核实为“未安装”或“自动 fork 关闭”）：守望接棒，守望可以动手，由守望新建 `auto-review` 的 GPT 主控。只有这一种状态启用可动手的备用守望。
 
 ### 自动接棒的边界
@@ -147,7 +147,7 @@ Paseo、T3 和终端三种宿主共用下面这些规则；`dispatch` skill 的 
   - 原生自动恢复（T3 的 `autoResumeLimitedThreads`）会在额度重置时给原供应商发继续，可能和守望同时推进同一轮。主控建 T3 守望前请用户关掉它，或由用户确认不会冲突，在看板“接棒信息”记下；没有这条记录，或守望看到原生恢复可能已经启动或会在下次心跳前启动（失败记录的重置时间已过或很近、主线程出现新一轮），守望就不切换，只通知用户。
   - 切换配置后、发继续前发现开关已关、同意已撤回或单元不符，或发送明确失败，才考虑切回失败时的配置。切回前逐项核对：失败轮次仍是主线程最新一轮；线程当前完整配置（实例、型号、选项）仍等于守望设的值；这期间没有用户改动。三项都确认才切回；任一项不确定就不切回，交用户，由主控在看板补记“配置已切换但未获同意”（守望不写看板，在回复里标“请补记”）。切回失败同样交用户。
 - **接棒主控异家审过才提交**：接棒主控完成单元后，先找未参与本单元的另一家审查（排除“每单元作者”里的全部作者），通过才在 feature 分支本地提交，不推送；找不到审查者就不提交，改动留在工作树，看板记进“欠下的审查”，通知用户。
-- **只在单元之间换回首选**：首选家额度恢复后，当前单元结束、下一单元开始前才换回，不在单元中途换。读数过期但重置时间已过，算作可用。换回不记进“本单元已走过的链步”。换回不是撞限接棒，不受自动接棒开关和同意约束，但 Paseo 里只在主控是 Claude 或 `auto-review` 下的 Codex 时自动做（见上文“Paseo 里自动接棒的实际范围”）。换回的做法见下文“首选模型恢复后”。
+- **只在单元之间换回首选**：首选家额度恢复后，当前单元结束、下一单元开始前才换回，不在单元中途换。读数过期但重置时间已过，算作可用。换回不记进“本单元已走过的链步”。换回不是撞限接棒，不受自动接棒开关和同意约束，但 Paseo 里只由能调 Paseo 工具的主控自动做（见上文“Paseo 里自动接棒的实际范围”）。换回的做法见下文“首选模型恢复后”。
 - 被接替的主控打 `mmk.superseded=true`。
 
 ### 交接占位
@@ -193,7 +193,7 @@ Paseo、T3 和终端三种宿主共用下面这些规则；`dispatch` skill 的 
    - 接管已有会话（只有用户认领 ZeroSub fork 出的会话这一种，见下文“用户认领 fork 出的会话”）：用它现有的 agentId，并给它补打 `mmk.replaces=<旧主控 agentId>` 和 `mmk.handoff=<N>`，中断后续办靠这两个标签找回它。
    - 新建会话：先调用 `create_agent`，`initialPrompt` 只要求回复“已启动”，不读不写任何文件，拿到 `<新 agentId>`。
      新建时就带标签 `mmk.role=lead`、`mmk.unit`、`mmk.replaces=<旧主控 agentId>`、`mmk.handoff=<N>`，把派发意图记在 Paseo 上。新建前先用 `list_agents`（含后台，时间窗覆盖整个单元）查有没有带同一 `mmk.replaces` 和 `mmk.handoff` 的会话，有就用它，不再建。
-   - 新建时权限模式取 `model-route` 给目标家的 `paseoMode`（Claude `auto`、Codex `auto-review`）；目标是 agy（`paseoMode` 为空）时用 agy 的 `auto`。
+   - 新建时权限模式取 `model-route` 给目标家的 `paseoMode`（Claude `auto`、Codex `auto-review`）；目标是 agy（`paseoMode` 为空）时用 `model-route --settings` 的 `paseoAgyMode`。
    - 主控自己换回首选、选首选家的已有会话时，只复用同一任务、同一工作区、当前空闲的主控会话，排除 `mmk.superseded` 是 `true` 的；写“准备中”前用 `get_agent_status` 核对这几条，以及权限模式等于该家的 `paseoMode`，不满足就新建。
 3. 写看板 `currentLead = <新 agentId>（准备中，自 <时间>）`，把“交接”一行的新主控从“待定”改成实际 agentId。
 4. 准备轮：用 `send_agent_prompt` 发填好 `<新 agentId>` 的接棒提示词。新会话只读看板、核对 git、活跃子任务和“派发中”的行，回复“已就绪”，不写文件。“派发中”的行逐行核对：Paseo 用 `list_agents`（含后台，时间窗覆盖整个单元）按 `mmk.unit` 标签和工作区找对应会话；找到就在回复里报出，由交接方补登记写者，新主控等它的结果；归属确认不了就在回复里报为“待核对”，由交接方记看板并通知用户，不重派。
@@ -245,7 +245,7 @@ Paseo、T3 和终端三种宿主共用下面这些规则；`dispatch` skill 的 
 
 ### ZeroSub fork self-claim
 
-看板“接棒方式”是“ZeroSub fork + 自认领”（`zerosub` 为 `fork-on`，且 fork 插件 `multi-model-kit-fork` 已装并启用）时用本节。这时不建常驻守望：ZeroSub 把 Claude 主控 fork 到 Codex，插件把 fork 会话设为 `auto-review`，并让它按本节自己认领。交接一轮完成，没有准备轮和单独的“继续”。
+看板“接棒方式”是“ZeroSub fork + 自认领”（`zerosub` 为 `fork-on`，且 fork 插件 `multi-model-kit-fork` 已装并启用）时用本节。这时不建常驻守望：ZeroSub 把 Claude 主控 fork 到 Codex，插件通常设为 `auto-review`。用户在原 Claude 会话选择 Bypass Permissions 时，ZeroSub 会选 `full-access`，插件保留该模式。两种模式都按本节自己认领。交接一轮完成，没有准备轮和单独的“继续”。
 
 用户手动点 ZeroSub 的 “Continue on ChatGPT” 建出的会话，标题和标记与自动 fork 相同，插件同样会注入本节指令。`zerosub` 不是 `fork-on` 时，这种手动 fork 会在第 3 步授权检查停下，转为上一节“用户认领 fork 出的会话”，这是预期行为。
 
@@ -254,7 +254,7 @@ fork 会话第一轮、改任何文件之前，按顺序做。任何一步不满
 1. 认来源：`get_agent_status` 读自己的 `zerosub.continued-from`（下称旧会话），再读旧会话的标签。用旧会话的 MMK 归属识别：旧会话带任一 `mmk.*` 标签且 `mmk.role` 不是 `lead`（本套建的子任务、审查者、守望）就只做第 9 步，不看本工作区的看板：子任务独立工作树里的 `.handoff.md` 是建树时的旧副本，不能用来判断归属。读不到旧会话或它的标签、无法确认来源时，同样只读等待，告诉用户。
 2. 读 `.handoff.md`。旧会话等于看板 `currentLead`，且自己的 workspaceId 等于看板“Paseo agent 登记”里旧主控的 workspaceId，才往下做；看板 `currentLead` 已是自己（上次中断在写看板之后），只补第 8 步缺的标签；都不是就停。
 3. 授权与插件（必过）：看板“自动接棒”是打开（用户撤回记成“关闭（用户撤回）”，跨单元保留，直到用户明确重开，见“自动接棒的边界”）；本次 `model-route --settings` 返回 `takeover: "on"` 且 `zerosub` 是 `fork-on`；`paseo plugin ls --json` 列出已启用的 `multi-model-kit-fork`。
-4. 模式：`get_agent_status` 读到自己的实际模式是 `auto-review`。
+4. 模式：用 `get_agent_status` 确认自己的实际模式是 `auto-review`，或者自己是 `full-access` 且第 1 步识别的旧主控是 Claude、实际模式为 `bypassPermissions`。读不到模式就停。不要在自动认领过程中自行切换权限模式。
 5. 占位：N 取看板“本轮继续”的轮次加 1。按“交接占位”第 1 到 4 步用 `ln -s` 占住 `<旧主控>-<N>`；`list_agents`（含后台，时间窗覆盖整个单元）里也不能有别的会话已带 `mmk.replaces=<旧主控>` 和 `mmk.handoff=<N>`。占位已存在且读回的持有者不是自己，就停下，不改文件，不打标签。
 6. 停旧主控：先重做第 3 步，重读看板确认当前单元、`currentLead` 仍是旧主控、“本轮继续”仍是第 N−1 轮、“交接”仍是“无”，并按“交接占位”第 5 步 `readlink` 确认自己仍是持有者。都过才用 `update_agent` 给旧主控打 `mmk.superseded=true`，读回；它在跑就 `cancel_agent`。取消返回成功、失败或被拒，都用 `get_agent_status` 读回，确认空闲、没有排队的消息和待批的调用；做不到就停。
 7. 写看板前做完全部必过检查：再做一遍第 6 步开头的复核；用 `update_agent` 的 `settings.thinkingOptionId` 把自己的深度改回看板原角色设定并读回（缺这一档按 `dispatch` skill 的 `references/watch-paseo.md` 第 5 节降一档）；给自己打 `mmk.role=lead`、`mmk.unit=<当前单元>`、`mmk.lead=<自己>`、`mmk.writer=true`、`mmk.effort`、`mmk.replaces=<旧主控>`、`mmk.handoff=<N>`，读回；再查一次没有别的会话带同一 `mmk.replaces` 和 `mmk.handoff`。任一项不过就不写看板。
@@ -264,7 +264,7 @@ fork 会话第一轮、改任何文件之前，按顺序做。任何一步不满
    - 旧会话是子任务：主控取旧会话的 `mmk.lead`（派活单“归属”一行也写了原任务、主控和主控工作区）。`get_agent_status` 看主控：它正常、没被 superseded、能调 Paseo 工具，就用 `send_agent_prompt` 发一行“发现 fork 候选：ZeroSub 把子任务 <旧会话>（单元 <mmk.unit>）fork 成 <自己>，请决定是否接手”，结束本轮，等主控回复；否则不发，告诉用户，由当前主控每轮扫描发现。
    - 主控按自己的最新看板走下文“替代写者处理入口”，登记后发来“继续”才动手；做完给主控发“子任务 <旧会话> 的替代 <自己> 已完成，请验收”。主控回“不接手”就停。
 
-插件的注入范围：对所有 ZeroSub 跨家 Codex fork 都注入指令，不看工作区有没有看板：源会话带 `mmk.*` 标签且不是主控，就只读等待主控登记（第 9 步）。把会话改成 `auto-review` 仍只在工作区根目录有 `.handoff.md` 时做。
+插件的注入范围：对所有 ZeroSub 跨家 Codex fork 都注入指令，不看工作区有没有看板：源会话带 `mmk.*` 标签且不是主控，就只读等待主控登记（第 9 步）。仅在工作区根目录有 `.handoff.md` 时准备自认领，并按上述规则选择模式。
 
 插件不可用（没装、没启用、查询失败）时的保守做法：主控派活时把子任务限定为可丢弃的工作树（独立工作树和分支，丢掉不影响 feature 和别的单元）；fork 出的子任务在主控登记前的改动一律不验收，登记后从主控指定的起点重做或逐项核对。子任务必须带 `mmk.role`、`mmk.unit`、`mmk.lead=<主控>` 标签，派活单写明归属（`dispatch` skill 的 `references/paseo.md` 第 6 节和 `references/brief-template.md`）；主控每轮开工按“看板里要一直保持最新的接棒字段”第 2 条扫描 `zerosub.continued-from`，交给“替代写者处理入口”。做不到可丢弃工作树时，在发起端关闭受管子任务的自动续跑（例如派活前请用户把 ZeroSub 自动 fork 关掉），交用户处理。
 

@@ -65,7 +65,7 @@ description: 主控派子任务时用：按配置解析角色和流程、分档�
 
 ## 5. 通道
 
-当前主控在 agy 上（或在 Codex 上但不是 `auto-review` 模式）时，不调用任何 Paseo 工具（含 `create_agent`），按 `task-handoff` 的“Paseo 标签、历史与各家能力”只在回复里写明要做的动作，交用户。下面的通道规则对能调 Paseo 工具的主控生效：Claude 主控，和 `auto-review` 下的 Codex 主控。
+当前主控按 `task-handoff` 的“Paseo 标签、历史与各家能力”无法调用 Paseo 工具时，不调用任何 Paseo 工具（含 `create_agent`），按 `task-handoff` 的“Paseo 标签、历史与各家能力”只在回复里写明要做的动作，交用户。下面的通道规则对能调 Paseo 工具的主控生效。
 
 **能看到 Paseo 的 `create_agent` 就按 `references/paseo.md` 派活**（不受 `terminalDispatch` 限制）：先建工作区再建 agent，显式传型号、深度和权限模式，打 `mmk.*` 标签。派出后不轮询，完成会唤醒主控。
 
@@ -110,7 +110,7 @@ T3 任务需要在一轮中途撞限后自动恢复时，趁主线程还能用�
 
 ## 7. 首次派单预览
 
-当前主控在 agy 上（或在 Codex 上但不是 `auto-review` 模式）时，预览里的 Paseo 查询（`list_providers`、`list_models`、`inspect_provider`、`list_agents`）不调，对应格子写“未知（主控不调 Paseo 工具）”，按 `task-handoff` 的规则交用户。
+当前主控按 `task-handoff` 的“Paseo 标签、历史与各家能力”无法调用 Paseo 工具时，预览里的 Paseo 查询（`list_providers`、`list_models`、`inspect_provider`、`list_agents`）不调，对应格子写“未知（主控不调 Paseo 工具）”，按 `task-handoff` 的规则交用户。
 
 派第一单前，或配置变化后第一次派单前，先给用户一份预览。每个要用到的角色一行，列出：
 
