@@ -1,6 +1,6 @@
 {
   "name": "@jaxonshaw/multi-model-kit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Route coding work across models and keep handoffs recoverable.",
   "bin": {
     "multi-model-kit": "bin/multi-model-kit"
