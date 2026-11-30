@@ -1,6 +1,6 @@
 {
   "name": "@jaxonshaw/multi-model-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Route coding work across models and keep handoffs recoverable.",
   "bin": {
     "multi-model-kit": "bin/multi-model-kit"
@@ -30,5 +30,13 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://thejason1997.github.io/multi-model-kit/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheJason1997/multi-model-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheJason1997/multi-model-kit/issues"
   }
 }

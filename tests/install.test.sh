@@ -1144,17 +1144,19 @@ npx_mmk --enable-takeover --plan --json > "$tmp/codex.plan"
 digest=$(python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["host"]=="paseo" and p["targets"]==["codex"] and p["takeover"]["setting"]=="on", p; print(p["digest"])' < "$tmp/codex.plan")
 npx_mmk --enable-takeover --apply --digest "$digest" --yes
 grep -F '"takeover": "on"' "$HOME/.config/multi-model-kit/config.json" >/dev/null
+cur=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$repo/package.json")
+next=$(python3 -c 'import sys; a=sys.argv[1].split("."); a[-1]=str(int(a[-1])+1); print(".".join(a))' "$cur")
 stage=$HOME/.local/share/multi-model-kit/current
-[ "$(readlink "$stage")" = 0.1.0 ] || fail 'first Codex install did not stage version 0.1.0'
+[ "$(readlink "$stage")" = "$cur" ] || fail "first Codex install did not stage version $cur"
 tar -xf "$archive" -C "$tmp/upgrade"
-python3 - "$tmp/upgrade/package" <<'PY'
+python3 - "$tmp/upgrade/package" "$next" <<'PY'
 import json, sys
 from pathlib import Path
 root = Path(sys.argv[1])
 for target in ("package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
     path = root / target
     data = json.loads(path.read_text())
-    data["version"] = "0.1.1"
+    data["version"] = sys.argv[2]
     path.write_text(json.dumps(data) + "\n")
 PY
 (cd "$tmp/upgrade/package" && npm pack --ignore-scripts --pack-destination "$tmp/upgrade" --json) > "$tmp/upgrade.pack"
@@ -1165,13 +1167,13 @@ npx_mmk --plan --json > "$tmp/upgrade.plan"
 digest=$(python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["takeover"]["setting"]=="on"; assert any(a["action"]=="reviewActivePaseoSessions" for a in p["actions"]); print(p["digest"])' < "$tmp/upgrade.plan")
 result=0
 npx_mmk --apply --digest "$digest" --yes > "$tmp/upgrade.out" 2>&1 || result=$?
-[ "$result" -eq 2 ] && [ "$(readlink "$stage")" = 0.1.0 ] || fail 'upgrade did not stop before switching versions'
+[ "$result" -eq 2 ] && [ "$(readlink "$stage")" = "$cur" ] || fail 'upgrade did not stop before switching versions'
 grep -F 'upgrade-watcher' "$tmp/upgrade.out" >/dev/null
 result=0
 npx_mmk --apply --digest "$digest" --yes --sessions stop > "$tmp/upgrade.out" 2>&1 || result=$?
 [ "$result" -eq 3 ] && grep -F 'Install plan has changed' "$tmp/upgrade.out" >/dev/null ||
     fail 'upgrade accepted a session stop added after planning'
-[ "$(readlink "$stage")" = 0.1.0 ] || fail 'upgrade switched versions with a mismatched digest'
+[ "$(readlink "$stage")" = "$cur" ] || fail 'upgrade switched versions with a mismatched digest'
 if grep -Fx 'stop upgrade-watcher' "$MMK_PASEO_LOG" >/dev/null; then
     fail 'upgrade stopped sessions with a mismatched digest'
 fi
@@ -1179,8 +1181,8 @@ pass 'upgrade digest rejects a session stop added after planning'
 npx_mmk --plan --json --sessions keep > "$tmp/upgrade.plan"
 digest=$(python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["sessions"]=="keep"; print(p["digest"])' < "$tmp/upgrade.plan")
 npx_mmk --apply --digest "$digest" --yes --sessions keep
-[ "$(readlink "$stage")" = 0.1.1 ] || fail 'approved upgrade did not switch current'
-[ -f "$HOME/.codex/plugins/cache/multi-model-kit/multi-model-kit/0.1.1/skills/dispatch/SKILL.md" ] ||
+[ "$(readlink "$stage")" = "$next" ] || fail 'approved upgrade did not switch current'
+[ -f "$HOME/.codex/plugins/cache/multi-model-kit/multi-model-kit/$next/skills/dispatch/SKILL.md" ] ||
     fail 'native Codex marketplace installed the old version'
 [ "$(grep -c '^codex plugin marketplace add ' "$MMK_NATIVE_LOG")" -eq 1 ] ||
     fail 'upgrade re-registered the local marketplace'

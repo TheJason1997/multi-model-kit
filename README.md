@@ -1,12 +1,12 @@
 # multi-model-kit
 
-English | [简体中文](README_ZH.md)
+English | [简体中文](https://github.com/TheJason1997/multi-model-kit/blob/main/README_ZH.md)
 
 <p align="center">
   <a href="https://thejason1997.github.io/multi-model-kit/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/story-dark.svg">
-      <img src="docs/architecture/story-light.svg" alt="Animated walkthrough: npx install wizard and shared config, Paseo workspace-first dispatch and small-tier routing, independent review, 85%/98% rate-limit takeover chain through agy, and disk-first checkpoints" width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TheJason1997/multi-model-kit/main/docs/architecture/story-dark.svg">
+      <img src="https://raw.githubusercontent.com/TheJason1997/multi-model-kit/main/docs/architecture/story-light.svg" alt="Animated walkthrough: npx install wizard and shared config, Paseo workspace-first dispatch and small-tier routing, independent review, 85%/98% rate-limit takeover chain through agy, and disk-first checkpoints" width="100%">
     </picture>
   </a>
 </p>
@@ -42,7 +42,7 @@ Each diagram is interactive—click any node to trace its upstream inputs and do
 
 - **[Interactive story](https://thejason1997.github.io/multi-model-kit/architecture/story.html):** Walks end-to-end through installation, workspace-isolated dispatch, independent review, rate-limit recovery, and checkpoint restore in one step-by-step view.
 
-At runtime, whichever enabled model receives your task acts as the **lead**, owning task breakdown, verification, and git commits. Before delegating work, the lead queries **`model-route`** offline to resolve the preferred model and ordered fallback candidates for a role, and checks `quota-status` to select a healthy quota pool. **Subtasks** run in isolated workspaces or worktrees to handle focused research, implementation, tests, or review, returning structured receipts without committing. Progress, workspace references, and pre-compaction checkpoints live on the disk-backed **board** (`.handoff.md`), while a lightweight cross-provider **watcher** in Paseo or T3 Code monitors quota and session health in the background to assist with recovery and handoffs. Detailed coordination rules, host-specific protocols, and edge cases are documented in [skills/dispatch/](skills/dispatch/) and [skills/task-handoff/](skills/task-handoff/).
+At runtime, whichever enabled model receives your task acts as the **lead**, owning task breakdown, verification, and git commits. Before delegating work, the lead queries **`model-route`** offline to resolve the preferred model and ordered fallback candidates for a role, and checks `quota-status` to select a healthy quota pool. **Subtasks** run in isolated workspaces or worktrees to handle focused research, implementation, tests, or review, returning structured receipts without committing. Progress, workspace references, and pre-compaction checkpoints live on the disk-backed **board** (`.handoff.md`), while a lightweight cross-provider **watcher** in Paseo or T3 Code monitors quota and session health in the background to assist with recovery and handoffs. Detailed coordination rules, host-specific protocols, and edge cases are documented in [skills/dispatch/](https://github.com/TheJason1997/multi-model-kit/tree/main/skills/dispatch/) and [skills/task-handoff/](https://github.com/TheJason1997/multi-model-kit/tree/main/skills/task-handoff/).
 
 ## Installation
 
@@ -68,7 +68,7 @@ Running without flags in an interactive terminal launches a five-step wizard to 
 
 ### Agent-assisted install & uninstall
 
-- **Non-interactive plan and apply:** AI agents can run `--plan --json` (side-effect-free) to generate an install plan and `digest`, present it for approval, and apply it with `--apply --digest "$digest" --yes`; see [INSTALL-AGENT.md](INSTALL-AGENT.md) for the full contract and exit codes.
+- **Non-interactive plan and apply:** AI agents can run `--plan --json` (side-effect-free) to generate an install plan and `digest`, present it for approval, and apply it with `--apply --digest "$digest" --yes`; see [INSTALL-AGENT.md](https://github.com/TheJason1997/multi-model-kit/blob/main/INSTALL-AGENT.md) for the full contract and exit codes.
 
   ```sh
   npx @jaxonshaw/multi-model-kit --plan --json
@@ -87,7 +87,7 @@ Running without flags in an interactive terminal launches a five-step wizard to 
 ### Optional components
 
 - **[ZeroSub](https://github.com/kapybara-org/zerosub):** Pairs with Paseo to manage multiple Claude organizations and automatic session forking on rate limits.
-- **[Paseo usage plugin](plugins/paseo-usage/README.md):** Read-only daemon plugin (`--quota-plugin`, Paseo 0.18.1+) that surfaces ZeroSub orgs and optional `agy` status-line quota snapshots (`--agy-snapshot`) in `paseo usage`.
+- **[Paseo usage plugin](https://github.com/TheJason1997/multi-model-kit/blob/main/plugins/paseo-usage/README.md):** Read-only daemon plugin (`--quota-plugin`, Paseo 0.18.1+) that surfaces ZeroSub orgs and optional `agy` status-line quota snapshots (`--agy-snapshot`) in `paseo usage`.
 - **`claude-org`:** Terminal launcher (`bin/claude-org` with `mods/org-switch`) for two-org Claude Code setups, providing automatic org switching at 98% usage and optional foreground takeover.
 - **`byok-review`:** Read-only CLI (`bin/byok-review`) that strips recognized credentials from a UTF-8 diff file before sending it to a configured BYOK HTTP endpoint for code review.
 
@@ -150,4 +150,4 @@ sh docs/architecture/build.sh /path/to/archify/bin/archify.mjs
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/TheJason1997/multi-model-kit/blob/main/LICENSE)

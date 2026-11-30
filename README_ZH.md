@@ -1,12 +1,12 @@
 # multi-model-kit
 
-[English](README.md) | 简体中文
+[English](https://github.com/TheJason1997/multi-model-kit/blob/main/README.md) | 简体中文
 
 <p align="center">
   <a href="https://thejason1997.github.io/multi-model-kit/architecture/story.zh.html">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/story.zh-dark.svg">
-      <img src="docs/architecture/story.zh-light.svg" alt="动画演示：npx 安装向导与共享配置、Paseo 工作区优先派活与小档分工、独立复核、85%/98% 阈值与延伸到 agy 的接棒链、磁盘优先检查点" width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TheJason1997/multi-model-kit/main/docs/architecture/story.zh-dark.svg">
+      <img src="https://raw.githubusercontent.com/TheJason1997/multi-model-kit/main/docs/architecture/story.zh-light.svg" alt="动画演示：npx 安装向导与共享配置、Paseo 工作区优先派活与小档分工、独立复核、85%/98% 阈值与延伸到 agy 的接棒链、磁盘优先检查点" width="100%">
     </picture>
   </a>
 </p>
@@ -42,7 +42,7 @@
 
 - **[完整流程演示（Interactive story）](https://thejason1997.github.io/multi-model-kit/architecture/story.zh.html)**：以分步动画串联安装配置、隔离派活、独立复核、限额恢复与检查点续跑的完整闭环。
 
-在实际运行中，接收你任务的已启用模型担任**主控**，负责任务拆解、结果核验与 Git 提交。派发工作前，主控通过离线的 **`model-route`** 解析目标角色的首选模型与备选顺序，并结合 `quota-status` 选择额度健康的通道。**子任务**在独立的工作区或工作树分支中执行调研、编码、测试或审查，只回传结构化回执而不直接提交。单元进度、工作区引用与压缩前检查点保存在本地**看板**（`.handoff.md`）中；在 Paseo 和 T3 Code 通道下，还会配备一个跨供应商的轻量**守望**会话，在后台巡检额度与会话状态并协助完成恢复与交接。完整的协作细则、各宿主调用方式与边界情况均说明在 [skills/dispatch/](skills/dispatch/) 与 [skills/task-handoff/](skills/task-handoff/) 中。
+在实际运行中，接收你任务的已启用模型担任**主控**，负责任务拆解、结果核验与 Git 提交。派发工作前，主控通过离线的 **`model-route`** 解析目标角色的首选模型与备选顺序，并结合 `quota-status` 选择额度健康的通道。**子任务**在独立的工作区或工作树分支中执行调研、编码、测试或审查，只回传结构化回执而不直接提交。单元进度、工作区引用与压缩前检查点保存在本地**看板**（`.handoff.md`）中；在 Paseo 和 T3 Code 通道下，还会配备一个跨供应商的轻量**守望**会话，在后台巡检额度与会话状态并协助完成恢复与交接。完整的协作细则、各宿主调用方式与边界情况均说明在 [skills/dispatch/](https://github.com/TheJason1997/multi-model-kit/tree/main/skills/dispatch/) 与 [skills/task-handoff/](https://github.com/TheJason1997/multi-model-kit/tree/main/skills/task-handoff/) 中。
 
 ## 安装
 
@@ -68,7 +68,7 @@ sh install.sh
 
 ### Agent 辅助安装与卸载
 
-- **非交互规划与执行**：AI Agent 可先运行无副作用的 `--plan --json` 生成安装计划与 `digest`，交用户确认后用 `--apply --digest "$digest" --yes` 执行写入；完整契约与退出码见 [INSTALL-AGENT.md](INSTALL-AGENT.md)。
+- **非交互规划与执行**：AI Agent 可先运行无副作用的 `--plan --json` 生成安装计划与 `digest`，交用户确认后用 `--apply --digest "$digest" --yes` 执行写入；完整契约与退出码见 [INSTALL-AGENT.md](https://github.com/TheJason1997/multi-model-kit/blob/main/INSTALL-AGENT.md)。
 
   ```sh
   npx @jaxonshaw/multi-model-kit --plan --json
@@ -87,7 +87,7 @@ sh install.sh
 ### 可选组件
 
 - **[ZeroSub](https://github.com/kapybara-org/zerosub)**：配合 Paseo 管理多个 Claude 组织账号，并在触发限额时支持会话自动分支切换。
-- **[Paseo 用量插件](plugins/paseo-usage/README.md)**：只读守护进程插件（`--quota-plugin`，需 Paseo 0.18.1+），将 ZeroSub 管理的账号与可选的 `agy` 状态栏额度快照（`--agy-snapshot`）接入 `paseo usage`。
+- **[Paseo 用量插件](https://github.com/TheJason1997/multi-model-kit/blob/main/plugins/paseo-usage/README.md)**：只读守护进程插件（`--quota-plugin`，需 Paseo 0.18.1+），将 ZeroSub 管理的账号与可选的 `agy` 状态栏额度快照（`--agy-snapshot`）接入 `paseo usage`。
 - **`claude-org`**：面向双 Claude 账号终端用户的启动器（`bin/claude-org` 配合 `mods/org-switch`），支持 98% 用量自动切换账号及可选的前台接棒。
 - **`byok-review`**：只读命令行工具（`bin/byok-review`），自动剔除 UTF-8 diff 文件中的常见敏感凭据后发送至已配置的 BYOK HTTP 接口进行代码审查。
 
@@ -150,4 +150,4 @@ sh docs/architecture/build.sh /path/to/archify/bin/archify.mjs
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](https://github.com/TheJason1997/multi-model-kit/blob/main/LICENSE)
